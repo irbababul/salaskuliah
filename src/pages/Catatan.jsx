@@ -1,10 +1,12 @@
 import { useState, useMemo } from 'react'
 import { FiEdit3, FiSearch, FiX, FiTag, FiFilter } from 'react-icons/fi'
+import ReactMarkdown from 'react-markdown'
 import { AdminAddButton, AdminActions, AdminDeleteModal } from '../components/AdminToolbar'
 import { useAuth } from '../contexts/AuthContext'
 import { formatDate } from '../utils/helpers'
 import { useApi } from '../hooks/useApi'
 import { adminApi, api } from '../utils/api'
+import MarkdownTextarea from '../reading/components/MarkdownTextarea'
 
 /* ─── Form Modal ─────────────────────────────────────────────── */
 function NoteModal({ data, courses, semesters, onSubmit, onClose, loading }) {
@@ -43,11 +45,13 @@ function NoteModal({ data, courses, semesters, onSubmit, onClose, loading }) {
               {courses.filter(c => !form.semester_id || c.semester_id === form.semester_id).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
-          <div>
-            <label style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text-secondary)', marginBottom: 5, display: 'block' }}>Isi Catatan</label>
-            <textarea value={form.content} onChange={e => set('content', e.target.value)} rows={5} placeholder="Tulis catatan di sini..."
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border)', backgroundColor: 'var(--bg-hover)', color: 'var(--text-primary)', fontSize: 13.5, resize: 'vertical', outline: 'none', boxSizing: 'border-box' }} />
-          </div>
+          <MarkdownTextarea
+            label="Isi Catatan"
+            value={form.content}
+            onChange={e => set('content', e.target.value)}
+            rows={5}
+            placeholder="Tulis catatan di sini... (mendukung **bold**, *italic*, - list, dsb)"
+          />
           <div>
             <label style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text-secondary)', marginBottom: 5, display: 'block' }}>Tags (pisah koma)</label>
             <input value={form.tags} onChange={e => set('tags', e.target.value)} placeholder="perkuliahan, penting"
@@ -62,6 +66,41 @@ function NoteModal({ data, courses, semesters, onSubmit, onClose, loading }) {
           </button>
         </div>
       </div>
+    </div>
+  )
+}
+
+/* ─── Markdown renderer ──────────────────────────────────────── */
+const mdComponents = {
+  h1: ({children}) => <h1 style={{fontSize:16,fontWeight:700,color:'var(--text-primary)',margin:'8px 0 3px',lineHeight:1.3}}>{children}</h1>,
+  h2: ({children}) => <h2 style={{fontSize:14.5,fontWeight:700,color:'var(--text-primary)',margin:'6px 0 2px',lineHeight:1.3}}>{children}</h2>,
+  h3: ({children}) => <h3 style={{fontSize:13.5,fontWeight:600,color:'var(--text-primary)',margin:'5px 0 2px',lineHeight:1.3}}>{children}</h3>,
+  p:  ({children}) => <p style={{margin:'3px 0',lineHeight:1.75,color:'inherit'}}>{children}</p>,
+  strong: ({children}) => <strong style={{fontWeight:700,color:'var(--text-primary)'}}>{children}</strong>,
+  em: ({children}) => <em style={{fontStyle:'italic'}}>{children}</em>,
+  del: ({children}) => <del style={{opacity:0.6}}>{children}</del>,
+  ul: ({children}) => <ul style={{margin:'4px 0 4px 16px',listStyleType:'disc',display:'flex',flexDirection:'column',gap:2}}>{children}</ul>,
+  ol: ({children}) => <ol style={{margin:'4px 0 4px 16px',listStyleType:'decimal',display:'flex',flexDirection:'column',gap:2}}>{children}</ol>,
+  li: ({children}) => <li style={{lineHeight:1.65,color:'inherit'}}>{children}</li>,
+  blockquote: ({children}) => <blockquote style={{borderLeft:'3px solid var(--accent)',paddingLeft:12,margin:'5px 0',color:'var(--text-muted)',fontStyle:'italic'}}>{children}</blockquote>,
+  code: ({inline,children}) => inline
+    ? <code style={{padding:'1px 5px',borderRadius:4,backgroundColor:'var(--bg-active)',color:'var(--accent-light)',fontSize:'0.88em',fontFamily:'monospace'}}>{children}</code>
+    : <pre style={{padding:'10px 12px',borderRadius:7,backgroundColor:'var(--bg-active)',overflowX:'auto',margin:'5px 0'}}><code style={{fontSize:12,fontFamily:'monospace',color:'var(--text-primary)',lineHeight:1.6}}>{children}</code></pre>,
+  hr: () => <hr style={{border:'none',borderTop:'1px solid var(--border)',margin:'7px 0'}}/>,
+  a: ({href,children}) => <a href={href} target="_blank" rel="noopener noreferrer" style={{color:'var(--accent)',textDecoration:'underline'}}>{children}</a>,
+  input: ({type,checked}) => type==='checkbox' ? <input type="checkbox" defaultChecked={checked} disabled style={{marginRight:5}}/> : null,
+}
+
+function MarkdownContent({ content, clamp }) {
+  if (!content) return null
+  if (clamp) {
+    // Strip markdown untuk preview singkat
+    const plain = content.replace(/[*_~`#>]/g,' ').replace(/\s+/g,' ').trim()
+    return <p style={{fontSize:13,color:'var(--text-secondary)',lineHeight:1.6,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{plain}</p>
+  }
+  return (
+    <div style={{fontSize:13.5,lineHeight:1.75,color:'var(--text-secondary)'}}>
+      <ReactMarkdown components={mdComponents}>{content}</ReactMarkdown>
     </div>
   )
 }
@@ -87,13 +126,13 @@ function NoteCard({ note, isOpen, onToggle, isAdmin, onEdit, onDelete, onReload 
         </div>
       </div>
       {!isOpen && note.content && (
-        <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 10, lineHeight: 1.6, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-          {note.content}
-        </p>
+        <div style={{ marginTop: 10 }}>
+          <MarkdownContent content={note.content} clamp />
+        </div>
       )}
       {isOpen && (
-        <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border)', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
-          {note.content}
+        <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
+          <MarkdownContent content={note.content} />
         </div>
       )}
       {tags.length > 0 && (
