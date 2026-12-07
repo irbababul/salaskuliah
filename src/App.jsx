@@ -1,10 +1,11 @@
-import { useState, useEffect, lazy, Suspense, Component } from 'react'
+import { lazy, Suspense, Component } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import { ToastProvider } from './components/Toast'
 import { SkeletonPage } from './components/Skeleton'
 import { ReadingProvider } from './reading/ReadingContext'
 import { AuthProvider } from './contexts/AuthContext'
+import { ThemeProvider } from './contexts/ThemeContext'
 
 /* ─── Error Boundary ─────────────────────────────────────────── */
 class ErrorBoundary extends Component {
@@ -57,24 +58,16 @@ function PageLoader() {
 }
 
 export default function App() {
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark')
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    localStorage.setItem('theme', theme)
-  }, [theme])
-
-  const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark')
-
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <ToastProvider>
-          <ReadingProvider>
-            <Layout theme={theme} toggleTheme={toggleTheme}>
-              <ErrorBoundary>
-                <Suspense fallback={<PageLoader />}>
-                  <Routes>
+      <ThemeProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <ReadingProvider>
+              <Layout>
+                <ErrorBoundary>
+                  <Suspense fallback={<PageLoader />}>
+                    <Routes>
                     <Route path="/"                      element={<Dashboard />} />
                     <Route path="/materi"                element={<Materi />} />
                     <Route path="/tugas"                 element={<Tugas />} />
@@ -99,6 +92,7 @@ export default function App() {
           </ReadingProvider>
         </ToastProvider>
       </AuthProvider>
+    </ThemeProvider>
     </BrowserRouter>
   )
 }

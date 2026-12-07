@@ -7,6 +7,8 @@ import {
   FiActivity, FiBookmark, FiLogOut, FiShield,
 } from 'react-icons/fi'
 import { useAuth } from '../contexts/AuthContext'
+import { useTheme } from '../contexts/ThemeContext'
+import ThemeSelector from './ThemeSelector'
 
 const mainNav = [
   { to: '/', icon: FiHome, label: 'Dashboard' },
@@ -78,11 +80,12 @@ function AdminBadge({ onLogout }) {
   )
 }
 
-function SidebarInner({ theme, toggleTheme, onClose }) {
+function SidebarInner({ onClose }) {
   const location = useLocation()
   const navigate = useNavigate()
   const isReading = location.pathname.startsWith('/reading')
   const { isAdmin, logout } = useAuth()
+  const { isDark, toggleTheme } = useTheme()
 
   const handleLogout = () => { logout(); navigate('/') }
 
@@ -123,37 +126,31 @@ function SidebarInner({ theme, toggleTheme, onClose }) {
       {/* Footer */}
       <div style={{ borderTop:'1px solid var(--border)',padding:'8px',flexShrink:0 }}>
         {!isAdmin && <NavItem to="/admin" icon={FiLock} label="Admin Login" />}
-        <button onClick={toggleTheme}
-          className="flex items-center gap-2.5 px-3 py-2 rounded-lg w-full transition-all"
-          style={{ fontSize:13,color:'var(--text-secondary)',background:'none',border:'none',cursor:'pointer' }}>
-          {theme==='dark' ? <FiSun size={15} style={{ flexShrink:0 }}/> : <FiMoon size={15} style={{ flexShrink:0 }}/>}
-          <span style={{ overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>
-            {theme==='dark' ? 'Light Mode' : 'Dark Mode'}
-          </span>
-        </button>
+        <ThemeSelector />
       </div>
     </div>
   )
 }
 
-export default function Layout({ children, theme, toggleTheme }) {
+export default function Layout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const location = useLocation()
   const isReading = location.pathname.startsWith('/reading')
   const { isAdmin } = useAuth()
+  const { isDark, toggleTheme } = useTheme()
 
   useEffect(() => { setSidebarOpen(false) }, [location.pathname])
 
   return (
     <div style={{ display:'flex',height:'100dvh',overflow:'hidden',backgroundColor:'var(--bg-base)' }}>
       <div className="hidden md:flex" style={{ flexShrink:0,height:'100%' }}>
-        <SidebarInner theme={theme} toggleTheme={toggleTheme} />
+        <SidebarInner />
       </div>
       {sidebarOpen && (
         <div className="md:hidden" style={{ position:'fixed',inset:0,zIndex:50,display:'flex' }} onClick={() => setSidebarOpen(false)}>
           <div style={{ position:'absolute',inset:0,backgroundColor:'rgba(0,0,0,0.65)' }}/>
           <div style={{ position:'relative',zIndex:51,height:'100%' }} onClick={e => e.stopPropagation()}>
-            <SidebarInner theme={theme} toggleTheme={toggleTheme} onClose={() => setSidebarOpen(false)} />
+            <SidebarInner onClose={() => setSidebarOpen(false)} />
           </div>
         </div>
       )}
@@ -170,7 +167,7 @@ export default function Layout({ children, theme, toggleTheme }) {
             {isAdmin && <span style={{ fontSize:10,fontWeight:700,padding:'2px 7px',borderRadius:99,backgroundColor:'var(--accent-dim)',color:'var(--accent)' }}>ADMIN</span>}
           </div>
           <button onClick={toggleTheme} style={{ color:'var(--text-secondary)',background:'none',border:'none',cursor:'pointer',display:'flex' }}>
-            {theme==='dark' ? <FiSun size={20}/> : <FiMoon size={20}/>}
+            {isDark ? <FiSun size={20}/> : <FiMoon size={20}/>}
           </button>
         </header>
         <main style={{ flex:1,overflowY:'auto',overflowX:'hidden' }}>
