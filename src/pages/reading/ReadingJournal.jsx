@@ -1,9 +1,11 @@
 ﻿import { useState, useMemo } from 'react'
-import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiX, FiTag, FiBook, FiChevronDown } from 'react-icons/fi'
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiX, FiTag, FiBook, FiChevronDown, FiEye, FiEdit3 } from 'react-icons/fi'
+import ReactMarkdown from 'react-markdown'
 import { useReading } from '../../reading/ReadingContext'
 import Modal from '../../reading/components/Modal'
 import EmptyState from '../../reading/components/EmptyState'
-import { TextInput, TextareaInput, SelectInput } from '../../reading/components/InputField'
+import { TextInput, SelectInput } from '../../reading/components/InputField'
+import MarkdownTextarea from '../../reading/components/MarkdownTextarea'
 import { useAuth } from '../../contexts/AuthContext'
 
 const RKEYS = ['mainIdea','authorArgument','agreement','weaknesses','realApplication','newQuestions','quotes','reflection']
@@ -42,7 +44,7 @@ function JForm({ initial, books, onSave, onCancel }) {
         </SelectInput>
         <TextInput label="Bab/Halaman" value={form.chapterRef} onChange={e=>set('chapterRef',e.target.value)} placeholder="Bab 3, hal 45–60" />
       </div>
-      <TextareaInput label="Isi Catatan" value={form.content} onChange={e=>set('content',e.target.value)} placeholder="Tulis catatan bebas..." rows={5} error={errors.content} />
+      <MarkdownTextarea label="Isi Catatan" value={form.content} onChange={e=>set('content',e.target.value)} placeholder="Tulis catatan bebas... (mendukung **bold**, *italic*, - list, dsb)" rows={5} error={errors.content} />
       <TextInput label="Tag (pisahkan koma)" value={form.tags} onChange={e=>set('tags',e.target.value)} placeholder="filsafat, logika" />
       {!showTpl ? (
         <button type="button" onClick={()=>setShowTpl(true)}
@@ -56,7 +58,7 @@ function JForm({ initial, books, onSave, onCancel }) {
             <button type="button" onClick={()=>setShowTpl(false)} style={{fontSize:13,color:'var(--text-muted)',background:'none',border:'none',cursor:'pointer'}}>Sembunyikan</button>
           </div>
           {RFIELDS.map(({key,label,placeholder,rows})=>(
-            <TextareaInput key={key} label={label} value={form[key]||''} onChange={e=>set(key,e.target.value)} placeholder={placeholder} rows={rows} />
+            <MarkdownTextarea key={key} label={label} value={form[key]||''} onChange={e=>set(key,e.target.value)} placeholder={placeholder} rows={rows} />
           ))}
         </div>
       )}
@@ -87,7 +89,7 @@ function JCard({ journal, bTitle, onEdit, onDelete, onView, isAdmin }) {
         {journal.chapterRef && <span style={{fontSize:12,color:'var(--text-muted)'}}>{journal.chapterRef}</span>}
         <span style={{fontSize:12,color:'var(--text-muted)'}}>{new Date(journal.createdAt).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</span>
       </div>
-      {journal.content && <p style={{fontSize:13,color:'var(--text-secondary)',lineHeight:1.55,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',marginBottom:8}}>{journal.content}</p>}
+      {journal.content && <p style={{fontSize:13,color:'var(--text-secondary)',lineHeight:1.55,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',marginBottom:8}}>{journal.content.replace(/[*_~`#>-]/g,' ').replace(/\s+/g,' ').trim()}</p>}
       <div style={{display:'flex',flexWrap:'wrap',gap:5}}>
         {hasTpl && <span style={{fontSize:11.5,padding:'2px 8px',borderRadius:99,backgroundColor:'var(--purple-dim)',color:'var(--purple)'}}>✍️ Refleksi</span>}
         {normTags(journal.tags).slice(0,3).map(t=>(
@@ -101,6 +103,12 @@ function JCard({ journal, bTitle, onEdit, onDelete, onView, isAdmin }) {
 function JDetail({ journal, bTitle }) {
   const [exp, setExp] = useState({})
   const tplF = RFIELDS.filter(f=>journal[f.key]?.trim())
+
+  // Shared markdown prose style
+  const mdStyle = {
+    fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.75,
+  }
+
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
       <div style={{display:'flex',flexWrap:'wrap',gap:'4px 12px',fontSize:13}}>
@@ -113,7 +121,11 @@ function JDetail({ journal, bTitle }) {
           {normTags(journal.tags).map(t=><span key={t} style={{fontSize:12.5,padding:'3px 9px',borderRadius:99,backgroundColor:'var(--bg-hover)',color:'var(--text-muted)'}}>#{t}</span>)}
         </div>
       )}
-      {journal.content && <div style={{padding:14,borderRadius:10,backgroundColor:'var(--bg-hover)',fontSize:14,color:'var(--text-primary)',lineHeight:1.7}}>{journal.content}</div>}
+      {journal.content && (
+        <div style={{padding:'12px 16px',borderRadius:10,backgroundColor:'var(--bg-hover)'}}>
+          <MarkdownContent content={journal.content} style={mdStyle} />
+        </div>
+      )}
       {tplF.length > 0 && (
         <div style={{display:'flex',flexDirection:'column',gap:6}}>
           <p style={{fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.06em',color:'var(--text-muted)',marginBottom:4}}>TEMPLATE REFLEKSI</p>
@@ -124,7 +136,11 @@ function JDetail({ journal, bTitle }) {
                 <span style={{fontSize:13,fontWeight:500,color:'var(--text-primary)'}}>{label}</span>
                 <FiChevronDown size={13} style={{color:'var(--text-muted)',transform:exp[key]?'rotate(180deg)':'none',transition:'transform 0.2s'}}/>
               </button>
-              {!exp[key] && <div style={{padding:'12px 14px',fontSize:13.5,color:'var(--text-secondary)',lineHeight:1.65}}>{journal[key]}</div>}
+              {!exp[key] && (
+                <div style={{padding:'12px 16px'}}>
+                  <MarkdownContent content={journal[key]} style={mdStyle} />
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -135,6 +151,36 @@ function JDetail({ journal, bTitle }) {
 
 // Normalize tags - handle string or array
 function normTags(t) { if (!t) return []; if (Array.isArray(t)) return t; if (typeof t === 'string') return t.split(',').map(s=>s.trim()).filter(Boolean); return [] }
+
+/* ─── Markdown renderer with scoped prose styles ─────────────── */
+const mdComponents = {
+  h1: ({children}) => <h1 style={{fontSize:17,fontWeight:700,color:'var(--text-primary)',margin:'10px 0 4px',lineHeight:1.3}}>{children}</h1>,
+  h2: ({children}) => <h2 style={{fontSize:15,fontWeight:700,color:'var(--text-primary)',margin:'8px 0 3px',lineHeight:1.3}}>{children}</h2>,
+  h3: ({children}) => <h3 style={{fontSize:13.5,fontWeight:600,color:'var(--text-primary)',margin:'6px 0 2px',lineHeight:1.3}}>{children}</h3>,
+  p:  ({children}) => <p style={{margin:'4px 0',lineHeight:1.75,color:'inherit'}}>{children}</p>,
+  strong: ({children}) => <strong style={{fontWeight:700,color:'var(--text-primary)'}}>{children}</strong>,
+  em: ({children}) => <em style={{fontStyle:'italic'}}>{children}</em>,
+  del: ({children}) => <del style={{opacity:0.6}}>{children}</del>,
+  ul: ({children}) => <ul style={{margin:'4px 0 4px 16px',listStyleType:'disc',display:'flex',flexDirection:'column',gap:2}}>{children}</ul>,
+  ol: ({children}) => <ol style={{margin:'4px 0 4px 16px',listStyleType:'decimal',display:'flex',flexDirection:'column',gap:2}}>{children}</ol>,
+  li: ({children}) => <li style={{lineHeight:1.65,color:'inherit'}}>{children}</li>,
+  blockquote: ({children}) => <blockquote style={{borderLeft:'3px solid var(--accent)',paddingLeft:12,margin:'6px 0',color:'var(--text-muted)',fontStyle:'italic'}}>{children}</blockquote>,
+  code: ({inline,children}) => inline
+    ? <code style={{padding:'1px 5px',borderRadius:4,backgroundColor:'var(--bg-active)',color:'var(--accent-light)',fontSize:'0.88em',fontFamily:'monospace'}}>{children}</code>
+    : <pre style={{padding:'10px 12px',borderRadius:7,backgroundColor:'var(--bg-active)',overflowX:'auto',margin:'6px 0'}}><code style={{fontSize:12.5,fontFamily:'monospace',color:'var(--text-primary)',lineHeight:1.6}}>{children}</code></pre>,
+  hr: () => <hr style={{border:'none',borderTop:'1px solid var(--border)',margin:'8px 0'}}/>,
+  a: ({href,children}) => <a href={href} target="_blank" rel="noopener noreferrer" style={{color:'var(--accent)',textDecoration:'underline'}}>{children}</a>,
+  input: ({type,checked}) => type==='checkbox' ? <input type="checkbox" defaultChecked={checked} disabled style={{marginRight:5}}/> : null,
+}
+
+function MarkdownContent({ content, style = {} }) {
+  if (!content) return null
+  return (
+    <div style={{ fontSize: 13.5, lineHeight: 1.75, color: 'var(--text-secondary)', ...style }}>
+      <ReactMarkdown components={mdComponents}>{content}</ReactMarkdown>
+    </div>
+  )
+}
 
 export default function ReadingJournal() {
   const { books, journals, addJournal, updateJournal, deleteJournal } = useReading()
