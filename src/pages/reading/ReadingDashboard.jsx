@@ -7,6 +7,7 @@ import { useReading } from '../../reading/ReadingContext'
 import ReadingStatCard from '../../reading/components/ReadingStatCard'
 import ProgressBar from '../../reading/components/ProgressBar'
 import { STATUS_COLOR, STATUS_EMOJI, ACHIEVEMENTS_DEF } from '../../reading/constants'
+import DevHubPage from '../../components/DevHubPage'
 
 /* ─── Chart tooltip ──────────────────────────────────────────── */
 function ChartTip({ active, payload, label }) {
@@ -14,7 +15,7 @@ function ChartTip({ active, payload, label }) {
   return (
     <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--border-strong)', borderRadius: 10, padding: '8px 12px', fontSize: 12 }}>
       <p style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>{label}</p>
-      {payload.map(p => <p key={p.name} style={{ color: '#60a5fa' }}>{p.name}: {p.value}</p>)}
+      {payload.map(p => <p key={p.name} style={{ color: '#58a6ff' }}>{p.name}: {p.value}</p>)}
     </div>
   )
 }
@@ -43,8 +44,8 @@ function ReadingHeatmap({ sessions }) {
 
   const getColor = p => {
     if (!p) return 'var(--bg-hover)'
-    if (p < 20) return '#1d4ed8'; if (p < 40) return '#2563eb'; if (p < 60) return '#3b82f6'
-    return 'var(--success)'
+    if (p < 20) return '#0E4429'; if (p < 40) return '#006D32'; if (p < 60) return '#26A641'
+    return '#39D353'
   }
 
   return (
@@ -98,20 +99,21 @@ export default function ReadingDashboard() {
   const S = (value, style) => <span style={style}>{value}</span>
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
-
-      {/* ── Header ── */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em', marginBottom: 6 }}>Reading Tracker</h1>
-          <p style={{ fontSize: 14.5, color: 'var(--text-secondary)' }}>
-            Target {stats.yearlyTarget} buku · {goals.startDate} – {goals.endDate}
-          </p>
-        </div>
-        <span style={{ padding: '7px 14px', borderRadius: 99, fontSize: 13.5, fontWeight: 500, backgroundColor: `color-mix(in srgb, ${onTrack.color} 14%, transparent)`, color: onTrack.color }}>
+    <DevHubPage
+      repo="reading-tracker"
+      icon={<span>📖</span>}
+      iconColor="#3FB950"
+      badge={`${stats.doneBooks}/${stats.yearlyTarget} buku`}
+      badgeColor="green"
+      description={`Target ${stats.yearlyTarget} buku · ${goals.startDate} – ${goals.endDate}`}
+      terminal={`reading-tracker --stats --streak ${stats.currentStreak}d`}
+      actions={
+        <span style={{ padding: '5px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace', backgroundColor: `color-mix(in srgb, ${onTrack.color} 14%, transparent)`, color: onTrack.color, border: `1px solid color-mix(in srgb, ${onTrack.color} 25%, transparent)` }}>
           {onTrack.text}
         </span>
-      </div>
+      }
+    >
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
 
       {/* ── Annual progress card ── */}
       <div style={{ padding: '22px 24px', borderRadius: 16, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}>
@@ -160,7 +162,7 @@ export default function ReadingDashboard() {
                 <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} allowDecimals={false} />
                 <Tooltip content={<ChartTip />} />
-                <Bar dataKey="Selesai" fill="#3b82f6" radius={[5, 5, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="Selesai" fill="#58a6ff" radius={[5, 5, 0, 0]} maxBarSize={28} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -269,5 +271,6 @@ export default function ReadingDashboard() {
         </div>
       </div>
     </div>
+  </DevHubPage>
   )
 }

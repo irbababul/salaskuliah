@@ -4,6 +4,7 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { useReading } from '../../reading/ReadingContext'
 import ProgressBar from '../../reading/components/ProgressBar'
 import { useAuth } from '../../contexts/AuthContext'
+import DevHubPage from '../../components/DevHubPage'
 
 function ChartTip({ active, payload, label }) {
   if (!active || !payload?.length) return null
@@ -91,15 +92,15 @@ function CumulativeChart({ goals, stats }) {
     <ResponsiveContainer width="100%" height={190}>
       <AreaChart data={data} margin={{ top: 5, right: 5, bottom: 0, left: -24 }}>
         <defs>
-          <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#3b82f6" stopOpacity={0.25} /><stop offset="95%" stopColor="#3b82f6" stopOpacity={0} /></linearGradient>
-          <linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#34d399" stopOpacity={0.12} /><stop offset="95%" stopColor="#34d399" stopOpacity={0} /></linearGradient>
+          <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#58a6ff" stopOpacity={0.25} /><stop offset="95%" stopColor="#58a6ff" stopOpacity={0} /></linearGradient>
+          <linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#3fb950" stopOpacity={0.12} /><stop offset="95%" stopColor="#3fb950" stopOpacity={0} /></linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
         <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} />
         <YAxis tick={{ fontSize: 11, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} allowDecimals={false} />
         <Tooltip content={<ChartTip />} />
-        <Area type="monotone" dataKey="Target" stroke="#34d399" strokeWidth={1.5} strokeDasharray="4 2" fill="url(#gT)" dot={false} />
-        <Area type="monotone" dataKey="Aktual" stroke="#3b82f6" strokeWidth={2} fill="url(#gA)" dot={{ r: 3, fill: '#3b82f6' }} />
+        <Area type="monotone" dataKey="Target" stroke="#3fb950" strokeWidth={1.5} strokeDasharray="4 2" fill="url(#gT)" dot={false} />
+        <Area type="monotone" dataKey="Aktual" stroke="#58a6ff" strokeWidth={2} fill="url(#gA)" dot={{ r: 3, fill: '#58a6ff' }} />
       </AreaChart>
     </ResponsiveContainer>
   )
@@ -184,17 +185,17 @@ export default function ReadingGoals() {
   const inputSt = { width: '100%', height: 40, padding: '0 14px', borderRadius: 9, fontSize: 14, color: 'var(--text-primary)', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-strong)', outline: 'none', fontFamily: 'inherit' }
 
   return (
+    <DevHubPage
+      repo="reading-goals"
+      icon={<span>🎯</span>}
+      iconColor="#3FB950"
+      badge={`${stats.progressPct}% tercapai`}
+      badgeColor="green"
+      description="Pantau target dan progres membacamu"
+      terminal={`reading-tracker goals --progress ${stats.progressPct}%`}
+      actions={<span style={{padding:'4px 10px',borderRadius:6,fontSize:12,fontWeight:600,fontFamily:'JetBrains Mono,monospace',backgroundColor:`color-mix(in srgb, ${onTrack.color} 14%, transparent)`,color:onTrack.color,border:`1px solid color-mix(in srgb, ${onTrack.color} 25%, transparent)`}}>{onTrack.text}</span>}
+    >
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      {/* Header */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.625rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: 5 }}>Reading Goals</h1>
-          <p style={{ fontSize: 14, color: 'var(--text-secondary)' }}>Pantau target dan progres membacamu.</p>
-        </div>
-        <span style={{ padding: '7px 14px', borderRadius: 99, fontSize: 13.5, fontWeight: 500, backgroundColor: 'color-mix(in srgb, ' + onTrack.color + ' 14%, transparent)', color: onTrack.color }}>
-          {onTrack.text}
-        </span>
-      </div>
 
       {/* ── Main grid: settings (admin) / summary (user) + progress ── */}
       <div className="grid gap-5 lg:grid-cols-2">
@@ -353,5 +354,8 @@ export default function ReadingGoals() {
         })}
       </div>
     </div>
+  </DevHubPage>
   )
 }
+
+

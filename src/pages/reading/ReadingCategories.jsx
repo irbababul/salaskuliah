@@ -6,8 +6,9 @@ import ProgressBar from '../../reading/components/ProgressBar'
 import EmptyState from '../../reading/components/EmptyState'
 import { STATUS_COLOR, STATUS_EMOJI } from '../../reading/constants'
 import { useAuth } from '../../contexts/AuthContext'
+import DevHubPage from '../../components/DevHubPage'
 
-const PALETTE = ['#4f8ef7','#34d399','#fbbf24','#f87171','#a78bfa','#22d3ee','#f472b6','#10b981','#fb923c','#818cf8','#a3e635','#2dd4bf','#c084fc']
+const PALETTE = ['#58a6ff','#3fb950','#fbbf24','#f87171','#bc8cff','#58a6ff','#f85149','#3fb950','#d29922','#8b949e','#3fb950','#2dd4bf','#c084fc']
 const gc = i => PALETTE[i % PALETTE.length]
 
 function ChartTip({ active, payload }) {
@@ -98,11 +99,16 @@ export default function ReadingCategories() {
   const iSt = { height: 38, padding: '0 14px', borderRadius: 9, fontSize: 13.5, color: 'var(--text-primary)', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-strong)', outline: 'none' }
 
   return (
+    <DevHubPage
+      repo="reading-categories"
+      icon={<span>🗂️</span>}
+      iconColor="#BC8CFF"
+      badge={`${categories.length} kategori`}
+      badgeColor="purple"
+      description={`${categories.length} kategori · ${books.length} buku total`}
+      terminal={`reading-tracker categories --list`}
+    >
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      <div>
-        <h1 style={{ fontSize: '1.625rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: 5 }}>Categories</h1>
-        <p style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{categories.length} kategori · {books.length} buku total</p>
-      </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
         {/* ── Left: list + add ── */}
@@ -191,7 +197,7 @@ export default function ReadingCategories() {
                     <Bar dataKey="Buku" radius={[0, 5, 5, 0]} maxBarSize={14}>
                       {barData.map(entry => <Cell key={entry.name} fill={entry.color} />)}
                     </Bar>
-                    <Bar dataKey="Selesai" fill="#34d399" opacity={0.7} radius={[0, 5, 5, 0]} maxBarSize={14} />
+                    <Bar dataKey="Selesai" fill="#3fb950" opacity={0.7} radius={[0, 5, 5, 0]} maxBarSize={14} />
                   </BarChart>
                 </ResponsiveContainer>
                 <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>Bar warna = total · Hijau = selesai</p>
@@ -255,5 +261,9 @@ export default function ReadingCategories() {
         </div>
       )}
     </div>
+  </DevHubPage>
   )
 }
+
+
+

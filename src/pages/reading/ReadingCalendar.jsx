@@ -3,6 +3,7 @@ import { FiChevronLeft, FiChevronRight, FiCalendar, FiList } from 'react-icons/f
 import { useReading } from '../../reading/ReadingContext'
 import ProgressBar from '../../reading/components/ProgressBar'
 import { STATUS_COLOR, STATUS_EMOJI } from '../../reading/constants'
+import DevHubPage from '../../components/DevHubPage'
 
 const DAYS_ID   = ['Min','Sen','Sel','Rab','Kam','Jum','Sab']
 const MONTHS_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']
@@ -41,7 +42,7 @@ function MonthCalendar({ year, month, sessions, books, onDayClick, selectedDay }
 
   const getIntensity = pages => {
     if(!pages) return null
-    if(pages<20) return '#1e3a8a'; if(pages<40) return '#1d4ed8'; if(pages<60) return '#2563eb'; return '#4f8ef7'
+    if(pages<20) return '#0E4429'; if(pages<40) return '#006D32'; if(pages<60) return '#26A641'; return '#39D353'
   }
 
   return (
@@ -65,7 +66,7 @@ function MonthCalendar({ year, month, sessions, books, onDayClick, selectedDay }
                 backgroundColor: isSel?'var(--accent)':bg||'var(--bg-hover)',
                 outline: isToday?'2px solid var(--accent)':'none', outlineOffset:1 }}>
               <span style={{ fontSize:12, fontWeight: isToday||isSel?700:400, color: isSel?'#fff':bg?'#fff':'var(--text-primary)', lineHeight:1 }}>{day}</span>
-              {data&&!isSel&&<span style={{fontSize:9,color:'#93c5fd',marginTop:2}}>{data.pages}p</span>}
+              <span style={{fontSize:9,color:'#58a6ff',marginTop:2}}>{data.pages}p</span>
               {events.length>0&&(
                 <div style={{display:'flex',gap:2,marginTop:3,justifyContent:'center'}}>
                   {events.slice(0,3).map((ev,ei)=>(
@@ -81,7 +82,7 @@ function MonthCalendar({ year, month, sessions, books, onDayClick, selectedDay }
         <span><span style={{display:'inline-block',width:8,height:8,borderRadius:'50%',backgroundColor:'var(--warning)',marginRight:4}}/>Mulai baca</span>
         <span><span style={{display:'inline-block',width:8,height:8,borderRadius:'50%',backgroundColor:'var(--success)',marginRight:4}}/>Selesai</span>
         <span><span style={{display:'inline-block',width:8,height:8,borderRadius:'50%',backgroundColor:'var(--danger)',marginRight:4}}/>Target</span>
-        <span><span style={{display:'inline-block',width:8,height:8,borderRadius:2,backgroundColor:'#2563eb',marginRight:4}}/>Hari membaca</span>
+        <span><span style={{display:'inline-block',width:8,height:8,borderRadius:2,backgroundColor:'#006D32',marginRight:4}}/>Hari membaca</span>
       </div>
     </div>
   )
@@ -218,20 +219,25 @@ export default function ReadingCalendar() {
   const monthActiveDays=new Set(monthSessions.map(s=>s.date)).size
   const monthDone=books.filter(b=>b.finishedDate?.startsWith(monthKey)).length
 
-  const btnSt=(active)=>({display:'flex',alignItems:'center',gap:7,padding:'7px 16px',borderRadius:9,fontSize:13.5,fontWeight:500,cursor:'pointer',border:'none',transition:'all 0.15s',backgroundColor:active?'var(--accent)':'transparent',color:active?'#fff':'var(--text-secondary)'})
+  const btnSt=(active)=>({display:'flex',alignItems:'center',gap:7,padding:'7px 16px',borderRadius:6,fontSize:13,fontWeight:500,cursor:'pointer',border:'none',transition:'all 0.15s',backgroundColor:active?'var(--accent)':'transparent',color:active?'#fff':'var(--text-secondary)'})
 
   return (
+    <DevHubPage
+      repo="reading-calendar"
+      icon={<span>📅</span>}
+      iconColor="#58A6FF"
+      badge={`${monthPages} hal bulan ini`}
+      badgeColor="blue"
+      description="Kalender aktivitas membaca & timeline tahunan"
+      terminal={`reading-tracker calendar --month ${monthKey}`}
+      actions={
+        <div style={{display:'flex',borderRadius:6,overflow:'hidden',border:'1px solid #30363D',backgroundColor:'#161B22'}}>
+          <button onClick={()=>setView('calendar')} style={{...btnSt(view==='calendar'),borderRadius:0}}><FiCalendar size={14}/> Kalender</button>
+          <button onClick={()=>setView('timeline')} style={{...btnSt(view==='timeline'),borderRadius:0}}><FiList size={14}/> Timeline</button>
+        </div>
+      }
+    >
     <div className="page-enter" style={{display:'flex',flexDirection:'column',gap:28}}>
-      <div style={{display:'flex',flexWrap:'wrap',alignItems:'flex-start',justifyContent:'space-between',gap:12}}>
-        <div>
-          <h1 style={{fontSize:'1.625rem',fontWeight:700,color:'var(--text-primary)',letterSpacing:'-0.02em',marginBottom:5}}>Reading Calendar</h1>
-          <p style={{fontSize:14,color:'var(--text-secondary)'}}>Kalender aktivitas membaca dan timeline tahunan.</p>
-        </div>
-        <div style={{display:'flex',borderRadius:10,overflow:'hidden',border:'1px solid var(--border)',backgroundColor:'var(--bg-card)'}}>
-          <button onClick={()=>setView('calendar')} style={btnSt(view==='calendar')}><FiCalendar size={14}/> Kalender</button>
-          <button onClick={()=>setView('timeline')} style={btnSt(view==='timeline')}><FiList size={14}/> Timeline</button>
-        </div>
-      </div>
 
       {view==='calendar' ? (
         <div className="grid gap-5 lg:grid-cols-3">
@@ -311,5 +317,7 @@ export default function ReadingCalendar() {
         })()}
       </div>
     </div>
+  </DevHubPage>
   )
 }
+

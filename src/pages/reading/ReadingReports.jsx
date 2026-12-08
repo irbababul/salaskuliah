@@ -4,8 +4,9 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { useReading } from '../../reading/ReadingContext'
 import ProgressBar from '../../reading/components/ProgressBar'
 import { useAuth } from '../../contexts/AuthContext'
+import DevHubPage from '../../components/DevHubPage'
 
-const COLORS = ['#4f8ef7','#34d399','#fbbf24','#f87171','#a78bfa','#22d3ee','#f472b6','#10b981']
+const COLORS = ['#58a6ff','#3fb950','#fbbf24','#f87171','#bc8cff','#58a6ff','#f85149','#3fb950']
 
 function Tip({ active, payload, label }) {
   if (!active || !payload?.length) return null
@@ -91,7 +92,7 @@ function MonthlyReport({ books, sessions, goals }) {
               <XAxis dataKey="day" tick={{fontSize:10,fill:'var(--text-muted)'}} axisLine={false} tickLine={false} interval={4}/>
               <YAxis tick={{fontSize:10,fill:'var(--text-muted)'}} axisLine={false} tickLine={false}/>
               <Tooltip content={<Tip/>}/>
-              <Bar dataKey="pages" name="Halaman" fill="#4f8ef7" radius={[3,3,0,0]} maxBarSize={14}/>
+              <Bar dataKey="pages" name="Halaman" fill="#58a6ff" radius={[3,3,0,0]} maxBarSize={14}/>
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -201,7 +202,7 @@ function AnnualReport({ books, sessions, goals }) {
             <XAxis dataKey="month" tick={{fontSize:10,fill:'var(--text-muted)'}} axisLine={false} tickLine={false}/>
             <YAxis tick={{fontSize:10,fill:'var(--text-muted)'}} axisLine={false} tickLine={false} allowDecimals={false}/>
             <Tooltip content={<Tip/>}/>
-            <Bar dataKey="Buku" fill="#4f8ef7" radius={[4,4,0,0]} maxBarSize={22}/>
+            <Bar dataKey="Buku" fill="#58a6ff" radius={[4,4,0,0]} maxBarSize={22}/>
             <Bar dataKey="Jam" fill="#fbbf24" radius={[4,4,0,0]} maxBarSize={22}/>
           </BarChart>
         </ResponsiveContainer>
@@ -237,7 +238,7 @@ function AnnualReport({ books, sessions, goals }) {
             <RadarChart data={radarData}>
               <PolarGrid stroke="var(--border)"/>
               <PolarAngleAxis dataKey="subject" tick={{fontSize:10,fill:'var(--text-muted)'}}/>
-              <Radar name="Distribusi" dataKey="value" stroke="#4f8ef7" fill="#4f8ef7" fillOpacity={0.22}/>
+              <Radar name="Distribusi" dataKey="value" stroke="#58a6ff" fill="#58a6ff" fillOpacity={0.22}/>
             </RadarChart>
           </ResponsiveContainer>
         </div>
@@ -285,18 +286,29 @@ export default function ReadingReports() {
   const [tab, setTab] = useState('monthly')
   const bSt=(active)=>({flex:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7,padding:'10px 16px',fontSize:14,fontWeight:500,cursor:'pointer',border:'none',transition:'all 0.15s',backgroundColor:active?'var(--accent)':'var(--bg-card)',color:active?'#fff':'var(--text-secondary)'})
   return (
+    <DevHubPage
+      repo="reading-reports"
+      icon={<span>📊</span>}
+      iconColor="#58A6FF"
+      badge={`${sessions.length} sesi total`}
+      badgeColor="blue"
+      description="Laporan bulanan dan tahunan aktivitas membacamu"
+      terminal={`reading-tracker reports --generate ${tab}`}
+      actions={
+        <div style={{display:'flex',borderRadius:6,overflow:'hidden',border:'1px solid #30363D',backgroundColor:'#161B22'}}>
+          <button onClick={()=>setTab('monthly')} style={{display:'flex',alignItems:'center',gap:6,padding:'5px 12px',fontSize:12,fontWeight:500,cursor:'pointer',border:'none',transition:'all 0.15s',backgroundColor:tab==='monthly'?'var(--accent)':'transparent',color:tab==='monthly'?'#fff':'var(--text-secondary)'}}><FiCalendar size={13}/> Bulanan</button>
+          <button onClick={()=>setTab('annual')}  style={{display:'flex',alignItems:'center',gap:6,padding:'5px 12px',fontSize:12,fontWeight:500,cursor:'pointer',border:'none',transition:'all 0.15s',backgroundColor:tab==='annual'?'var(--accent)':'transparent',color:tab==='annual'?'#fff':'var(--text-secondary)'}}><FiTrendingUp size={13}/> Tahunan</button>
+        </div>
+      }
+    >
     <div className="page-enter" style={{display:'flex',flexDirection:'column',gap:28}}>
-      <div>
-        <h1 style={{fontSize:'1.625rem',fontWeight:700,color:'var(--text-primary)',letterSpacing:'-0.02em',marginBottom:5}}>Reports</h1>
-        <p style={{fontSize:14,color:'var(--text-secondary)'}}>Laporan bulanan dan tahunan aktivitas membacamu.</p>
-      </div>
-      <div style={{display:'flex',borderRadius:12,overflow:'hidden',border:'1px solid var(--border)'}}>
-        <button onClick={()=>setTab('monthly')} style={bSt(tab==='monthly')}><FiCalendar size={15}/> Laporan Bulanan</button>
-        <button onClick={()=>setTab('annual')}  style={bSt(tab==='annual')}> <FiTrendingUp size={15}/> Laporan Tahunan</button>
-      </div>
       {tab==='monthly'
         ? <MonthlyReport books={books} sessions={sessions} goals={goals}/>
         : <AnnualReport  books={books} sessions={sessions} goals={goals}/>}
     </div>
+  </DevHubPage>
   )
 }
+
+
+

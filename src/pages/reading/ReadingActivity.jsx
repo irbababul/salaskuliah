@@ -6,6 +6,7 @@ import EmptyState from '../../reading/components/EmptyState'
 import ProgressBar from '../../reading/components/ProgressBar'
 import { TextInput, TextareaInput, SelectInput } from '../../reading/components/InputField'
 import { useAuth } from '../../contexts/AuthContext'
+import DevHubPage from '../../components/DevHubPage'
 
 function useTimer() {
   const [running, setRunning] = useState(false)
@@ -158,19 +159,22 @@ export default function ReadingActivity() {
   const iSt = { height:36, padding:'0 12px', borderRadius:8, fontSize:13, color:'var(--text-primary)', backgroundColor:'var(--bg-card)', border:'1px solid var(--border-strong)', outline:'none', cursor:'pointer' }
 
   return (
+    <DevHubPage
+      repo="reading-activity"
+      icon={<span>📝</span>}
+      iconColor="#3FB950"
+      badge={`${sessions.length} sesi`}
+      badgeColor="green"
+      description="Catat dan lacak sesi membacamu setiap hari"
+      terminal={`reading-tracker activity --today --streak ${stats.currentStreak}d`}
+      actions={
+        <div style={{display:'flex',gap:8,alignItems:'center'}}>
+          {stats.currentStreak > 0 && <span style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 10px',borderRadius:6,fontSize:12,fontWeight:600,fontFamily:'JetBrains Mono,monospace',backgroundColor:'var(--danger-dim)',color:'var(--danger)',border:'1px solid rgba(248,81,73,0.2)'}}>🔥 Streak {stats.currentStreak}d</span>}
+          {isAdmin && <button onClick={() => { setEditSession(null); setTimerMinutes(0); setShowForm(true) }} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'5px 12px',borderRadius:6,backgroundColor:'#238636',color:'#fff',border:'none',fontSize:12,fontWeight:600,cursor:'pointer'}}><FiPlus size={13}/> Catat Manual</button>}
+        </div>
+      }
+    >
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.625rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: 5 }}>Reading Activity</h1>
-          <p style={{ fontSize: 14, color: 'var(--text-secondary)' }}>Catat dan lacak sesi membacamu setiap hari.</p>
-        </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          {stats.currentStreak > 0 && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 99, fontSize: 13.5, fontWeight: 500, backgroundColor: 'var(--danger-dim)', color: 'var(--danger)' }}>🔥 Streak {stats.currentStreak} hari</span>}
-          {isAdmin && <button onClick={() => { setEditSession(null); setTimerMinutes(0); setShowForm(true) }} style={{ display:'flex', alignItems:'center', gap:7, height:40, padding:'0 16px', borderRadius:10, backgroundColor:'var(--accent)', color:'#fff', fontSize:14, fontWeight:500, border:'none', cursor:'pointer' }}>
-            <FiPlus size={15} /> Catat Manual
-          </button>}
-        </div>
-      </div>
 
       {/* Today summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -313,5 +317,9 @@ export default function ReadingActivity() {
         </div>
       </Modal>
     </div>
+  </DevHubPage>
   )
 }
+
+
+

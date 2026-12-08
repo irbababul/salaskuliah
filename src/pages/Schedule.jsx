@@ -7,7 +7,7 @@ const HARI_LIST = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu']
 
 const AKTIVITAS_DEF = [
   { id:'tugas',      label:'Tugas',      icon:FiCheckSquare, color:'#f59e0b', bg:'rgba(245,158,11,0.12)'  },
-  { id:'belajar',    label:'Belajar',    icon:FiEdit3,       color:'#3b82f6', bg:'rgba(59,130,246,0.12)'  },
+  { id:'belajar',    label:'Belajar',    icon:FiEdit3,       color:'#58a6ff', bg:'rgba(59,130,246,0.12)'  },
   { id:'buku',       label:'Baca Buku',  icon:FiBook,        color:'#22c55e', bg:'rgba(34,197,94,0.12)'   },
   { id:'organisasi', label:'Organisasi', icon:FiUsers,       color:'#a855f7', bg:'rgba(168,85,247,0.12)'  },
   { id:'free',       label:'Free',       icon:FiCoffee,      color:'#64748b', bg:'rgba(100,116,139,0.12)' },
@@ -361,7 +361,7 @@ export default function Schedule() {
                   {mk.map(k=>(
                     <div key={k.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 10px',borderRadius:8,backgroundColor:'rgba(99,102,241,0.08)',border:'1px solid rgba(99,102,241,0.2)'}}>
                       <div style={{flex:1,minWidth:0}}>
-                        <p style={{fontSize:13,fontWeight:600,color:'var(--text-primary)'}}>{k.nama} <span style={{fontSize:11,color:'#818cf8',fontWeight:400}}>({k.kode})</span></p>
+                        <p style={{fontSize:13,fontWeight:600,color:'var(--text-primary)'}}>{k.nama} <span style={{fontSize:11,color:'#8b949e',fontWeight:400}}>({k.kode})</span></p>
                         <p style={{fontSize:11.5,color:'var(--text-muted)',marginTop:2}}>{k.mulai} - {k.selesai} &middot; {k.ruang}</p>
                       </div>
                       <button onClick={()=>setKuliahModal(k)} style={{width:28,height:28,borderRadius:7,border:'none',backgroundColor:'var(--bg-hover)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)'}}><FiEdit2 size={13}/></button>
@@ -416,7 +416,7 @@ export default function Schedule() {
                 {kuliahHari.map(k=>(
                   <div key={k.id} style={{display:'flex',gap:10,padding:'10px 12px',borderRadius:10,backgroundColor:'rgba(99,102,241,0.08)',border:'1px solid rgba(99,102,241,0.2)'}}>
                     <div style={{width:32,height:32,borderRadius:8,backgroundColor:'rgba(99,102,241,0.15)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                      <FiBook size={14} style={{color:'#818cf8'}}/>
+                      <FiBook size={14} style={{color:'#8b949e'}}/>
                     </div>
                     <div style={{flex:1,minWidth:0}}>
                       <p style={{fontSize:13,fontWeight:600,color:'var(--text-primary)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{k.nama}</p>
@@ -477,8 +477,8 @@ export default function Schedule() {
             <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
               {totalKuliah>0&&(
                 <div style={{display:'flex',alignItems:'center',gap:7,padding:'6px 12px',borderRadius:10,backgroundColor:'rgba(99,102,241,0.08)',border:'1px solid rgba(99,102,241,0.2)'}}>
-                  <FiBook size={13} style={{color:'#818cf8'}}/>
-                  <span style={{fontSize:13,fontWeight:500,color:'#818cf8'}}>Kuliah</span>
+                  <FiBook size={13} style={{color:'#8b949e'}}/>
+                  <span style={{fontSize:13,fontWeight:500,color:'#8b949e'}}>Kuliah</span>
                   <span style={{fontSize:12,color:'var(--text-muted)'}}>{fmt(totalKuliah)}</span>
                 </div>
               )}
@@ -506,5 +506,6 @@ export default function Schedule() {
     </div>
   )
 }
+
 
 

@@ -18,15 +18,15 @@ export default function Admin() {
       <div style={{ minHeight:'60vh',display:'flex',alignItems:'center',justifyContent:'center',padding:16 }}>
         <div style={{ width:'100%',maxWidth:400,animation:'fadeInScale 0.3s cubic-bezier(0.4,0,0.2,1) both' }}>
           <div style={{ textAlign:'center',marginBottom:28 }}>
-            <div style={{ width:60,height:60,borderRadius:16,background:'linear-gradient(135deg,var(--accent) 0%,#6366f1 100%)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 14px',boxShadow:'0 8px 28px var(--accent-glow)' }}>
-              <FiShield size={28} style={{ color:'#fff' }}/>
+            <div style={{ width:60,height:60,borderRadius:12,background:'var(--bg-card)',border:'1px solid #30363D',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 14px' }}>
+              <FiShield size={28} style={{ color:'#58a6ff' }}/>
             </div>
             <h1 style={{ fontSize:'1.375rem',fontWeight:800,color:'var(--text-primary)',marginBottom:6,letterSpacing:'-0.02em' }}>Kamu sudah login sebagai Admin</h1>
             <p style={{ fontSize:14,color:'var(--text-secondary)' }}>Tombol CRUD sudah aktif di semua halaman.</p>
           </div>
           <div style={{ backgroundColor:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:18,padding:'24px',boxShadow:'var(--shadow-lg)',display:'flex',flexDirection:'column',gap:12 }}>
             <button onClick={() => navigate('/')}
-              style={{ width:'100%',height:46,borderRadius:11,background:'linear-gradient(135deg,var(--accent) 0%,#6366f1 100%)',color:'#fff',fontSize:14.5,fontWeight:600,border:'none',cursor:'pointer',boxShadow:'0 4px 14px var(--accent-glow)' }}>
+              style={{ width:'100%',height:46,borderRadius:6,background:'var(--accent)',color:'#fff',fontSize:14.5,fontWeight:600,border:'none',cursor:'pointer' }}>
               Kembali ke Dashboard
             </button>
             <button onClick={() => { logout(); navigate('/') }}
@@ -61,15 +61,15 @@ export default function Admin() {
       <div style={{ width:'100%',maxWidth:420,animation:'fadeInScale 0.3s cubic-bezier(0.4,0,0.2,1) both' }}>
         {/* Brand */}
         <div style={{ textAlign:'center',marginBottom:32 }}>
-          <div style={{ width:64,height:64,borderRadius:18,background:'linear-gradient(135deg,var(--accent) 0%,#6366f1 100%)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 16px',boxShadow:'0 8px 32px var(--accent-glow)' }}>
-            <FiShield size={30} style={{ color:'#fff' }}/>
+          <div style={{ width:64,height:64,borderRadius:12,background:'var(--bg-card)',border:'1px solid #30363D',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 16px' }}>
+            <FiShield size={30} style={{ color:'#58a6ff' }}/>
           </div>
           <h1 style={{ fontSize:'1.5rem',fontWeight:800,color:'var(--text-primary)',letterSpacing:'-0.025em',marginBottom:6 }}>Admin Login</h1>
           <p style={{ fontSize:14.5,color:'var(--text-secondary)' }}>SalasKuliah Academic Hub</p>
         </div>
 
         {/* Card */}
-        <div style={{ backgroundColor:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:20,padding:'28px 28px 24px',boxShadow:'var(--shadow-lg)' }}>
+        <div style={{ backgroundColor:'var(--bg-card)',border:'1px solid #30363D',borderRadius:6,padding:'28px 28px 24px' }}>
           <form onSubmit={handleLogin} style={{ display:'flex',flexDirection:'column',gap:16 }}>
             <div>
               <label style={{ display:'block',fontSize:13,fontWeight:600,color:'var(--text-secondary)',marginBottom:8 }}>Password Admin</label>
@@ -94,7 +94,7 @@ export default function Admin() {
               )}
             </div>
             <button type="submit" disabled={loading||!password}
-              style={{ width:'100%',height:48,borderRadius:12,background:loading||!password?'var(--bg-hover)':'linear-gradient(135deg,var(--accent) 0%,#6366f1 100%)',color:loading||!password?'var(--text-muted)':'#fff',fontSize:15,fontWeight:600,border:'none',cursor:loading||!password?'not-allowed':'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:8,boxShadow:!loading&&password?'0 4px 16px var(--accent-glow)':'none',transition:'all 0.2s' }}>
+              style={{ width:'100%',height:48,borderRadius:6,background:loading||!password?'var(--bg-hover)':'var(--accent)',color:loading||!password?'var(--text-muted)':'#fff',fontSize:15,fontWeight:600,border:'none',cursor:loading||!password?'not-allowed':'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:8,transition:'all 0.2s' }}>
               {loading ? 'Memverifikasi...' : <><FiShield size={16}/> Masuk sebagai Admin</>}
             </button>
           </form>

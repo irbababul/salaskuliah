@@ -7,6 +7,7 @@ import EmptyState from '../../reading/components/EmptyState'
 import { TextInput, SelectInput } from '../../reading/components/InputField'
 import MarkdownTextarea from '../../reading/components/MarkdownTextarea'
 import { useAuth } from '../../contexts/AuthContext'
+import DevHubPage from '../../components/DevHubPage'
 
 const RKEYS = ['mainIdea','authorArgument','agreement','weaknesses','realApplication','newQuestions','quotes','reflection']
 const RFIELDS = [
@@ -208,16 +209,17 @@ export default function ReadingJournal() {
   const iSt={height:36,padding:'0 12px',borderRadius:8,fontSize:13,color:'var(--text-primary)',backgroundColor:'var(--bg-card)',border:'1px solid var(--border-strong)',outline:'none',cursor:'pointer'}
 
   return (
+    <DevHubPage
+      repo="reading-journal"
+      icon={<span>✍️</span>}
+      iconColor="#BC8CFF"
+      badge={`${journals.length} catatan`}
+      badgeColor="purple"
+      description="Catatan kritis & refleksi membaca dengan template 6-pertanyaan"
+      terminal={`git journal list --markdown --total ${journals.length}`}
+      actions={isAdmin && <button onClick={()=>{setEditJ(null);setShowForm(true)}} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'5px 12px',borderRadius:6,backgroundColor:'#238636',color:'#fff',border:'none',fontSize:12,fontWeight:600,cursor:'pointer'}}><FiPlus size={13}/> Tulis Catatan</button>}
+    >
     <div className="page-enter" style={{display:'flex',flexDirection:'column',gap:24}}>
-      <div style={{display:'flex',flexWrap:'wrap',alignItems:'flex-start',justifyContent:'space-between',gap:12}}>
-        <div>
-          <h1 style={{fontSize:'1.625rem',fontWeight:700,color:'var(--text-primary)',letterSpacing:'-0.02em',marginBottom:5}}>Reading Journal</h1>
-          <p style={{fontSize:14,color:'var(--text-secondary)'}}>{journals.length} catatan · {journals.filter(j=>RKEYS.some(k=>j[k])).length} dengan refleksi</p>
-        </div>
-        {isAdmin && <button onClick={()=>{setEditJ(null);setShowForm(true)}} style={{display:'flex',alignItems:'center',gap:7,height:40,padding:'0 16px',borderRadius:10,backgroundColor:'var(--accent)',color:'#fff',fontSize:14,fontWeight:500,border:'none',cursor:'pointer'}}>
-          <FiPlus size={15}/> Tulis Catatan
-        </button>}
-      </div>
 
       <div style={{padding:'16px 18px',borderRadius:12,backgroundColor:'var(--bg-card)',border:'1px solid var(--border)',display:'flex',flexDirection:'column',gap:12}}>
         <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
@@ -282,5 +284,7 @@ export default function ReadingJournal() {
         </div>
       </Modal>
     </div>
+  </DevHubPage>
   )
 }
+

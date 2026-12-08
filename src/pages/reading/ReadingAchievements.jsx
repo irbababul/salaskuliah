@@ -3,6 +3,7 @@ import { useReading } from '../../reading/ReadingContext'
 import { ACHIEVEMENTS_DEF } from '../../reading/constants'
 import ProgressBar from '../../reading/components/ProgressBar'
 import { useAuth } from '../../contexts/AuthContext'
+import DevHubPage from '../../components/DevHubPage'
 
 function getProgress(ach, stats) {
   switch (ach.id) {
@@ -170,26 +171,16 @@ export default function ReadingAchievements() {
   })
 
   return (
+    <DevHubPage
+      repo="achievements"
+      icon={<span>🏆</span>}
+      iconColor="#D29922"
+      badge={`${unlocked}/${total} badge`}
+      badgeColor="amber"
+      description="Pencapaian & milestone perjalanan membacamu"
+      terminal={`reading-tracker achievements --unlocked ${unlocked}`}
+    >
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      {/* Header */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.625rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: 5 }}>Achievements</h1>
-          <p style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{unlocked} / {total} pencapaian terbuka</p>
-        </div>
-        {/* Circular progress */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ textAlign: 'right' }}>
-            <p style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '-0.03em', lineHeight: 1 }}>{unlocked}</p>
-            <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>dari {total} badge</p>
-          </div>
-          <svg width={56} height={56} viewBox="0 0 36 36" style={{ transform: 'rotate(-90deg)' }}>
-            <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bg-hover)" strokeWidth="3" />
-            <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--accent)" strokeWidth="3"
-              strokeDasharray={`${(unlocked / total) * 100} 100`} strokeLinecap="round" />
-          </svg>
-        </div>
-      </div>
 
       {/* Overall progress */}
       <div style={{ padding: '14px 18px', borderRadius: 12, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}>
@@ -236,5 +227,7 @@ export default function ReadingAchievements() {
         </div>
       )}
     </div>
+  </DevHubPage>
   )
 }
+

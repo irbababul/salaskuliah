@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo, useEffect } from 'react'
+﻿import React, { useState, useRef, useMemo, useEffect } from 'react'
 import { FiPlus, FiEdit2, FiTrash2, FiGrid, FiList, FiSearch, FiX, FiChevronDown, FiChevronUp, FiStar } from 'react-icons/fi'
 import { useReading } from '../../reading/ReadingContext'
 import Modal from '../../reading/components/Modal'
@@ -8,6 +8,7 @@ import { TextInput, TextareaInput, SelectInput } from '../../reading/components/
 import { BOOK_STATUS, STATUS_COLOR, STATUS_EMOJI } from '../../reading/constants'
 import { adminApi } from '../../utils/api'
 import { useAuth } from '../../contexts/AuthContext'
+import DevHubPage from '../../components/DevHubPage'
 
 /* --- Helpers -------------------------------------------------- */
 const SCOLOR = (status) => STATUS_COLOR[status] || 'var(--text-muted)'
@@ -373,19 +374,17 @@ export default function MyBooks() {
   const selectSt = { height: 36, padding: '0 12px', borderRadius: 8, fontSize: 13, color: 'var(--text-primary)', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-strong)', outline: 'none', cursor: 'pointer' }
 
   return (
+    <DevHubPage
+      repo="my-books"
+      icon={<span>📚</span>}
+      iconColor="#58A6FF"
+      badge={`${books.length} buku`}
+      badgeColor="default"
+      description="Koleksi buku · lacak progres & sesi membaca"
+      terminal={`git book list --all --total ${books.length}`}
+      actions={isAdmin && <button onClick={() => { setEditBook(null); setShowForm(true) }} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'5px 12px',borderRadius:6,backgroundColor:'#238636',color:'#fff',border:'none',fontSize:12,fontWeight:600,cursor:'pointer'}}><FiPlus size={13}/> Tambah Buku</button>}
+    >
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* Header */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.625rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: 5 }}>My Books</h1>
-          <p style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{filtered.length} dari {books.length} buku</p>
-        </div>
-{isAdmin && <button onClick={() => { setEditBook(null); setShowForm(true) }}
-          style={{ display: 'flex', alignItems: 'center', gap: 7, height: 40, padding: '0 16px', borderRadius: 10, backgroundColor: 'var(--accent)', color: '#fff', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' }}>
-          <FiPlus size={16} /> Tambah Buku
-        </button>}
-      </div>
-
       {/* Filters */}
       <div style={{ padding: '16px 18px', borderRadius: 12, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -482,5 +481,7 @@ export default function MyBooks() {
         </div>
       </Modal>
     </div>
+  </DevHubPage>
   )
 }
+
