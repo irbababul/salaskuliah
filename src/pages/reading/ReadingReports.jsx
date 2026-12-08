@@ -36,11 +36,13 @@ function MonthlyReport({ books, sessions, goals }) {
 
   const md = useMemo(()=>{
     const mSess = sessions.filter(s => s.date && s.date.startsWith(sel))
-    // Buku selesai bulan ini: cek finishedDate atau updatedAt
-    const mBooks = books.filter(b =>
-      (b.finishedDate && b.finishedDate.startsWith(sel)) ||
-      (b.status === 'Selesai' && b.updatedAt && b.updatedAt.startsWith(sel))
-    )
+    // Buku selesai bulan ini: HANYA cek finishedDate — lebih akurat dari status
+    const mBooks = books.filter(b => b.finishedDate && b.finishedDate.startsWith(sel))
+    // Debug: log ke console
+    if (typeof window !== 'undefined') {
+      console.log('[Reports] sel:', sel, '| total books:', books.length, '| mBooks:', mBooks.length)
+      console.log('[Reports] books status:', books.map(b => ({title: b.title?.slice(0,20), status: b.status, finishedDate: b.finishedDate})))
+    }
     const active = new Set(mSess.map(s=>s.date)).size
     const daysInMonth = new Date(parseInt(sel.slice(0,4)), parseInt(sel.slice(5,7)), 0).getDate()
     const dayMap = {}
