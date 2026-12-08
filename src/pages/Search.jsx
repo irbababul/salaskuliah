@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect, useRef } from 'react'
 import { FiSearch, FiX, FiFileText, FiEdit3, FiBookOpen, FiBook } from 'react-icons/fi'
 import { api } from '../utils/api'
+import DevHubPage from '../components/DevHubPage'
 
 const TYPE_META = {
   material:   { label: 'Materi',  color: 'var(--accent)'   },
@@ -76,12 +77,16 @@ export default function Search() {
   }, {})
 
   return (
+    <DevHubPage
+      repo="pencarian"
+      icon={<span>🔍</span>}
+      iconColor="#58a6ff"
+      badge={searched ? `${results.length} results` : undefined}
+      badgeColor="blue"
+      description="Cari materi, tugas, catatan, dan literasi sekaligus."
+      terminal={q ? `grep -r "${q}" ./akademik/ --results ${results.length}` : `grep --interactive ./akademik/`}
+    >
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      <div>
-        <h1 style={{ fontSize: '1.625rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: 6 }}>Pencarian</h1>
-        <p style={{ fontSize: 14.5, color: 'var(--text-secondary)' }}>Cari materi, tugas, catatan, dan literasi sekaligus.</p>
-      </div>
-
       {/* Search input */}
       <div style={{ position: 'relative' }}>
         <FiSearch size={17} style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
@@ -134,5 +139,6 @@ export default function Search() {
         </div>
       )}
     </div>
+    </DevHubPage>
   )
 }

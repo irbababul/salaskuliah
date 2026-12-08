@@ -1,8 +1,9 @@
-import { useState, useMemo } from 'react'
+﻿import { useState, useMemo } from 'react'
 import { FiExternalLink, FiSearch, FiX, FiFileText, FiBook, FiBookOpen } from 'react-icons/fi'
 import { AdminAddButton, AdminActions, AdminDeleteModal } from '../components/AdminToolbar'
 import { useAuth } from '../contexts/AuthContext'
 import { useApi } from '../hooks/useApi'
+import DevHubPage from '../components/DevHubPage'
 import { adminApi, api } from '../utils/api'
 
 const TYPE_TABS = [
@@ -12,7 +13,7 @@ const TYPE_TABS = [
   { key: 'article', label: 'Artikel',icon: FiBookOpen, color: 'var(--success)' },
 ]
 
-/* ─── Form Modal ─────────────────────────────────────────────── */
+/* â”€â”€â”€ Form Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function LitModal({ data, onSubmit, onClose, loading }) {
   const [form, setForm] = useState({
     title: data?.title || '', author: data?.author || '', year: data?.year || '',
@@ -79,17 +80,17 @@ function LitModal({ data, onSubmit, onClose, loading }) {
   )
 }
 
-/* ─── Lit Card ────────────────────────────────────────────────── */
+/* â”€â”€â”€ Lit Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function LitCard({ item, isAdmin, onEdit, onDelete }) {
   const tags = item.tags ? item.tags.split(',').filter(Boolean) : []
   const hasUrl = item.drive_view_url || item.source_url
   const link = item.drive_view_url || item.source_url
-  const typeEmoji = { book: '📗', journal: '📄', article: '📰', thesis: '🎓' }
+  const typeEmoji = { book: 'ðŸ“—', journal: 'ðŸ“„', article: 'ðŸ“°', thesis: 'ðŸŽ“' }
   return (
     <div style={{ padding: '18px 20px', borderRadius: 12, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)', transition: 'all 0.2s' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
         <div style={{ width: 42, height: 42, borderRadius: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 20, backgroundColor: 'var(--bg-hover)' }}>
-          {typeEmoji[item.type] || '📋'}
+          {typeEmoji[item.type] || 'ðŸ“‹'}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>
@@ -121,7 +122,7 @@ function LitCard({ item, isAdmin, onEdit, onDelete }) {
   )
 }
 
-/* ─── Main Page ─────────────────────────────────────────────── */
+/* â”€â”€â”€ Main Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 export default function Literasi() {
   const { isAdmin } = useAuth()
   const [activeTab, setActiveTab] = useState('all')
@@ -161,13 +162,19 @@ export default function Literasi() {
   }
 
   return (
+    <DevHubPage
+      repo="literasi-jurnal"
+      icon={<span>ðŸ“°</span>}
+      iconColor="#a78bfa"
+      badge={`${filtered.length} items`}
+      badgeColor="purple"
+      description="Repositori jurnal ilmiah, paper referensi, dan sitasi penelitian tugas akhir."
+      terminal={`bibtex --index ./literasi/ --total ${litList.length}`}
+      actions={isAdmin && <button onClick={() => setModal({ type: 'lit' })} style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'5px 12px', borderRadius:6, backgroundColor:'#238636', color:'#fff', border:'none', cursor:'pointer', fontSize:12, fontWeight:600 }}>+ Tambah Referensi</button>}
+    >
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.625rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: 6 }}>Literasi Akademik</h1>
-          <p style={{ fontSize: 14.5, color: 'var(--text-secondary)' }}>{filtered.length} referensi</p>
-        </div>
-        {isAdmin && <AdminAddButton label="Tambah Referensi" onClick={() => setModal({ type: 'lit' })} />}
+        <div></div>
       </div>
 
       {/* Type tabs */}
@@ -191,7 +198,7 @@ export default function Literasi() {
 
       {filtered.length === 0 ? (
         <div style={{ padding: '60px 24px', textAlign: 'center', borderRadius: 14, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-          <p style={{ fontSize: 36, marginBottom: 12 }}>📚</p>
+          <p style={{ fontSize: 36, marginBottom: 12 }}>ðŸ“š</p>
           <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 6 }}>Belum ada literasi</p>
           <p style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>{isAdmin ? 'Klik "Tambah Referensi" untuk mulai.' : 'Referensi akan ditampilkan di sini.'}</p>
         </div>
@@ -204,5 +211,7 @@ export default function Literasi() {
       {modal && <LitModal data={modal.data} onSubmit={handleSubmit} onClose={() => setModal(null)} loading={saving} />}
       <AdminDeleteModal open={!!deleteTarget} title="Hapus Referensi" description={deleteTarget ? `Hapus "${deleteTarget.title}"?` : ''} onConfirm={handleDelete} onCancel={() => setDeleteTarget(null)} />
     </div>
+    </DevHubPage>
   )
 }
+

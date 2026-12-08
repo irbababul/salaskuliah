@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+﻿import { useState, useMemo } from 'react'
 import { FiEdit3, FiSearch, FiX, FiTag, FiFilter } from 'react-icons/fi'
 import ReactMarkdown from 'react-markdown'
 import { AdminAddButton, AdminActions, AdminDeleteModal } from '../components/AdminToolbar'
@@ -7,8 +7,9 @@ import { formatDate } from '../utils/helpers'
 import { useApi } from '../hooks/useApi'
 import { adminApi, api } from '../utils/api'
 import MarkdownTextarea from '../reading/components/MarkdownTextarea'
+import DevHubPage from '../components/DevHubPage'
 
-/* ─── Form Modal ─────────────────────────────────────────────── */
+/* â”€â”€â”€ Form Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function NoteModal({ data, courses, semesters, onSubmit, onClose, loading }) {
   const [form, setForm] = useState({
     title: data?.title || '', content: data?.content || '',
@@ -70,7 +71,7 @@ function NoteModal({ data, courses, semesters, onSubmit, onClose, loading }) {
   )
 }
 
-/* ─── Markdown renderer ──────────────────────────────────────── */
+/* â”€â”€â”€ Markdown renderer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 const mdComponents = {
   h1: ({children}) => <h1 style={{fontSize:16,fontWeight:700,color:'var(--text-primary)',margin:'8px 0 3px',lineHeight:1.3}}>{children}</h1>,
   h2: ({children}) => <h2 style={{fontSize:14.5,fontWeight:700,color:'var(--text-primary)',margin:'6px 0 2px',lineHeight:1.3}}>{children}</h2>,
@@ -105,7 +106,7 @@ function MarkdownContent({ content, clamp }) {
   )
 }
 
-/* ─── Note Card ──────────────────────────────────────────────── */
+/* â”€â”€â”€ Note Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function NoteCard({ note, isOpen, onToggle, isAdmin, onEdit, onDelete, onReload }) {
   const tags = note.tags ? note.tags.split(',').filter(Boolean) : []
   return (
@@ -117,12 +118,12 @@ function NoteCard({ note, isOpen, onToggle, isAdmin, onEdit, onDelete, onReload 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '3px 8px' }}>
             {note.courseName && <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--accent)', padding: '2px 8px', borderRadius: 99, backgroundColor: 'var(--accent-dim)' }}>{note.courseName}</span>}
             {note.semesterName && <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{note.semesterName}</span>}
-            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>· {formatDate(note.created_at)}</span>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Â· {formatDate(note.created_at)}</span>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }} onClick={e => e.stopPropagation()}>
           {isAdmin && <AdminActions small onEdit={() => onEdit(note)} onDelete={() => onDelete(note)} isPublished={note.is_published === 'true'} onTogglePublish={async () => { await adminApi.updateNote(note.id, { is_published: note.is_published === 'true' ? 'false' : 'true' }); onReload && onReload(); }} />}
-          <span style={{ color: 'var(--text-muted)', fontSize: 18 }}>{isOpen ? '▾' : '▸'}</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: 18 }}>{isOpen ? 'â–¾' : 'â–¸'}</span>
         </div>
       </div>
       {!isOpen && note.content && (
@@ -148,7 +149,7 @@ function NoteCard({ note, isOpen, onToggle, isAdmin, onEdit, onDelete, onReload 
   )
 }
 
-/* ─── Main Page ─────────────────────────────────────────────── */
+/* â”€â”€â”€ Main Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 export default function Catatan() {
   const { isAdmin } = useAuth()
   const [search, setSearch] = useState('')
@@ -195,13 +196,19 @@ export default function Catatan() {
   }
 
   return (
+    <DevHubPage
+      repo="catatan-akademik"
+      icon={<span>ðŸ—’ï¸</span>}
+      iconColor="#34d399"
+      badge={`${filtered.length} items`}
+      badgeColor="green"
+      description="Ringkasan materi, snippet kode penting, dan catatan cepat saat di kelas."
+      terminal={`grep -r "penting" ./catatan/ --count ${filtered.length}`}
+      actions={isAdmin && <button onClick={() => setModal({ type: 'note' })} style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'5px 12px', borderRadius:6, backgroundColor:'#238636', color:'#fff', border:'none', cursor:'pointer', fontSize:12, fontWeight:600 }}>+ Tambah Catatan</button>}
+    >
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.625rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: 6 }}>Catatan Akademik</h1>
-          <p style={{ fontSize: 14.5, color: 'var(--text-secondary)' }}>{filtered.length} catatan</p>
-        </div>
-        {isAdmin && <AdminAddButton label="Tambah Catatan" onClick={() => setModal({ type: 'note' })} />}
+        <div></div>
       </div>
 
       <div style={{ position: 'relative' }}>
@@ -213,7 +220,7 @@ export default function Catatan() {
 
       {filtered.length === 0 ? (
         <div style={{ padding: '60px 24px', textAlign: 'center', borderRadius: 14, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-          <p style={{ fontSize: 36, marginBottom: 12 }}>🗒️</p>
+          <p style={{ fontSize: 36, marginBottom: 12 }}>ðŸ—’ï¸</p>
           <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 6 }}>Belum ada catatan</p>
           <p style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>{isAdmin ? 'Klik "Tambah Catatan" untuk mulai.' : 'Catatan akan ditampilkan di sini.'}</p>
         </div>
@@ -231,5 +238,7 @@ export default function Catatan() {
       )}
       <AdminDeleteModal open={!!deleteTarget} title="Hapus Catatan" description={deleteTarget ? `Hapus "${deleteTarget.title}"?` : ''} onConfirm={handleDelete} onCancel={() => setDeleteTarget(null)} />
     </div>
+    </DevHubPage>
   )
 }
+

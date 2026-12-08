@@ -1,6 +1,7 @@
-import { useState, useMemo, useEffect } from 'react'
-import { FiBook, FiEdit3, FiUsers, FiCoffee, FiCheckSquare, FiPlus, FiX, FiEdit2, FiTrash2, FiSettings } from 'react-icons/fi'
+﻿import { useState, useMemo, useEffect } from 'react'
+import { FiBook, FiEdit3, FiUsers, FiCoffee, FiCheckSquare, FiPlus, FiX, FiEdit2, FiTrash2, FiSettings, FiCalendar } from 'react-icons/fi'
 import { adminApi } from '../utils/api'
+import DevHubPage from '../components/DevHubPage'
 
 const HARI_LIST = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu']
 
@@ -321,21 +322,25 @@ export default function Schedule() {
 
   return (
     <div className="page-enter" style={{display:'flex',flexDirection:'column',gap:24}}>
-      {/* Header */}
-      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',flexWrap:'wrap',gap:12}}>
-        <div>
-          <h1 style={{fontSize:'1.625rem',fontWeight:700,color:'var(--text-primary)',marginBottom:6}}>Jadwal Harian</h1>
-          <p style={{fontSize:14,color:'var(--text-secondary)'}}>Jadwal kuliah dan rencana aktivitas harianmu</p>
-        </div>
-        <div style={{display:'flex',gap:8}}>
-          <button onClick={()=>setTab('jadwal')} style={{padding:'8px 16px',borderRadius:8,border:'2px solid',borderColor:tab==='jadwal'?'var(--accent)':'var(--border)',backgroundColor:tab==='jadwal'?'var(--accent-dim)':'var(--bg-card)',color:tab==='jadwal'?'var(--accent)':'var(--text-secondary)',cursor:'pointer',fontSize:13.5,fontWeight:500}}>
-            Jadwal
-          </button>
-          <button onClick={()=>setTab('matkul')} style={{padding:'8px 16px',borderRadius:8,border:'2px solid',borderColor:tab==='matkul'?'var(--warning)':'var(--border)',backgroundColor:tab==='matkul'?'var(--warning-dim)':'var(--bg-card)',color:tab==='matkul'?'var(--warning)':'var(--text-secondary)',cursor:'pointer',fontSize:13.5,fontWeight:500,display:'flex',alignItems:'center',gap:6}}>
-            <FiSettings size={14}/> Kelola Jadwal Kuliah
-          </button>
-        </div>
-      </div>
+      <DevHubPage
+        repo="jadwal-harian"
+        icon={<FiCalendar size={20}/>}
+        iconColor="#fbbf24"
+        badge={`${kuliah.length} mata kuliah`}
+        badgeColor="amber"
+        description="Jadwal kuliah dan rencana aktivitas harianmu"
+        terminal="git checkout schedule/semester-ini"
+        actions={
+          <>
+            <button onClick={()=>setTab('jadwal')} style={{padding:'8px 16px',borderRadius:8,border:'2px solid',borderColor:tab==='jadwal'?'var(--accent)':'var(--border)',backgroundColor:tab==='jadwal'?'var(--accent-dim)':'var(--bg-card)',color:tab==='jadwal'?'var(--accent)':'var(--text-secondary)',cursor:'pointer',fontSize:13.5,fontWeight:500}}>
+              Jadwal
+            </button>
+            <button onClick={()=>setTab('matkul')} style={{padding:'8px 16px',borderRadius:8,border:'2px solid',borderColor:tab==='matkul'?'var(--warning)':'var(--border)',backgroundColor:tab==='matkul'?'var(--warning-dim)':'var(--bg-card)',color:tab==='matkul'?'var(--warning)':'var(--text-secondary)',cursor:'pointer',fontSize:13.5,fontWeight:500,display:'flex',alignItems:'center',gap:6}}>
+              <FiSettings size={14}/> Kelola Jadwal Kuliah
+            </button>
+          </>
+        }
+      >
 
       {/* Tab: Kelola Matkul */}
       {tab==='matkul' && (
@@ -497,6 +502,8 @@ export default function Schedule() {
 
       {actModal&&<AktivitasModal slot={actModal.slot} onSave={handleSaveAkt} onClose={()=>setActModal(null)}/>}
       {kuliahModal&&<KuliahModal item={kuliahModal.id?kuliahModal:null} onSave={handleSaveKuliah} onClose={()=>setKuliahModal(null)}/>}
+      </DevHubPage>
     </div>
   )
 }
+

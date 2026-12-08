@@ -1,10 +1,11 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
+﻿import { useState, useMemo, useRef, useEffect } from 'react'
 import { FiFileText, FiClock, FiX, FiUploadCloud, FiFile, FiEye, FiCheck, FiChevronDown, FiChevronRight } from 'react-icons/fi'
 import { AdminAddButton, AdminActions, AdminDeleteModal } from '../components/AdminToolbar'
 import { useAuth } from '../contexts/AuthContext'
 import { formatDate } from '../utils/helpers'
 import { useApi } from '../hooks/useApi'
 import { adminApi, api } from '../utils/api'
+import DevHubPage from '../components/DevHubPage'
 
 /* --- Upload Modal dengan file_type --- */
 function UploadModal({ assignmentId, courseName, courseDriveFolderId, onClose, onDone }) {
@@ -465,13 +466,20 @@ export default function Tugas() {
   const hasFilter = filterSem || filterCourse
 
   return (
+    <DevHubPage
+      repo="daftar-tugas"
+      icon={<span>ðŸ“</span>}
+      iconColor="#fbbf24"
+      badge={`${allItems.length} open`}
+      badgeColor="amber"
+      description="Pelacakan tugas kuliah, proyek kelompok, dan status pengumpulan mingguan."
+      terminal={`git status --tugas --filter urgent`}
+      actions={isAdmin && <button onClick={()=>setModal({type:'tugas'})} style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'5px 12px', borderRadius:6, backgroundColor:'#238636', color:'#fff', border:'none', cursor:'pointer', fontSize:12, fontWeight:600 }}>+ Tambah Tugas</button>}
+    >
     <div className="page-enter" style={{ display:'flex', flexDirection:'column', gap:24 }}>
       <div style={{ display:'flex', flexWrap:'wrap', alignItems:'flex-start', justifyContent:'space-between', gap:12 }}>
         <div>
-          <h1 style={{ fontSize:'1.625rem', fontWeight:700, color:'var(--text-primary)', marginBottom:6 }}>Tugas Kuliah</h1>
-          <p style={{ fontSize:14.5, color:'var(--text-secondary)' }}>{allItems.length} tugas</p>
         </div>
-        {isAdmin && <AdminAddButton label="Tambah Tugas" onClick={()=>setModal({type:'tugas'})}/>}
       </div>
 
       {/* Filter bar */}
@@ -586,5 +594,7 @@ export default function Tugas() {
 
       <AdminDeleteModal open={!!deleteTarget} title="Hapus Tugas" description={deleteTarget?'Hapus "'+deleteTarget.title+'"?':''} onConfirm={handleDelete} onCancel={()=>setDeleteTarget(null)}/>
     </div>
+    </DevHubPage>
   )
 }
+

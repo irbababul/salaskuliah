@@ -1,9 +1,10 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
+﻿import { useState, useMemo, useRef, useEffect } from 'react'
 import { FiBook, FiChevronDown, FiChevronRight, FiX, FiUploadCloud, FiFile, FiEye } from 'react-icons/fi'
 import { AdminAddButton, AdminActions, AdminDeleteModal } from '../components/AdminToolbar'
 import { useAuth } from '../contexts/AuthContext'
 import { useApi } from '../hooks/useApi'
 import { adminApi, api } from '../utils/api'
+import DevHubPage, { DevBadge } from '../components/DevHubPage'
 
 function UploadModal({ courseId, courseName, courseDriveFolderId, onClose, onDone }) {
   const [file, setFile] = useState(null)
@@ -204,14 +205,16 @@ export default function Materi() {
   }
 
   return (
-    <div className="page-enter" style={{ display:'flex', flexDirection:'column', gap:28 }}>
-      <div style={{ display:'flex', flexWrap:'wrap', alignItems:'flex-start', justifyContent:'space-between', gap:12 }}>
-        <div>
-          <h1 style={{ fontSize:'1.625rem', fontWeight:700, color:'var(--text-primary)', marginBottom:6 }}>Materi Kuliah</h1>
-          <p style={{ fontSize:14.5, color:'var(--text-secondary)' }}>{semList.length} semester | {courseList.length} matkul | {matList.filter(m=>!m.deleted_at).length} materi</p>
-        </div>
-        {isAdmin && <AdminAddButton label="Tambah Semester" onClick={()=>setModal({type:'semester'})}/>}
-      </div>
+    <DevHubPage
+      repo="materi-kuliah"
+      icon={<span>ðŸ“š</span>}
+      iconColor="#4f8ef7"
+      badge={`${matList.filter(m=>!m.deleted_at).length} items`}
+      description={`${semList.length} semester Â· ${courseList.length} mata kuliah Â· Bahan perkuliahan, slide dosen, modul, dan arsip PDF.`}
+      terminal={`ls -la ./semester-${semList.length}/ --total ${matList.filter(m=>!m.deleted_at).length}`}
+      actions={isAdmin && <button onClick={()=>setModal({type:'semester'})} style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'5px 12px', borderRadius:6, backgroundColor:'#238636', color:'#fff', border:'none', cursor:'pointer', fontSize:12, fontWeight:600 }}>+ Tambah Semester</button>}
+    >
+      <div className="page-enter" style={{ display:'flex', flexDirection:'column', gap:28 }}>
 
       {semList.length > 0 && (
         <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
@@ -292,5 +295,7 @@ export default function Materi() {
       {modal?.type==='material' && <FormModal title={modal.data?'Edit Materi':'Tambah Materi'} fields={[{name:'title',label:'Judul',required:true,defaultValue:modal.data?.title||''},{name:'description',label:'Deskripsi',type:'textarea',defaultValue:modal.data?.description||''},{name:'tags',label:'Tags',placeholder:'pdf,slide',defaultValue:modal.data?.tags||''}]} onSubmit={handleSubmit} onClose={()=>setModal(null)} loading={saving}/>}
       <AdminDeleteModal open={!!deleteTarget} title="Hapus Item" description={deleteTarget?'Hapus "'+( deleteTarget.title||deleteTarget.name)+'"?':''} onConfirm={handleDelete} onCancel={()=>setDeleteTarget(null)}/>
     </div>
+    </DevHubPage>
   )
 }
+

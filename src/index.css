@@ -2,51 +2,55 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 /* ════════════════════════════════════════════════════════════
-   DESIGN TOKENS — SALASKULIAH ACADEMIC HUB
+   DESIGN TOKENS — SALASKULIAH ACADEMIC HUB (Dark Only)
    ════════════════════════════════════════════════════════════ */
 :root {
-  /* ── Dark Dev Hub (default) ──────────────────────────────── */
-  --bg-base:      #0d1117;   /* GitHub-dark base */
-  --bg-primary:   #0d1117;
-  --bg-secondary: #161b22;   /* Sidebar */
-  --bg-card:      #161b22;   /* Card */
-  --bg-card-alt:  #1c2128;   /* Card elevated / hover */
-  --bg-hover:     #1c2128;
-  --bg-active:    #21262d;
+  /* ── Navy Dark (sesuai mock) ─────────────────────────────── */
+  --bg-base:      #070d18;   /* Deepest background */
+  --bg-primary:   #070d18;
+  --bg-secondary: #0b1526;   /* Sidebar */
+  --bg-card:      #0f1f35;   /* Card */
+  --bg-card-alt:  #131e30;   /* Card elevated */
+  --bg-hover:     #131e30;
+  --bg-active:    #172540;
 
   /* Text */
-  --text-primary:   #e6edf3;
-  --text-secondary: #8b949e;
-  --text-muted:     #484f58;
-  --text-inverse:   #0d1117;
+  --text-primary:   #e2eaf8;
+  --text-secondary: #7b92b2;
+  --text-muted:     #364e6a;
+  --text-inverse:   #070d18;
 
-  /* Accent — green terminal neon */
-  --accent:       #3fb950;
-  --accent-light: #56d364;
-  --accent-hover: #2ea043;
-  --accent-dim:   rgba(63, 185, 80, 0.12);
-  --accent-glow:  rgba(63, 185, 80, 0.25);
+  /* Accent — blue toned */
+  --accent:       #4f8ef7;
+  --accent-light: #6fa3f8;
+  --accent-hover: #3a7de6;
+  --accent-dim:   rgba(79, 142, 247, 0.12);
+  --accent-glow:  rgba(79, 142, 247, 0.25);
 
   /* Semantic */
-  --success:     #3fb950;
-  --success-dim: rgba(63, 185, 80, 0.12);
-  --warning:     #d29922;
-  --warning-dim: rgba(210, 153, 34, 0.15);
-  --danger:      #f85149;
-  --danger-dim:  rgba(248, 81, 73, 0.12);
-  --purple:      #bc8cff;
-  --purple-dim:  rgba(188, 140, 255, 0.12);
-  --error:       #f85149;
-  --error-dim:   rgba(248, 81, 73, 0.12);
+  --success:     #34d399;
+  --success-dim: rgba(52, 211, 153, 0.12);
+  --warning:     #fbbf24;
+  --warning-dim: rgba(251, 191, 36, 0.15);
+  --danger:      #f87171;
+  --danger-dim:  rgba(248, 113, 113, 0.12);
+  --purple:      #a78bfa;
+  --purple-dim:  rgba(167, 139, 250, 0.12);
+  --error:       #f87171;
+  --error-dim:   rgba(248, 113, 113, 0.12);
+
+  /* Terminal green (untuk heatmap / terminal widget) */
+  --green:       #3fb950;
+  --green-dim:   rgba(63, 185, 80, 0.12);
 
   /* Border */
-  --border:        #30363d;
-  --border-strong: #484f58;
+  --border:        rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
 
   /* Shadow */
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
-  --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
-  --shadow-lg: 0 10px 40px rgba(0,0,0,0.6);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.5);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.6);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,0.7);
 
   /* Radius */
   --radius-sm:  4px;
@@ -71,46 +75,6 @@
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', 'Consolas', monospace;
 }
 
-/* ─── Light theme ────────────────────────────────────────────── */
-[data-theme="light"] {
-  --bg-base:      #ffffff;
-  --bg-primary:   #f6f8fa;
-  --bg-secondary: #f6f8fa;
-  --bg-card:      #ffffff;
-  --bg-card-alt:  #f6f8fa;
-  --bg-hover:     #f3f4f6;
-  --bg-active:    #eaeef2;
-
-  --text-primary:   #1f2328;
-  --text-secondary: #656d76;
-  --text-muted:     #9198a1;
-  --text-inverse:   #ffffff;
-
-  --accent:       #1a7f37;
-  --accent-light: #2da44e;
-  --accent-hover: #116329;
-  --accent-dim:   rgba(26, 127, 55, 0.10);
-  --accent-glow:  rgba(26, 127, 55, 0.18);
-
-  --success:     #1a7f37;
-  --success-dim: rgba(26, 127, 55, 0.10);
-  --warning:     #9a6700;
-  --warning-dim: rgba(154, 103, 0, 0.10);
-  --danger:      #cf222e;
-  --danger-dim:  rgba(207, 34, 46, 0.10);
-  --error:       #cf222e;
-  --error-dim:   rgba(207, 34, 46, 0.10);
-  --purple:      #8250df;
-  --purple-dim:  rgba(130, 80, 223, 0.10);
-
-  --border:        #d0d7de;
-  --border-strong: #afb8c1;
-
-  --shadow-sm: 0 1px 3px rgba(31,35,40,0.08);
-  --shadow-md: 0 4px 16px rgba(31,35,40,0.10);
-  --shadow-lg: 0 10px 40px rgba(31,35,40,0.12);
-}
-
 /* ════════════════════════════════════════════════════════════
    RESET & BASE
    ════════════════════════════════════════════════════════════ */
@@ -120,8 +84,8 @@ html { scroll-behavior: smooth; }
 
 body {
   background-color: var(--bg-base);
-  background-image: radial-gradient(rgba(88, 166, 255, 0.08) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-image: radial-gradient(rgba(79, 142, 247, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
   color: var(--text-primary);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
   font-size: 14px;
@@ -565,59 +529,25 @@ img { max-width: 100%; display: block; }
 
 
 /* ════════════════════════════════════════════════════════════
-   THEME-SPECIFIC OVERRIDES
+   THEME — DARK ONLY
    ════════════════════════════════════════════════════════════ */
 
-/* ── Light mode overrides ───────────────────────────────────── */
-[data-theme="light"] {
-  color-scheme: light;
-}
-
-/* Scrollbar adapts to theme */
-[data-theme="light"] ::-webkit-scrollbar-track { background: var(--bg-base); }
-[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); }
-[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.25); }
-
-/* Select options pick up system color-scheme */
-[data-theme="light"] select option {
-  background-color: #ffffff;
-  color: #0f172a;
-}
-
-/* ── Dark mode baseline ─────────────────────────────────────── */
 :root {
   color-scheme: dark;
 }
+
 select option {
-  background-color: #172237;
-  color: #e8f0fe;
+  background-color: #0f1f35;
+  color: #e2eaf8;
 }
 
-/* ── Input date/time/color browser-native fix ───────────────── */
-input[type="date"],
-input[type="time"],
-input[type="datetime-local"] {
-  color-scheme: inherit;
-}
-
-/* ── Skeleton in light mode (needs stronger contrast) ──────── */
-[data-theme="light"] .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--bg-hover) 25%,
-    #dde3ec 50%,
-    var(--bg-hover) 75%
-  );
-  background-size: 200% 100%;
-}
-
-/* ── Focus ring consistency ─────────────────────────────────── */
+/* ── Focus ring ─────────────────────────────────────────────── */
 *:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* ── Recharts text adapts to theme ──────────────────────────── */
+/* ── Recharts ────────────────────────────────────────────────── */
 .recharts-text { fill: var(--text-muted) !important; }
 .recharts-cartesian-axis-line { stroke: var(--border) !important; }
 .recharts-cartesian-grid-horizontal line,
@@ -627,26 +557,18 @@ input[type="datetime-local"] {
 .rt-select, select {
   -webkit-appearance: none;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a7a9e' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   padding-right: 30px !important;
 }
 
-/* Light mode — arrow warna lebih gelap */
-[data-theme="light"] .rt-select,
-[data-theme="light"] select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-}
-
-/* ── Toast dark text in light mode ──────────────────────────── */
+/* ── Toast ───────────────────────────────────────────────────── */
 [data-theme="light"] .toast {
-  background-color: #ffffff;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  display: none; /* dark only */
 }
 
-/* ── Smooth theme transition (targeted) ─────────────────────── */
-/* Apply only to layout-level elements, not interactive ones */
+/* ── Smooth layout transitions ───────────────────────────────── */
 body,
 main,
 aside,
