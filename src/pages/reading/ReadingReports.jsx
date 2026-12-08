@@ -36,12 +36,10 @@ function MonthlyReport({ books, sessions, goals }) {
 
   const md = useMemo(()=>{
     const mSess = sessions.filter(s => s.date && s.date.startsWith(sel))
-    // Buku selesai bulan ini: HANYA cek finishedDate — lebih akurat dari status
-    const mBooks = books.filter(b => b.finishedDate && b.finishedDate.startsWith(sel))
-    // Debug: log ke console
+    // Buku selesai bulan ini: status HARUS Selesai DAN finishedDate di bulan ini
+    const mBooks = books.filter(b => b.status === 'Selesai' && b.finishedDate && b.finishedDate.startsWith(sel))
     if (typeof window !== 'undefined') {
-      console.log('[Reports] sel:', sel, '| total books:', books.length, '| mBooks:', mBooks.length)
-      console.log('[Reports] books status:', books.map(b => ({title: b.title?.slice(0,20), status: b.status, finishedDate: b.finishedDate})))
+      console.log('[Reports] sel:', sel, '| mBooks (Selesai+finishedDate):', mBooks.length)
     }
     const active = new Set(mSess.map(s=>s.date)).size
     const daysInMonth = new Date(parseInt(sel.slice(0,4)), parseInt(sel.slice(5,7)), 0).getDate()
@@ -148,8 +146,8 @@ function MonthlyReport({ books, sessions, goals }) {
 }
 
 function AnnualReport({ books, sessions, goals }) {
-  // Toleran: buku "selesai" = status Selesai ATAU ada finishedDate
-  const done = books.filter(b => b.status === 'Selesai' || (b.finishedDate && b.finishedDate.length > 0))
+  // Buku selesai = status Selesai (sumber kebenaran tunggal)
+  const done = books.filter(b => b.status === 'Selesai')
   const totalPages = sessions.reduce((s,x) => s + (Number(x.pagesRead) || Number(x.pages_read) || 0), 0)
   const totalMin   = sessions.reduce((s,x) => s + (Number(x.duration) || 0), 0)
   const yearly = Number(goals.yearlyTarget) || 80
@@ -160,8 +158,7 @@ function AnnualReport({ books, sessions, goals }) {
       const d = new Date(now.getFullYear(), now.getMonth()-(11-i), 1)
       const key = d.toISOString().slice(0,7)
       const monthBooks = books.filter(b =>
-        (b.finishedDate && b.finishedDate.startsWith(key)) ||
-        (b.status === 'Selesai' && b.updatedAt && b.updatedAt.startsWith(key))
+        b.status === 'Selesai' && b.finishedDate && b.finishedDate.startsWith(key)
       )
       const monthSess = sessions.filter(s => s.date && s.date.startsWith(key))
       return {
