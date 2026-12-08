@@ -406,7 +406,8 @@ function dlDays(due) {
   if (!due) return null
   return Math.ceil((new Date(due) - Date.now()) / 86400000)
 }
-function dlLabel(d) {
+function dlLabel(d, status) {
+  if (status === 'Selesai') return 'Selesai'
   if (d === null) return 'Tanpa deadline'
   if (d < 0)  return `${Math.abs(d)}h terlambat`
   if (d === 0) return 'Hari ini!'
@@ -494,7 +495,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
     if (p0.length) msgs.push(`urgent-p0 (${p0.length}): ${p0.map(t=>`${t.title} [${t.courseName}]`).join(', ')}`)
     else msgs.push('urgent-p0 (0): Semua tugas kritis selesai!')
     if (p1.length) msgs.push(`schedule-p1 (${p1.length}): ${p1.map(t=>`${t.title} [${t.courseName}]`).join(', ')}`)
-    if (nearest) msgs.push(`nearest-due: "${nearest.title}" (${nearest.courseName}) -> ${dlLabel(dlDays(nearest.due_date))}`)
+    if (nearest) msgs.push(`nearest-due: "${nearest.title}" (${nearest.courseName}) -> ${dlLabel(dlDays(nearest.due_date), nearest.status)}`)
     return msgs
   }, [allItems, done])
 
@@ -674,7 +675,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
             <div style={{ padding:'11px 13px', borderRadius:6, backgroundColor:'#161b22', border:'1px solid #30363d', display:'flex', flexDirection:'column', gap:7 }}>
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', fontFamily:'JetBrains Mono, monospace', fontSize:11 }}>
                 <span style={{ color:'#58a6ff', fontWeight:600 }}>{topTask.courseName}</span>
-                <span style={{ color:'#F85149', fontWeight:700 }}>&#9203; {dlLabel(dlDays(topTask.due_date))}</span>
+                <span style={{ color:'#F85149', fontWeight:700 }}>&#9203; {dlLabel(dlDays(topTask.due_date), topTask.status)}</span>
               </div>
               <p style={{ fontSize:13, fontWeight:700, color:'#e6edf3' }}>{topTask.title}</p>
               {topTask.description && <p style={{ fontSize:11, color:'#8b949e', lineHeight:1.5 }}>{topTask.description.slice(0,90)}{topTask.description.length>90?'...':''}</p>}
@@ -797,7 +798,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
                 >
                   <div style={{minWidth:0}}>
                     <p style={{fontSize:12,fontWeight:600,color:'#e6edf3',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{item.title}</p>
-                    <p style={{fontFamily:'JetBrains Mono, monospace',fontSize:10,color:'#58a6ff',marginTop:2}}>{item.courseName} <span style={{color:'#8b949e'}}>&bull; {item.status==='Selesai'?'Selesai':dlLabel(dlDays(item.due_date))}</span></p>
+                    <p style={{fontFamily:'JetBrains Mono, monospace',fontSize:10,color:'#58a6ff',marginTop:2}}>{item.courseName} <span style={{color:'#8b949e'}}>&bull; {item.status==='Selesai'?'Selesai':dlLabel(dlDays(item.due_date),item.status)}</span></p>
                   </div>
                   {isAdmin && (
                     <button onClick={e=>{e.stopPropagation();handleToggle(item)}}
@@ -826,7 +827,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
             <div style={{padding:18,display:'flex',flexDirection:'column',gap:12}}>
               <h3 style={{fontSize:16,fontWeight:700,color:'#e6edf3'}}>{detailItem.title}</h3>
               <p style={{fontFamily:'JetBrains Mono, monospace',fontSize:11,color:'#D29922'}}>
-                Deadline: {detailItem.due_date||'Tanpa deadline'} &bull; {dlLabel(dlDays(detailItem.due_date))}
+                Deadline: {detailItem.due_date||'Tanpa deadline'} &bull; {dlLabel(dlDays(detailItem.due_date), detailItem.status)}
               </p>
               {detailItem.description && <p style={{fontSize:13,color:'#8b949e',lineHeight:1.65}}>{detailItem.description}</p>}
             </div>
@@ -927,12 +928,12 @@ export default function Tugas() {
   return (
     <DevHubPage
       repo="daftar-tugas"
-      icon={<span>📋</span>}
+      icon={<span>&#128203;</span>}
       iconColor="#d29922"
       badge={`${allItems.length} open`}
       badgeColor="amber"
       description="Pelacakan tugas kuliah, proyek kelompok, dan status pengumpulan mingguan."
-      terminal={`git status --tugas --filter urgent`}
+      terminal={pageView === 'dashboard' ? undefined : `git status --tugas --active=${allItems.filter(a=>a.status!=='Selesai').length} --done=${allItems.filter(a=>a.status==='Selesai').length}`}
       actions={
         <div style={{ display: 'flex', gap: 8 }}>
           {/* Toggle view */}
@@ -995,8 +996,7 @@ export default function Tugas() {
             Dashboard
           </button>
         </div>
-        {hasFilter && (
-          <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
+        {hasFilter && (          <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
             <label style={{ fontSize:11.5, color:'transparent' }}>x</label>
             <button onClick={()=>{setFilterSem('');setFilterCourse('');}}
               style={{ padding:'8px 14px', borderRadius:8, border:'1px solid var(--border)', backgroundColor:'var(--bg-hover)', color:'var(--text-secondary)', fontSize:13.5, cursor:'pointer' }}>
@@ -1086,5 +1086,6 @@ export default function Tugas() {
     </DevHubPage>
   )
 }
+
 
 
