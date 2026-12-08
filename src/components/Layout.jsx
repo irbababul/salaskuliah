@@ -179,6 +179,10 @@ function SidebarInner({ onClose, collapsed, onCollapse, stats }) {
 
       {/* Footer */}
       <div style={{ borderTop: '1px solid #30363d', padding: '8px 10px' }}>
+        {/* Search di mobile — muncul di footer sidebar */}
+        <div className="md:hidden">
+          <SideNavItem to="/search" icon={Search} label="Pencarian" />
+        </div>
         {!isAdmin && <SideNavItem to="/admin" icon={Shield} label="Admin Login" />}
       </div>
     </div>
@@ -245,10 +249,10 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
       {/* Spacer */}
       <div style={{ flex: 1 }} />
 
-      {/* Search */}
-      <button onClick={() => navigate('/search')} className="hidden sm:flex" style={{
+      {/* Search — sembunyikan di mobile */}
+      <button onClick={() => navigate('/search')} className="hidden md:flex" style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-        padding: '5px 12px', borderRadius: 6, width: 260,
+        padding: '5px 12px', borderRadius: 6, width: 240,
         backgroundColor: '#0d1117', border: '1px solid #30363d',
         color: '#8b949e', fontSize: 12, cursor: 'pointer',
         fontFamily: 'JetBrains Mono, monospace', transition: 'border-color 0.15s',
@@ -259,21 +263,14 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Terminal size={13} style={{ color: '#58a6ff' }} />
-          <span>Type <kbd style={{ color: '#e6edf3', fontFamily: 'inherit' }}>/</kbd> or <kbd style={{ color: '#e6edf3', fontFamily: 'inherit' }}>⌘K</kbd> to jump...</span>
+          <span>Type <kbd style={{ color: '#e6edf3', fontFamily: 'inherit' }}>/</kbd> or <kbd style={{ color: '#e6edf3', fontFamily: 'inherit' }}>&#8984;K</kbd> to jump...</span>
         </span>
-        <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 4, backgroundColor: '#161b22', border: '1px solid #30363d', color: '#8b949e' }}>⌘K</span>
-      </button>
-      {/* Mobile search icon only */}
-      <button onClick={() => navigate('/search')} className="sm:hidden" style={{
-        padding: 6, borderRadius: 6, border: '1px solid #30363d',
-        color: '#8b949e', background: 'none', cursor: 'pointer', display: 'flex',
-      }}>
-        <Search size={16} />
+        <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 4, backgroundColor: '#161b22', border: '1px solid #30363d', color: '#8b949e' }}>&#8984;K</span>
       </button>
 
-      {/* New + admin */}
+      {/* New button — sembunyikan di mobile */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <Link to="/catatan" style={{ textDecoration: 'none' }}>
+        <Link to="/catatan" className="hidden sm:block" style={{ textDecoration: 'none' }}>
           <button style={{
             display: 'inline-flex', alignItems: 'center', gap: 5,
             padding: '5px 12px', borderRadius: 6,
@@ -285,7 +282,7 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
             onMouseLeave={e => e.currentTarget.style.backgroundColor = '#238636'}
           >
             <Plus size={14} />
-            <span className="hidden sm:inline">New</span>
+            New
           </button>
         </Link>
         {isAdmin && (

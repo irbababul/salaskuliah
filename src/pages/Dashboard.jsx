@@ -49,7 +49,7 @@ function Typewriter({ stats }) {
       display: 'inline-flex', alignItems: 'center', gap: 8,
       padding: '4px 12px', borderRadius: 6,
       backgroundColor: '#161b22', border: '1px solid #30363d',
-      fontFamily: 'JetBrains Mono, monospace', fontSize: 12, color: '#58a6ff',
+      fontFamily: 'JetBrains Mono, monospace', fontSize: 'clamp(12px, 2vw, 14px)', color: '#58a6ff',
     }}>
       <span style={{ color: '#3fb950' }}>&#10095;</span>
       <span ref={ref} style={{ color: '#e6edf3' }} />
@@ -102,7 +102,7 @@ function Heatmap({ sessions = [], weeks = 26 }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Flame size={16} style={{ color: '#3fb950' }} />
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#e6edf3' }}>
+          <span style={{ fontSize: 'clamp(13px, 2.5vw, 15px)', fontWeight: 600, color: '#e6edf3' }}>
             <span style={{ color: '#3fb950' }}>{totalActivity}</span>
             {' '}hari membaca dalam {monthsAgo} bulan terakhir
           </span>
@@ -158,13 +158,13 @@ function RepoCard({ to, icon: Icon, iconColor = '#8b949e', name, badge, badgeSty
       >
         <div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'JetBrains Mono, monospace', fontSize: 13, fontWeight: 600, color: '#58a6ff' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'JetBrains Mono, monospace', fontSize: 'clamp(12px, 2vw, 14px)', fontWeight: 600, color: '#58a6ff' }}>
               {Icon && <Icon size={15} style={{ color: iconColor }} />}
               {name}
             </span>
             <span style={{ padding: '1px 8px', borderRadius: 99, fontFamily: 'JetBrains Mono, monospace', fontSize: 10, flexShrink: 0, ...badgeStyle }}>{badge}</span>
           </div>
-          <p style={{ fontSize: 12, color: '#8b949e', lineHeight: 1.6 }}>{description}</p>
+          <p style={{ fontSize: 'clamp(12px, 1.8vw, 13px)', color: '#8b949e', lineHeight: 1.6 }}>{description}</p>
         </div>
         <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(48,54,61,0.6)', display: 'flex', alignItems: 'center', gap: 14, fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8b949e', flexWrap: 'wrap' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -478,10 +478,10 @@ export default function Dashboard() {
         {/* LEFT: Pinned Modules */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <h2 style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8b949e' }}>
+            <h2 style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8b949e' }}>
               Pinned Modules / Menu Utama
             </h2>
-            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8b949e' }}>4 repositories</span>
+            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, color: '#8b949e' }}>4 repositories</span>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }} className="repo-grid">
@@ -530,7 +530,7 @@ export default function Dashboard() {
         {/* RIGHT: Deadline + Terminal */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <h2 style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8b949e' }}>
+            <h2 style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8b949e' }}>
               Deadline &bull; 7 Hari ke Depan
             </h2>
             <Link to="/tugas" style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#58a6ff', textDecoration: 'none' }}
