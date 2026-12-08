@@ -469,7 +469,7 @@ export default function Tugas() {
     <DevHubPage
       repo="daftar-tugas"
       icon={<span>ðŸ“</span>}
-      iconColor="#fbbf24"
+      iconColor="#d29922"
       badge={`${allItems.length} open`}
       badgeColor="amber"
       description="Pelacakan tugas kuliah, proyek kelompok, dan status pengumpulan mingguan."
@@ -597,4 +597,5 @@ export default function Tugas() {
     </DevHubPage>
   )
 }
+
 

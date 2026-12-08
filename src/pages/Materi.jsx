@@ -208,7 +208,7 @@ export default function Materi() {
     <DevHubPage
       repo="materi-kuliah"
       icon={<span>ðŸ“š</span>}
-      iconColor="#4f8ef7"
+      iconColor="#58a6ff"
       badge={`${matList.filter(m=>!m.deleted_at).length} items`}
       description={`${semList.length} semester Â· ${courseList.length} mata kuliah Â· Bahan perkuliahan, slide dosen, modul, dan arsip PDF.`}
       terminal={`ls -la ./semester-${semList.length}/ --total ${matList.filter(m=>!m.deleted_at).length}`}
@@ -298,4 +298,5 @@ export default function Materi() {
     </DevHubPage>
   )
 }
+
 

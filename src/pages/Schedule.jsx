@@ -325,7 +325,7 @@ export default function Schedule() {
       <DevHubPage
         repo="jadwal-harian"
         icon={<FiCalendar size={20}/>}
-        iconColor="#fbbf24"
+        iconColor="#d29922"
         badge={`${kuliah.length} mata kuliah`}
         badgeColor="amber"
         description="Jadwal kuliah dan rencana aktivitas harianmu"
@@ -506,4 +506,5 @@ export default function Schedule() {
     </div>
   )
 }
+
 

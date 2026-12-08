@@ -2,55 +2,55 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 /* ════════════════════════════════════════════════════════════
-   DESIGN TOKENS — SALASKULIAH ACADEMIC HUB (Dark Only)
+   DESIGN TOKENS — SALASKULIAH ACADEMIC HUB (GitHub Dark)
    ════════════════════════════════════════════════════════════ */
 :root {
-  /* ── Navy Dark (sesuai mock) ─────────────────────────────── */
-  --bg-base:      #070d18;   /* Deepest background */
-  --bg-primary:   #070d18;
-  --bg-secondary: #0b1526;   /* Sidebar */
-  --bg-card:      #0f1f35;   /* Card */
-  --bg-card-alt:  #131e30;   /* Card elevated */
-  --bg-hover:     #131e30;
-  --bg-active:    #172540;
+  /* ── GitHub Dark (sesuai mock) ───────────────────────────── */
+  --bg-base:      #0D1117;   /* gh-canvas */
+  --bg-primary:   #0D1117;
+  --bg-secondary: #161B22;   /* gh-subtle / Sidebar */
+  --bg-card:      #161B22;   /* gh-subtle */
+  --bg-card-alt:  #1C2128;   /* gh-overlay */
+  --bg-hover:     #1C2128;
+  --bg-active:    #21262D;
 
   /* Text */
-  --text-primary:   #e2eaf8;
-  --text-secondary: #7b92b2;
-  --text-muted:     #364e6a;
-  --text-inverse:   #070d18;
+  --text-primary:   #E6EDF3;   /* gh-text */
+  --text-secondary: #8B949E;   /* gh-muted */
+  --text-muted:     #484F58;
+  --text-inverse:   #0D1117;
 
-  /* Accent — blue toned */
-  --accent:       #4f8ef7;
-  --accent-light: #6fa3f8;
-  --accent-hover: #3a7de6;
-  --accent-dim:   rgba(79, 142, 247, 0.12);
-  --accent-glow:  rgba(79, 142, 247, 0.25);
+  /* Accent — gh-blue (mock default) */
+  --accent:       #58A6FF;
+  --accent-light: #79C0FF;
+  --accent-hover: #388BFD;
+  --accent-dim:   rgba(88, 166, 255, 0.12);
+  --accent-glow:  rgba(88, 166, 255, 0.25);
 
-  /* Semantic */
-  --success:     #34d399;
-  --success-dim: rgba(52, 211, 153, 0.12);
-  --warning:     #fbbf24;
-  --warning-dim: rgba(251, 191, 36, 0.15);
-  --danger:      #f87171;
-  --danger-dim:  rgba(248, 113, 113, 0.12);
-  --purple:      #a78bfa;
-  --purple-dim:  rgba(167, 139, 250, 0.12);
-  --error:       #f87171;
-  --error-dim:   rgba(248, 113, 113, 0.12);
+  /* Semantic — persis dari mock */
+  --success:     #3FB950;    /* gh-green */
+  --success-dim: rgba(63, 185, 80, 0.12);
+  --warning:     #D29922;    /* gh-amber */
+  --warning-dim: rgba(210, 153, 34, 0.15);
+  --danger:      #F85149;    /* gh-rose */
+  --danger-dim:  rgba(248, 81, 73, 0.12);
+  --purple:      #BC8CFF;    /* gh-purple */
+  --purple-dim:  rgba(188, 140, 255, 0.12);
+  --error:       #F85149;
+  --error-dim:   rgba(248, 81, 73, 0.12);
 
-  /* Terminal green (untuk heatmap / terminal widget) */
-  --green:       #3fb950;
+  /* Terminal green (heatmap / terminal widget) */
+  --green:       #3FB950;
   --green-dim:   rgba(63, 185, 80, 0.12);
 
   /* Border */
-  --border:        rgba(255,255,255,0.08);
-  --border-strong: rgba(255,255,255,0.14);
+  --border:        #30363D;
+  --border-strong: #484F58;
 
   /* Shadow */
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.5);
-  --shadow-md: 0 4px 16px rgba(0,0,0,0.6);
-  --shadow-lg: 0 10px 40px rgba(0,0,0,0.7);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,0.6);
 
   /* Radius */
   --radius-sm:  4px;
@@ -84,8 +84,8 @@ html { scroll-behavior: smooth; }
 
 body {
   background-color: var(--bg-base);
-  background-image: radial-gradient(rgba(79, 142, 247, 0.06) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image: radial-gradient(rgba(88, 166, 255, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
   color: var(--text-primary);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
   font-size: 14px;
@@ -537,8 +537,8 @@ img { max-width: 100%; display: block; }
 }
 
 select option {
-  background-color: #0f1f35;
-  color: #e2eaf8;
+  background-color: #161B22;
+  color: #E6EDF3;
 }
 
 /* ── Focus ring ─────────────────────────────────────────────── */

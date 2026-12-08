@@ -165,7 +165,7 @@ export default function Literasi() {
     <DevHubPage
       repo="literasi-jurnal"
       icon={<span>ðŸ“°</span>}
-      iconColor="#a78bfa"
+      iconColor="#bc8cff"
       badge={`${filtered.length} items`}
       badgeColor="purple"
       description="Repositori jurnal ilmiah, paper referensi, dan sitasi penelitian tugas akhir."
@@ -214,4 +214,5 @@ export default function Literasi() {
     </DevHubPage>
   )
 }
+
 

@@ -199,7 +199,7 @@ export default function Catatan() {
     <DevHubPage
       repo="catatan-akademik"
       icon={<span>ðŸ—’ï¸</span>}
-      iconColor="#34d399"
+      iconColor="#3fb950"
       badge={`${filtered.length} items`}
       badgeColor="green"
       description="Ringkasan materi, snippet kode penting, dan catatan cepat saat di kelas."
@@ -241,4 +241,5 @@ export default function Catatan() {
     </DevHubPage>
   )
 }
+
 

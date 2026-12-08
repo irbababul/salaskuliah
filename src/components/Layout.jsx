@@ -46,35 +46,35 @@ function SideNavItem({ to, icon: Icon, label, kbd, countVal, urgent, iconColor, 
             borderRadius: 6, cursor: 'pointer', transition: 'all 0.15s',
             backgroundColor: isActive ? 'rgba(79,142,247,0.14)' : 'transparent',
             border: isActive ? '1px solid rgba(79,142,247,0.2)' : '1px solid transparent',
-            color: isActive ? '#c8d8f0' : '#5a7a9e',
+            color: isActive ? '#e6edf3' : '#8b949e',
             fontSize: sub ? 11 : 12,
           }}
           onMouseEnter={e => { if (!isActive) { e.currentTarget.style.backgroundColor = 'rgba(79,142,247,0.08)'; e.currentTarget.style.color = '#8aacdb' } }}
-          onMouseLeave={e => { if (!isActive) { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#5a7a9e' } }}
+          onMouseLeave={e => { if (!isActive) { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#8b949e' } }}
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
             {Icon && (
               <Icon size={sub ? 13 : 15} style={{
                 flexShrink: 0,
-                color: isActive ? '#4f8ef7' : (iconColor || 'currentColor'),
+                color: isActive ? '#58a6ff' : (iconColor || 'currentColor'),
               }} />
             )}
             <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: isActive ? 600 : 400 }}>{label}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             {kbd && !countVal && (
-              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#364e6a' }}>{kbd}</span>
+              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#484f58' }}>{kbd}</span>
             )}
             {countVal !== undefined && countVal > 0 && (
               <span style={{
                 fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fontWeight: 600,
                 padding: '0px 5px', borderRadius: 99, minWidth: 18, textAlign: 'center',
                 backgroundColor: urgent ? 'rgba(251,191,36,0.15)' : 'rgba(79,142,247,0.1)',
-                color: urgent ? '#fbbf24' : '#7b92b2',
+                color: urgent ? '#d29922' : '#7b92b2',
                 border: urgent ? '1px solid rgba(251,191,36,0.3)' : '1px solid rgba(79,142,247,0.2)',
               }}>{countVal}</span>
             )}
-            {dot && <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#34d399', flexShrink: 0 }} />}
+            {dot && <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#3fb950', flexShrink: 0 }} />}
           </span>
         </div>
       )}
@@ -93,7 +93,7 @@ function NavSection({ title, children, defaultOpen = true, accentColor, isActive
         width: '100%', padding: '2px 8px 6px', background: 'none', border: 'none',
         cursor: 'pointer', fontFamily: 'JetBrains Mono, monospace',
         fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em',
-        color: isActive && accentColor ? accentColor : '#364e6a',
+        color: isActive && accentColor ? accentColor : '#484f58',
       }}>
         {title}
         {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
@@ -117,11 +117,11 @@ function SidebarInner({ onClose, collapsed, onCollapse, stats }) {
     return (
       <div style={{
         width: 48, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center',
-        backgroundColor: '#0b1526', borderRight: '1px solid rgba(255,255,255,0.06)', padding: '12px 0',
+        backgroundColor: '#161b22', borderRight: '1px solid #30363d', padding: '12px 0',
       }}>
-        <button onClick={onCollapse} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#5a7a9e', display: 'flex', padding: 8, borderRadius: 6 }}
-          onMouseEnter={e => { e.currentTarget.style.color = '#c8d8f0' }}
-          onMouseLeave={e => { e.currentTarget.style.color = '#5a7a9e' }}>
+        <button onClick={onCollapse} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8b949e', display: 'flex', padding: 8, borderRadius: 6 }}
+          onMouseEnter={e => { e.currentTarget.style.color = '#e6edf3' }}
+          onMouseLeave={e => { e.currentTarget.style.color = '#8b949e' }}>
           <PanelLeftOpen size={18} />
         </button>
       </div>
@@ -131,14 +131,14 @@ function SidebarInner({ onClose, collapsed, onCollapse, stats }) {
   return (
     <div style={{
       width: 240, height: '100%', display: 'flex', flexDirection: 'column',
-      backgroundColor: '#0b1526', borderRight: '1px solid rgba(255,255,255,0.06)',
+      backgroundColor: '#161b22', borderRight: '1px solid #30363d',
       fontFamily: 'Inter, sans-serif',
     }}>
       {/* Mobile close */}
       {onClose && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#364e6a' }}>NAVIGATION</span>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#5a7a9e', display: 'flex', padding: 4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderBottom: '1px solid #30363d' }}>
+          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#484f58' }}>NAVIGATION</span>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8b949e', display: 'flex', padding: 4 }}>
             <X size={16} />
           </button>
         </div>
@@ -154,7 +154,7 @@ function SidebarInner({ onClose, collapsed, onCollapse, stats }) {
           ))}
         </NavSection>
 
-        <div style={{ height: 1, background: 'rgba(255,255,255,0.05)', margin: '0 4px' }} />
+        <div style={{ height: 1, background: '#30363d', margin: '0 4px' }} />
 
         <NavSection title="Jadwal & Tracker" defaultOpen={isJadwal} isActive={isJadwal}>
           {jadwalNav.map(({ to, icon, label }) => (
@@ -162,9 +162,9 @@ function SidebarInner({ onClose, collapsed, onCollapse, stats }) {
           ))}
         </NavSection>
 
-        <div style={{ height: 1, background: 'rgba(255,255,255,0.05)', margin: '0 4px' }} />
+        <div style={{ height: 1, background: '#30363d', margin: '0 4px' }} />
 
-        <NavSection title="Reading Tracker" defaultOpen={isReading} isActive={isReading} accentColor="#34d399">
+        <NavSection title="Reading Tracker" defaultOpen={isReading} isActive={isReading} accentColor="#3fb950">
           {readingNav.map(({ to, icon, label, dot, sub, iconColor, exact }) => (
             <SideNavItem key={to} to={to} icon={icon} label={label} dot={dot} sub={sub} iconColor={iconColor} exact={exact} />
           ))}
@@ -176,31 +176,31 @@ function SidebarInner({ onClose, collapsed, onCollapse, stats }) {
         <div style={{ padding: '0 10px 8px' }}>
           <div style={{
             padding: '8px 10px', borderRadius: 6,
-            backgroundColor: 'rgba(79,142,247,0.08)', border: '1px solid rgba(79,142,247,0.2)',
+            backgroundColor: '#161b22', border: '1px solid #30363d',
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <Shield size={13} style={{ color: '#4f8ef7' }} />
-              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#c8d8f0' }}>Admin Mode</span>
+              <Shield size={13} style={{ color: '#58a6ff' }} />
+              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#e6edf3' }}>Admin Mode</span>
             </div>
-            <button onClick={handleLogout} style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#f87171', background: 'none', border: 'none', cursor: 'pointer' }}>exit</button>
+            <button onClick={handleLogout} style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#f85149', background: 'none', border: 'none', cursor: 'pointer' }}>exit</button>
           </div>
         </div>
       )}
 
       {/* Footer */}
-      <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', padding: '8px 10px' }}>
+      <div style={{ borderTop: '1px solid #30363d', padding: '8px 10px' }}>
         {!isAdmin && <SideNavItem to="/admin" icon={Shield} label="Admin Login" />}
         {/* Desktop collapse button */}
         {onCollapse && (
           <button onClick={onCollapse} style={{
             display: 'flex', alignItems: 'center', gap: 8, width: '100%',
             padding: '7px 10px', borderRadius: 6, background: 'none', border: 'none',
-            cursor: 'pointer', color: '#364e6a', fontSize: 12, transition: 'color 0.15s',
+            cursor: 'pointer', color: '#484f58', fontSize: 12, transition: 'color 0.15s',
             fontFamily: 'Inter, sans-serif',
           }}
-            onMouseEnter={e => e.currentTarget.style.color = '#5a7a9e'}
-            onMouseLeave={e => e.currentTarget.style.color = '#364e6a'}
+            onMouseEnter={e => e.currentTarget.style.color = '#8b949e'}
+            onMouseLeave={e => e.currentTarget.style.color = '#484f58'}
           >
             <PanelLeftClose size={14} />
             <span>Tutup sidebar</span>
@@ -228,27 +228,27 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
   return (
     <header style={{
       position: 'sticky', top: 0, zIndex: 40,
-      backgroundColor: 'rgba(7,13,24,0.95)', backdropFilter: 'blur(12px)',
-      borderBottom: '1px solid rgba(255,255,255,0.06)',
+      backgroundColor: 'rgba(22,27,34,0.95)', backdropFilter: 'blur(12px)',
+      borderBottom: '1px solid #30363d',
       padding: '0 16px', height: 49,
       display: 'flex', alignItems: 'center', gap: 12,
     }}>
       {/* Mobile hamburger */}
       <button className="lg:hidden" onClick={onMenuOpen} style={{
-        padding: 6, borderRadius: 6, border: '1px solid rgba(255,255,255,0.08)',
-        color: '#5a7a9e', background: 'none', cursor: 'pointer', display: 'flex',
+        padding: 6, borderRadius: 6, border: '1px solid #30363d',
+        color: '#8b949e', background: 'none', cursor: 'pointer', display: 'flex',
       }}>
         <Menu size={16} />
       </button>
 
       {/* Desktop collapse toggle */}
       <button className="hidden lg:flex" onClick={onSidebarToggle} style={{
-        padding: 6, borderRadius: 6, border: '1px solid rgba(255,255,255,0.08)',
-        color: '#5a7a9e', background: 'none', cursor: 'pointer', display: 'flex',
+        padding: 6, borderRadius: 6, border: '1px solid #30363d',
+        color: '#8b949e', background: 'none', cursor: 'pointer', display: 'flex',
         transition: 'color 0.15s, border-color 0.15s',
       }}
-        onMouseEnter={e => { e.currentTarget.style.color = '#c8d8f0'; e.currentTarget.style.borderColor = 'rgba(79,142,247,0.4)' }}
-        onMouseLeave={e => { e.currentTarget.style.color = '#5a7a9e'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)' }}
+        onMouseEnter={e => { e.currentTarget.style.color = '#e6edf3'; e.currentTarget.style.borderColor = 'rgba(79,142,247,0.4)' }}
+        onMouseLeave={e => { e.currentTarget.style.color = '#8b949e'; e.currentTarget.style.borderColor = '#30363d' }}
         title={sidebarCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
       >
         {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
@@ -258,15 +258,14 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'JetBrains Mono, monospace', fontSize: 13 }}>
         <div style={{
           width: 24, height: 24, borderRadius: 4,
-          background: 'linear-gradient(135deg, #4f8ef7, #6366f1)',
+          backgroundColor: '#E6EDF3', color: '#0D1117',
           fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, fontSize: 10,
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-          color: '#fff',
         }}>SK</div>
-        <span style={{ color: '#5a7a9e' }} className="hidden sm:inline">salaskuliah</span>
-        <span style={{ color: '#364e6a' }} className="hidden sm:inline">/</span>
-        <span style={{ fontWeight: 600, color: '#c8d8f0' }}>academic-hub</span>
-        <span style={{ padding: '1px 7px', borderRadius: 99, border: '1px solid rgba(255,255,255,0.08)', fontSize: 10, color: '#5a7a9e' }}>main</span>
+        <span style={{ color: '#8b949e' }} className="hidden sm:inline">salaskuliah</span>
+        <span style={{ color: '#484f58' }} className="hidden sm:inline">/</span>
+        <span style={{ fontWeight: 600, color: '#e6edf3' }}>academic-hub</span>
+        <span style={{ padding: '1px 7px', borderRadius: 99, border: '1px solid #30363d', fontSize: 10, color: '#8b949e' }}>main</span>
       </div>
 
       {/* Spacer */}
@@ -276,18 +275,18 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
       <button onClick={() => navigate('/search')} style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
         padding: '5px 12px', borderRadius: 6, width: 300,
-        backgroundColor: '#0f1f35', border: '1px solid rgba(255,255,255,0.08)',
-        color: '#5a7a9e', fontSize: 12, cursor: 'pointer',
+        backgroundColor: '#0d1117', border: '1px solid #30363d',
+        color: '#8b949e', fontSize: 12, cursor: 'pointer',
         fontFamily: 'JetBrains Mono, monospace', transition: 'border-color 0.15s',
       }}
-        onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(79,142,247,0.4)'}
-        onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'}
+        onMouseEnter={e => e.currentTarget.style.borderColor = '#8b949e'}
+        onMouseLeave={e => e.currentTarget.style.borderColor = '#30363d'}
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Terminal size={13} style={{ color: '#4f8ef7' }} />
-          <span>Type <kbd style={{ color: '#c8d8f0', fontFamily: 'inherit' }}>/</kbd> or <kbd style={{ color: '#c8d8f0', fontFamily: 'inherit' }}>⌘K</kbd> to jump...</span>
+          <Terminal size={13} style={{ color: '#58a6ff' }} />
+          <span>Type <kbd style={{ color: '#e6edf3', fontFamily: 'inherit' }}>/</kbd> or <kbd style={{ color: '#e6edf3', fontFamily: 'inherit' }}>⌘K</kbd> to jump...</span>
         </span>
-        <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 4, backgroundColor: '#0b1526', border: '1px solid rgba(255,255,255,0.08)', color: '#5a7a9e' }}>⌘K</span>
+        <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 4, backgroundColor: '#161b22', border: '1px solid #30363d', color: '#8b949e' }}>⌘K</span>
       </button>
 
       {/* New + admin */}
@@ -296,12 +295,12 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
           <button style={{
             display: 'inline-flex', alignItems: 'center', gap: 5,
             padding: '5px 12px', borderRadius: 6,
-            backgroundColor: '#4f8ef7', color: '#fff',
+            backgroundColor: '#238636', color: '#fff',
             border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600,
             transition: 'background-color 0.15s',
           }}
-            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#6fa3f8'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#4f8ef7'}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#2ea043'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#238636'}
           >
             <Plus size={14} />
             <span className="hidden sm:inline">New</span>
@@ -310,10 +309,10 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
         {isAdmin && (
           <div className="hidden md:flex" style={{
             alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 6,
-            backgroundColor: '#0f1f35', border: '1px solid rgba(255,255,255,0.08)',
-            fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#4f8ef7',
+            backgroundColor: '#161b22', border: '1px solid #30363d',
+            fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#58a6ff',
           }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#34d399' }} />
+            <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#3fb950' }} />
             admin_mode
           </div>
         )}
@@ -332,7 +331,7 @@ export default function Layout({ children, stats }) {
   useEffect(() => { localStorage.setItem('sk-sidebar-collapsed', collapsed ? '1' : '0') }, [collapsed])
 
   return (
-    <div style={{ backgroundColor: '#070d18', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ backgroundColor: '#0d1117', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <TopBar
         onMenuOpen={() => setMobileOpen(true)}
         onSidebarToggle={() => setCollapsed(c => !c)}
@@ -375,3 +374,4 @@ export default function Layout({ children, stats }) {
     </div>
   )
 }
+
