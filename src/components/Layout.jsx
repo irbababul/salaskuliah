@@ -191,21 +191,6 @@ function SidebarInner({ onClose, collapsed, onCollapse, stats }) {
       {/* Footer */}
       <div style={{ borderTop: '1px solid #30363d', padding: '8px 10px' }}>
         {!isAdmin && <SideNavItem to="/admin" icon={Shield} label="Admin Login" />}
-        {/* Desktop collapse button */}
-        {onCollapse && (
-          <button onClick={onCollapse} style={{
-            display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-            padding: '7px 10px', borderRadius: 6, background: 'none', border: 'none',
-            cursor: 'pointer', color: '#484f58', fontSize: 12, transition: 'color 0.15s',
-            fontFamily: 'Inter, sans-serif',
-          }}
-            onMouseEnter={e => e.currentTarget.style.color = '#8b949e'}
-            onMouseLeave={e => e.currentTarget.style.color = '#484f58'}
-          >
-            <PanelLeftClose size={14} />
-            <span>Tutup sidebar</span>
-          </button>
-        )}
       </div>
     </div>
   )
@@ -272,12 +257,13 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
       <div style={{ flex: 1 }} />
 
       {/* Search */}
-      <button onClick={() => navigate('/search')} style={{
+      <button onClick={() => navigate('/search')} className="hidden sm:flex" style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-        padding: '5px 12px', borderRadius: 6, width: 300,
+        padding: '5px 12px', borderRadius: 6, width: 260,
         backgroundColor: '#0d1117', border: '1px solid #30363d',
         color: '#8b949e', fontSize: 12, cursor: 'pointer',
         fontFamily: 'JetBrains Mono, monospace', transition: 'border-color 0.15s',
+        flexShrink: 0,
       }}
         onMouseEnter={e => e.currentTarget.style.borderColor = '#8b949e'}
         onMouseLeave={e => e.currentTarget.style.borderColor = '#30363d'}
@@ -287,6 +273,13 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
           <span>Type <kbd style={{ color: '#e6edf3', fontFamily: 'inherit' }}>/</kbd> or <kbd style={{ color: '#e6edf3', fontFamily: 'inherit' }}>⌘K</kbd> to jump...</span>
         </span>
         <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 4, backgroundColor: '#161b22', border: '1px solid #30363d', color: '#8b949e' }}>⌘K</span>
+      </button>
+      {/* Mobile search icon only */}
+      <button onClick={() => navigate('/search')} className="sm:hidden" style={{
+        padding: 6, borderRadius: 6, border: '1px solid #30363d',
+        color: '#8b949e', background: 'none', cursor: 'pointer', display: 'flex',
+      }}>
+        <Search size={16} />
       </button>
 
       {/* New + admin */}
@@ -331,7 +324,7 @@ export default function Layout({ children, stats }) {
   useEffect(() => { localStorage.setItem('sk-sidebar-collapsed', collapsed ? '1' : '0') }, [collapsed])
 
   return (
-    <div style={{ backgroundColor: '#0d1117', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <TopBar
         onMenuOpen={() => setMobileOpen(true)}
         onSidebarToggle={() => setCollapsed(c => !c)}
@@ -367,7 +360,7 @@ export default function Layout({ children, stats }) {
         </aside>
 
         {/* Main */}
-        <main style={{ flex: 1, minWidth: 0, padding: '28px 32px 64px', overflowX: 'hidden' }}>
+        <main style={{ flex: 1, minWidth: 0, padding: 'clamp(16px, 3vw, 32px) clamp(16px, 3vw, 32px) 64px', overflowX: 'hidden' }}>
           {children}
         </main>
       </div>

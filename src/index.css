@@ -578,3 +578,27 @@ nav {
   transition: background-color 0.2s ease;
 }
 
+
+/* ════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════════════════════ */
+
+/* Mobile: font lebih kecil, padding dikurangi */
+@media (max-width: 640px) {
+  body { font-size: 13px; }
+
+  .sk-page-title, .rt-page-title {
+    font-size: 1.25rem;
+  }
+
+  /* Grid 2-col jadi 1-col di mobile */
+  .grid.gap-4 { gap: 12px; }
+
+  /* Stat cards lebih kecil */
+  .sk-stat-value { font-size: 1.25rem; }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .sk-page-title, .rt-page-title { font-size: 1.375rem; }
+}

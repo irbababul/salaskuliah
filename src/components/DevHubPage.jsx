@@ -40,7 +40,7 @@ export default function DevHubPage({
               {icon && (
                 <span style={{ color: iconColor, display: 'flex', alignItems: 'center' }}>{icon}</span>
               )}
-              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 18, fontWeight: 700, color: '#58a6ff' }}>
+              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 'clamp(14px, 3vw, 18px)', fontWeight: 700, color: '#58a6ff' }}>
                 {repo}
               </span>
               {badge && (

@@ -80,7 +80,7 @@ export default function Admin() {
                   onChange={e => { setPassword(e.target.value); setError('') }}
                   placeholder="Masukkan password..."
                   autoFocus
-                  style={{ width:'100%',height:48,paddingLeft:16,paddingRight:46,borderRadius:12,fontSize:15,color:'var(--text-primary)',backgroundColor:'var(--bg-card-alt)',border:`1.5px solid `,outline:'none',fontFamily:'inherit',boxShadow:password&&!error?'0 0 0 3px var(--accent-glow)':'none',transition:'border-color 0.15s,box-shadow 0.15s' }}
+                  style={{ width:'100%',height:48,paddingLeft:16,paddingRight:46,borderRadius:8,fontSize:15,color:'var(--text-primary)',backgroundColor:'var(--bg-card-alt)',border: error ? '1.5px solid var(--danger)' : '1.5px solid #30363d',outline:'none',fontFamily:'inherit',boxShadow:password&&!error?'0 0 0 3px var(--accent-glow)':'none',transition:'border-color 0.15s,box-shadow 0.15s' }}
                 />
                 <button type="button" onClick={() => setShowPw(v => !v)}
                   style={{ position:'absolute',right:14,top:'50%',transform:'translateY(-50%)',background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)',display:'flex',padding:4 }}>
