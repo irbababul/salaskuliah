@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konsep A — Command Center</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#070d18;color:#e2eaf8;font-size:14px;min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:220px;min-height:100vh;background:#0b1526;border-right:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;flex-shrink:0}
+.brand{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:11px}
+.brand-icon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#4f8ef7,#6366f1);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;flex-shrink:0}
+.brand-name{font-weight:700;font-size:14px;line-height:1.2}
+.brand-sub{font-size:10.5px;color:#4a6080;margin-top:1px}
+nav{flex:1;padding:14px 8px;display:flex;flex-direction:column;gap:2px}
+.nav-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#364e6a;padding:12px 10px 6px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:#5a7a9e;transition:all 0.15s;text-decoration:none}
+.nav-item:hover{background:rgba(79,142,247,0.08);color:#8aacdb}
+.nav-item.active{background:rgba(79,142,247,0.14);color:#4f8ef7;font-weight:600}
+.nav-icon{font-size:14px;width:16px;text-align:center;flex-shrink:0}
+.sidebar-footer{padding:12px 8px;border-top:1px solid rgba(255,255,255,0.06)}
+
+/* MAIN */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+
+/* TOP BAR */
+.topbar{height:56px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;padding:0 28px;flex-shrink:0;background:#070d18}
+.topbar-left{display:flex;flex-direction:column}
+.topbar-title{font-size:15px;font-weight:700;color:#e2eaf8}
+.topbar-sub{font-size:11.5px;color:#4a6080;margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.search-bar{display:flex;align-items:center;gap:8px;padding:0 12px;height:34px;border-radius:8px;background:#0f1f35;border:1px solid rgba(255,255,255,0.08);font-size:13px;color:#5a7a9e;cursor:text;min-width:200px}
+.btn-sm{height:34px;padding:0 14px;border-radius:8px;font-size:12.5px;font-weight:600;border:none;cursor:pointer;display:flex;align-items:center;gap:6px}
+.btn-primary{background:#4f8ef7;color:#fff}
+.btn-ghost{background:rgba(255,255,255,0.05);color:#7b92b2}
+
+/* CONTENT */
+.content{flex:1;padding:28px;overflow-y:auto;display:flex;flex-direction:column;gap:24px}
+
+/* STAT ROW */
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.stat-card{padding:16px 18px;border-radius:12px;background:#0f1f35;border:1px solid rgba(255,255,255,0.06)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.stat-emoji{font-size:18px}
+.stat-change{font-size:11px;padding:2px 7px;border-radius:99px;background:rgba(52,211,153,0.12);color:#34d399}
+.stat-val{font-size:22px;font-weight:700;line-height:1;letter-spacing:-0.02em;color:#e2eaf8}
+.stat-lbl{font-size:12px;color:#4a6080;margin-top:3px}
+
+/* GRID 2 col */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+/* PANEL */
+.panel{background:#0f1f35;border:1px solid rgba(255,255,255,0.06);border-radius:14px;overflow:hidden}
+.panel-head{padding:14px 18px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.05)}
+.panel-title{font-size:13.5px;font-weight:600;color:#c8d8f0}
+.panel-action{font-size:12px;color:#4f8ef7;cursor:pointer}
+.panel-body{padding:14px 18px}
+
+/* DEADLINE LIST */
+.dl-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.dl-item:last-child{border-bottom:none}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dl-name{font-size:13px;color:#c8d8f0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-course{font-size:11.5px;color:#4a6080}
+.dl-date{font-size:11.5px;color:#4a6080;flex-shrink:0}
+
+/* QUICK NAV */
+.qnav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qnav-card{padding:14px 16px;border-radius:11px;background:#0b1526;border:1px solid rgba(255,255,255,0.06);cursor:pointer;transition:all 0.15s;display:flex;flex-direction:column;gap:8px}
+.qnav-card:hover{border-color:rgba(79,142,247,0.3);background:#0f1f35}
+.qnav-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.qnav-name{font-size:13px;font-weight:600;color:#c8d8f0}
+.qnav-count{font-size:11.5px;color:#4a6080}
+
+/* MATERI CARD */
+.mc{padding:12px;border-radius:9px;background:#0b1526;border:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color 0.15s}
+.mc:hover{border-color:rgba(79,142,247,0.25)}
+.mc-icon{width:34px;height:34px;border-radius:8px;background:rgba(79,142,247,0.1);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.mc-name{font-size:13px;font-weight:500;color:#c8d8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-meta{font-size:11.5px;color:#4a6080;margin-top:2px}
+
+.note{font-size:11px;color:#4a6080;font-style:italic;text-align:center;padding:8px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">SK</div>
+    <div>
+      <div class="brand-name">SalasKuliah</div>
+      <div class="brand-sub">Academic Hub</div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-label">Akademik</div>
+    <a class="nav-item active"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a class="nav-item"><span class="nav-icon">📚</span> Materi Kuliah</a>
+    <a class="nav-item"><span class="nav-icon">📝</span> Tugas</a>
+    <a class="nav-item"><span class="nav-icon">🗒️</span> Catatan</a>
+    <a class="nav-item"><span class="nav-icon">📰</span> Literasi</a>
+    <a class="nav-item"><span class="nav-icon">🔍</span> Pencarian</a>
+    <div class="nav-label">Lainnya</div>
+    <a class="nav-item"><span class="nav-icon">📅</span> Jadwal</a>
+    <a class="nav-item"><span class="nav-icon">📖</span> Reading Tracker</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a class="nav-item"><span class="nav-icon">🌙</span> Dark Mode</a>
+    <a class="nav-item"><span class="nav-icon">🔒</span> Admin</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Selamat Datang 👋</div>
+      <div class="topbar-sub">Senin, 7 Desember 2026</div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-bar">🔍 &nbsp;Cari materi, tugas...</div>
+      <button class="btn-sm btn-ghost">📊 Statistik</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- STATS -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-top"><span class="stat-emoji">📚</span><span class="stat-change">+2</span></div>
+        <div class="stat-val">3</div><div class="stat-lbl">Semester</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span class="stat-emoji">📖</span><span class="stat-change">+5</span></div>
+        <div class="stat-val">48</div><div class="stat-lbl">Materi</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span class="stat-emoji">📝</span><span class="stat-change" style="background:rgba(251,191,36,0.12);color:#fbbf24">3 due</span></div>
+        <div class="stat-val">12</div><div class="stat-lbl">Tugas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span class="stat-emoji">🗒️</span><span class="stat-change">+1</span></div>
+        <div class="stat-val">27</div><div class="stat-lbl">Catatan</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span class="stat-emoji">📰</span><span class="stat-change">+3</span></div>
+        <div class="stat-val">9</div><div class="stat-lbl">Literasi</div>
+      </div>
+    </div>
+
+    <!-- GRID 2 COL -->
+    <div class="grid2">
+
+      <!-- DEADLINE -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">⏰ Deadline 7 Hari ke Depan</span>
+          <span class="panel-action">Lihat semua →</span>
+        </div>
+        <div class="panel-body" style="padding:0 18px">
+          <div class="dl-item"><div class="dl-dot" style="background:#f87171"></div><div><div class="dl-name">UTS Algoritma & DS</div><div class="dl-course">Algoritma</div></div><div class="dl-date">Besok</div></div>
+          <div class="dl-item"><div class="dl-dot" style="background:#fbbf24"></div><div><div class="dl-name">Laporan Praktikum 3</div><div class="dl-course">Pemrograman Lanjut</div></div><div class="dl-date">3 hari</div></div>
+          <div class="dl-item"><div class="dl-dot" style="background:#4f8ef7"></div><div><div class="dl-name">Resume Jurnal OOP</div><div class="dl-course">Literasi Digital</div></div><div class="dl-date">5 hari</div></div>
+          <div class="dl-item"><div class="dl-dot" style="background:#34d399"></div><div><div class="dl-name">Quiz Kalkulus 4</div><div class="dl-course">Kalkulus I</div></div><div class="dl-date">7 hari</div></div>
+        </div>
+      </div>
+
+      <!-- QUICK NAV -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">🚀 Menu Cepat</span>
+        </div>
+        <div class="panel-body">
+          <div class="qnav">
+            <div class="qnav-card"><div class="qnav-icon" style="background:rgba(79,142,247,0.12)">📚</div><div class="qnav-name">Materi</div><div class="qnav-count">48 file</div></div>
+            <div class="qnav-card"><div class="qnav-icon" style="background:rgba(251,191,36,0.12)">📝</div><div class="qnav-name">Tugas</div><div class="qnav-count">12 tugas</div></div>
+            <div class="qnav-card"><div class="qnav-icon" style="background:rgba(52,211,153,0.12)">🗒️</div><div class="qnav-name">Catatan</div><div class="qnav-count">27 catatan</div></div>
+            <div class="qnav-card"><div class="qnav-icon" style="background:rgba(167,139,250,0.12)">📰</div><div class="qnav-name">Literasi</div><div class="qnav-count">9 artikel</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATERI TERBARU -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">📖 Materi Terbaru</span>
+        <span class="panel-action">Lihat semua →</span>
+      </div>
+      <div class="panel-body">
+        <div class="grid3">
+          <div class="mc"><div class="mc-icon">📄</div><div><div class="mc-name">Modul 7 — Binary Tree</div><div class="mc-meta">Algoritma & DS · 6 Des</div></div></div>
+          <div class="mc"><div class="mc-icon">📊</div><div><div class="mc-name">Slide Integral Parsial</div><div class="mc-meta">Kalkulus I · 5 Des</div></div></div>
+          <div class="mc"><div class="mc-icon">📄</div><div><div class="mc-name">Catatan Kelas OOP #3</div><div class="mc-meta">Pemrograman Lanjut · 4 Des</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<p class="note" style="position:fixed;bottom:8px;right:16px;background:#0b1526;padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.06)">Konsep A — Command Center (topbar + sidebar tipis)</p>
+
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konsep B — Card Bento</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d0d14;color:#e8e8f0;font-size:14px;min-height:100vh;display:flex}
+
+.sidebar{width:64px;min-height:100vh;background:#111118;border-right:1px solid rgba(255,255,255,0.05);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px;flex-shrink:0}
+.s-brand{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#4f46e5);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#fff;margin-bottom:16px}
+.s-item{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;transition:all 0.15s;position:relative}
+.s-item:hover{background:rgba(255,255,255,0.07)}
+.s-item.active{background:rgba(124,58,237,0.2)}
+.s-item.active::before{content:'';position:absolute;left:-1px;width:3px;height:22px;background:#7c3aed;border-radius:0 3px 3px 0}
+.s-sep{width:28px;height:1px;background:rgba(255,255,255,0.07);margin:6px 0}
+.s-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px}
+
+.main{flex:1;padding:24px 28px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;min-width:0}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between}
+.h-left h1{font-size:20px;font-weight:700;letter-spacing:-0.02em}
+.h-left p{font-size:13px;color:#6b7280;margin-top:3px}
+.h-right{display:flex;align-items:center;gap:10px}
+.search{display:flex;align-items:center;gap:8px;padding:0 14px;height:38px;border-radius:10px;background:#1a1a24;border:1px solid rgba(255,255,255,0.08);font-size:13px;color:#6b7280;min-width:220px}
+.btn{height:38px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:600;border:none;cursor:pointer;display:flex;align-items:center;gap:7px}
+.btn-purple{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff}
+
+/* BENTO GRID */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.b1{grid-column:span 8}
+.b2{grid-column:span 4}
+.b3{grid-column:span 4}
+.b4{grid-column:span 4}
+.b5{grid-column:span 4}
+.b6{grid-column:span 6}
+.b7{grid-column:span 6}
+
+.box{background:#111118;border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:20px;position:relative;overflow:hidden}
+.box-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#6b7280;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.box-num{font-size:36px;font-weight:800;line-height:1;letter-spacing:-0.03em}
+.box-sub{font-size:12.5px;color:#6b7280;margin-top:4px}
+.box-glow{position:absolute;width:80px;height:80px;border-radius:50%;filter:blur(40px);opacity:0.3;top:-20px;right:-20px}
+
+/* STAT boxes */
+.sbox{background:#111118;border:1px solid rgba(255,255,255,0.06);border-radius:14px;padding:16px 18px}
+.sbox-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sbox-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.sbox-badge{font-size:11px;padding:2px 7px;border-radius:99px;font-weight:600}
+.sbox-val{font-size:24px;font-weight:800;line-height:1;letter-spacing:-0.02em}
+.sbox-lbl{font-size:12px;color:#6b7280;margin-top:3px}
+
+/* DEADLINE */
+.dl{display:flex;flex-direction:column;gap:1px}
+.dli{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;transition:background 0.12s}
+.dli:hover{background:rgba(255,255,255,0.04)}
+.dli-bar{width:3px;height:28px;border-radius:2px;flex-shrink:0}
+.dli-info{flex:1;min-width:0}
+.dli-name{font-size:13px;font-weight:500;color:#d1d5e0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dli-course{font-size:11.5px;color:#6b7280;margin-top:1px}
+.dli-day{font-size:12px;font-weight:600;flex-shrink:0}
+
+/* QUICK MENU */
+.qm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qmc{padding:12px 14px;border-radius:12px;cursor:pointer;transition:all 0.15s;border:1px solid rgba(255,255,255,0.05)}
+.qmc:hover{border-color:rgba(255,255,255,0.12);transform:translateY(-1px)}
+.qmc-em{font-size:20px;margin-bottom:7px}
+.qmc-name{font-size:13px;font-weight:600;color:#d1d5e0}
+.qmc-n{font-size:11.5px;color:#6b7280;margin-top:2px}
+
+/* PROGRESS */
+.prog-item{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.prog-label{display:flex;align-items:center;justify-content:space-between;font-size:12.5px}
+.prog-name{color:#d1d5e0}
+.prog-pct{color:#6b7280}
+.prog-track{height:6px;border-radius:99px;background:rgba(255,255,255,0.07);overflow:hidden}
+.prog-fill{height:100%;border-radius:99px}
+
+/* JADWAL */
+.sched{display:flex;flex-direction:column;gap:6px}
+.sched-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,0.03)}
+.sched-time{font-size:11.5px;color:#6b7280;width:48px;flex-shrink:0}
+.sched-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sched-name{font-size:13px;font-weight:500;color:#d1d5e0}
+.sched-room{font-size:11px;color:#6b7280;margin-top:1px}
+</style>
+</head>
+<body>
+
+<!-- ICON SIDEBAR -->
+<div class="sidebar">
+  <div class="s-brand">SK</div>
+  <div class="s-item active" title="Dashboard">🏠</div>
+  <div class="s-item" title="Materi">📚</div>
+  <div class="s-item" title="Tugas">📝</div>
+  <div class="s-item" title="Catatan">🗒️</div>
+  <div class="s-item" title="Literasi">📰</div>
+  <div class="s-sep"></div>
+  <div class="s-item" title="Jadwal">📅</div>
+  <div class="s-item" title="Reading">📖</div>
+  <div class="s-bottom">
+    <div class="s-sep"></div>
+    <div class="s-item" title="Pencarian">🔍</div>
+    <div class="s-item" title="Admin">🔒</div>
+    <div class="s-item" title="Tema">🌙</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="h-left">
+      <h1>Dashboard 👋</h1>
+      <p>Senin, 7 Desember 2026 — Semester 3</p>
+    </div>
+    <div class="h-right">
+      <div class="search">🔍 &nbsp;Cari sesuatu...</div>
+      <button class="btn btn-purple">✏️ &nbsp;Tambah Catatan</button>
+    </div>
+  </div>
+
+  <!-- BENTO -->
+  <div class="bento">
+
+    <!-- BIG WELCOME BOX -->
+    <div class="box b1" style="background:linear-gradient(135deg,#13102a,#1a1035);border-color:rgba(124,58,237,0.2);min-height:120px">
+      <div class="box-glow" style="background:#7c3aed"></div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#7c6aff;margin-bottom:8px">Semester Aktif</div>
+      <div style="font-size:22px;font-weight:700;line-height:1.3">Semester 3 · 2026/2027</div>
+      <div style="font-size:13px;color:#9d8ccc;margin-top:6px">8 mata kuliah · 20 SKS · 48 materi tersedia</div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <span style="font-size:12px;padding:4px 11px;border-radius:99px;background:rgba(124,58,237,0.2);color:#a78bfa">Aktif</span>
+        <span style="font-size:12px;padding:4px 11px;border-radius:99px;background:rgba(255,255,255,0.07);color:#9d8ccc">3 deadline minggu ini</span>
+      </div>
+    </div>
+
+    <!-- STAT 1 -->
+    <div class="sbox b2">
+      <div class="sbox-top">
+        <div class="sbox-icon" style="background:rgba(79,142,247,0.12)">📚</div>
+        <span class="sbox-badge" style="background:rgba(79,142,247,0.12);color:#4f8ef7">+5</span>
+      </div>
+      <div class="sbox-val" style="color:#4f8ef7">48</div>
+      <div class="sbox-lbl">Materi Kuliah</div>
+    </div>
+
+    <!-- STAT 2 -->
+    <div class="sbox b3" style="grid-column:span 4">
+      <div class="sbox-top">
+        <div class="sbox-icon" style="background:rgba(251,191,36,0.12)">📝</div>
+        <span class="sbox-badge" style="background:rgba(248,113,113,0.12);color:#f87171">3 due</span>
+      </div>
+      <div class="sbox-val" style="color:#fbbf24">12</div>
+      <div class="sbox-lbl">Tugas Aktif</div>
+    </div>
+
+    <!-- STAT 3 -->
+    <div class="sbox b4" style="grid-column:span 4">
+      <div class="sbox-top">
+        <div class="sbox-icon" style="background:rgba(52,211,153,0.12)">🗒️</div>
+        <span class="sbox-badge" style="background:rgba(52,211,153,0.12);color:#34d399">+1</span>
+      </div>
+      <div class="sbox-val" style="color:#34d399">27</div>
+      <div class="sbox-lbl">Catatan</div>
+    </div>
+
+    <!-- DEADLINE -->
+    <div class="box b6">
+      <div class="box-title">⏰ Deadline Terdekat</div>
+      <div class="dl">
+        <div class="dli"><div class="dli-bar" style="background:#f87171"></div><div class="dli-info"><div class="dli-name">UTS Algoritma & DS</div><div class="dli-course">Algoritma</div></div><div class="dli-day" style="color:#f87171">Besok</div></div>
+        <div class="dli"><div class="dli-bar" style="background:#fbbf24"></div><div class="dli-info"><div class="dli-name">Laporan Praktikum 3</div><div class="dli-course">Pemrograman Lanjut</div></div><div class="dli-day" style="color:#fbbf24">3 hr</div></div>
+        <div class="dli"><div class="dli-bar" style="background:#4f8ef7"></div><div class="dli-info"><div class="dli-name">Resume Jurnal OOP</div><div class="dli-course">Literasi Digital</div></div><div class="dli-day" style="color:#4f8ef7">5 hr</div></div>
+        <div class="dli"><div class="dli-bar" style="background:#34d399"></div><div class="dli-info"><div class="dli-name">Quiz Kalkulus 4</div><div class="dli-course">Kalkulus I</div></div><div class="dli-day" style="color:#34d399">7 hr</div></div>
+      </div>
+    </div>
+
+    <!-- QUICK MENU -->
+    <div class="box b7">
+      <div class="box-title">🚀 Menu Cepat</div>
+      <div class="qm">
+        <div class="qmc" style="background:rgba(79,142,247,0.06)"><div class="qmc-em">📚</div><div class="qmc-name">Materi</div><div class="qmc-n">48 file</div></div>
+        <div class="qmc" style="background:rgba(251,191,36,0.06)"><div class="qmc-em">📝</div><div class="qmc-name">Tugas</div><div class="qmc-n">12 tugas</div></div>
+        <div class="qmc" style="background:rgba(52,211,153,0.06)"><div class="qmc-em">🗒️</div><div class="qmc-name">Catatan</div><div class="qmc-n">27 catatan</div></div>
+        <div class="qmc" style="background:rgba(167,139,250,0.06)"><div class="qmc-em">📖</div><div class="qmc-name">Reading</div><div class="qmc-n">5 buku</div></div>
+      </div>
+    </div>
+
+    <!-- PROGRESS MATA KULIAH -->
+    <div class="box b6">
+      <div class="box-title">📊 Progress Tugas per MK</div>
+      <div class="prog-item"><div class="prog-label"><span class="prog-name">Algoritma & DS</span><span class="prog-pct">80%</span></div><div class="prog-track"><div class="prog-fill" style="width:80%;background:#4f8ef7"></div></div></div>
+      <div class="prog-item"><div class="prog-label"><span class="prog-name">Kalkulus I</span><span class="prog-pct">65%</span></div><div class="prog-track"><div class="prog-fill" style="width:65%;background:#34d399"></div></div></div>
+      <div class="prog-item"><div class="prog-label"><span class="prog-name">Pemrograman Lanjut</span><span class="prog-pct">45%</span></div><div class="prog-track"><div class="prog-fill" style="width:45%;background:#fbbf24"></div></div></div>
+      <div class="prog-item"><div class="prog-label"><span class="prog-name">Literasi Digital</span><span class="prog-pct">90%</span></div><div class="prog-track"><div class="prog-fill" style="width:90%;background:#a78bfa"></div></div></div>
+    </div>
+
+    <!-- JADWAL HARI INI -->
+    <div class="box b7">
+      <div class="box-title">📅 Jadwal Hari Ini</div>
+      <div class="sched">
+        <div class="sched-item"><div class="sched-time">07.30</div><div class="sched-dot" style="background:#4f8ef7"></div><div><div class="sched-name">Algoritma & DS</div><div class="sched-room">Ruang B-204</div></div></div>
+        <div class="sched-item"><div class="sched-time">09.00</div><div class="sched-dot" style="background:#34d399"></div><div><div class="sched-name">Kalkulus I</div><div class="sched-room">Ruang A-101</div></div></div>
+        <div class="sched-item"><div class="sched-time">13.00</div><div class="sched-dot" style="background:#fbbf24"></div><div><div class="sched-name">Pemrograman Lanjut</div><div class="sched-room">Lab Komputer 2</div></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<p style="position:fixed;bottom:8px;right:16px;background:#111118;padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);font-size:11px;color:#6b7280">Konsep B — Bento Grid (sidebar ikon + kotak bento)</p>
+
+</body>
+</html>

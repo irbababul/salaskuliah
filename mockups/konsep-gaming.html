@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalasKuliah — Gaming Style</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body {
+  font-family:'Inter',-apple-system,sans-serif;
+  background: #03010a;
+  color: #e2e8ff;
+  font-size:14px;
+  min-height:100vh;
+  display:flex;
+  overflow:hidden;
+}
+
+/* ── BG noise + grid lines ── */
+body::before {
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(100,80,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100,80,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events:none;z-index:0;
+}
+
+/* ── Ambient glows ── */
+.glow-top-left {
+  position:fixed;top:-120px;left:-80px;
+  width:400px;height:400px;
+  background: radial-gradient(circle, rgba(99,57,255,0.18) 0%, transparent 70%);
+  pointer-events:none;z-index:0;
+}
+.glow-top-right {
+  position:fixed;top:-60px;right:100px;
+  width:350px;height:350px;
+  background: radial-gradient(circle, rgba(0,210,255,0.10) 0%, transparent 70%);
+  pointer-events:none;z-index:0;
+}
+.glow-bottom {
+  position:fixed;bottom:-100px;right:200px;
+  width:500px;height:300px;
+  background: radial-gradient(circle, rgba(255,50,120,0.07) 0%, transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* ══════════════════════════════
+   SIDEBAR
+══════════════════════════════ */
+.sidebar {
+  width: 68px;
+  min-height:100vh;
+  background: rgba(10,6,30,0.9);
+  border-right: 1px solid rgba(100,80,255,0.15);
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 0 20px;
+  position:relative;z-index:10;
+  flex-shrink:0;
+  backdrop-filter:blur(20px);
+}
+
+.s-logo {
+  width:40px;height:40px;border-radius:12px;
+  background: linear-gradient(135deg,#6339ff,#00d2ff);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:12px;color:#fff;
+  margin-bottom:20px;
+  box-shadow: 0 0 20px rgba(99,57,255,0.5);
+  letter-spacing:-0.5px;
+}
+
+.s-nav { display:flex;flex-direction:column;gap:4px;flex:1;width:100%;padding:0 10px; }
+
+.s-item {
+  width:100%;height:46px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;cursor:pointer;
+  transition:all 0.2s;position:relative;
+  color: rgba(255,255,255,0.3);
+}
+.s-item:hover {
+  background: rgba(100,80,255,0.12);
+  color: rgba(255,255,255,0.7);
+}
+.s-item.active {
+  background: rgba(99,57,255,0.2);
+  color: #fff;
+}
+.s-item.active::after {
+  content:'';
+  position:absolute;right:-1px;
+  width:3px;height:26px;
+  background: linear-gradient(180deg,#6339ff,#00d2ff);
+  border-radius:3px 0 0 3px;
+}
+.s-item .dot {
+  position:absolute;top:8px;right:10px;
+  width:7px;height:7px;border-radius:50%;
+  background:#ff3c78;
+  box-shadow:0 0 8px #ff3c78;
+}
+
+.s-sep { width:28px;height:1px;background:rgba(100,80,255,0.15);margin:8px auto; }
+.s-bottom { display:flex;flex-direction:column;gap:4px;width:100%;padding:0 10px; }
+
+/* ══════════════════════════════
+   MAIN
+══════════════════════════════ */
+.main {
+  flex:1;min-width:0;
+  display:flex;flex-direction:column;
+  position:relative;z-index:1;
+  overflow:hidden;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  height:58px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+  background: rgba(10,6,30,0.6);
+  border-bottom: 1px solid rgba(100,80,255,0.1);
+  backdrop-filter:blur(20px);
+}
+.topbar-left { display:flex;align-items:center;gap:8px; }
+.breadcrumb { font-size:13px;color:rgba(255,255,255,0.3); }
+.breadcrumb span { color:#a78bfa;font-weight:600; }
+.topbar-right { display:flex;align-items:center;gap:10px; }
+
+.search {
+  display:flex;align-items:center;gap:8px;
+  padding:0 14px;height:36px;border-radius:10px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(100,80,255,0.2);
+  font-size:13px;color:rgba(255,255,255,0.3);
+  min-width:220px;cursor:text;
+  transition:border-color 0.2s;
+}
+.search:hover { border-color:rgba(100,80,255,0.4); }
+
+.btn {
+  height:36px;padding:0 16px;border-radius:10px;
+  font-size:13px;font-weight:700;border:none;cursor:pointer;
+  display:flex;align-items:center;gap:7px;
+  transition:all 0.2s;
+}
+.btn-neon {
+  background: linear-gradient(135deg,#6339ff,#00d2ff);
+  color:#fff;
+  box-shadow:0 0 20px rgba(99,57,255,0.4);
+}
+.btn-neon:hover { box-shadow:0 0 30px rgba(99,57,255,0.6);transform:translateY(-1px); }
+
+.avatar {
+  width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,#ff3c78,#6339ff);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;cursor:pointer;
+  box-shadow:0 0 12px rgba(255,60,120,0.3);
+}
+
+/* ── CONTENT ── */
+.content {
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:24px 28px 32px;
+  display:flex;flex-direction:column;gap:20px;
+}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:rgba(100,80,255,0.3);border-radius:99px}
+
+/* ── HERO BANNER ── */
+.hero {
+  border-radius:20px;padding:28px 32px;
+  background:linear-gradient(135deg, rgba(99,57,255,0.3) 0%, rgba(0,210,255,0.15) 50%, rgba(255,60,120,0.1) 100%);
+  border:1px solid rgba(99,57,255,0.3);
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.hero::before {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(99,57,255,0.08),transparent);
+}
+.hero-left { position:relative;z-index:1; }
+.hero-eyebrow {
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;
+  color:#00d2ff;margin-bottom:8px;display:flex;align-items:center;gap:6px;
+}
+.hero-eyebrow::before {
+  content:'';width:16px;height:2px;background:#00d2ff;border-radius:1px;
+  box-shadow:0 0 8px #00d2ff;
+}
+.hero h1 {
+  font-size:26px;font-weight:900;line-height:1.2;letter-spacing:-0.03em;
+  background:linear-gradient(135deg,#fff 40%,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p { font-size:13.5px;color:rgba(255,255,255,0.5);margin-top:6px;max-width:400px;line-height:1.6; }
+.hero-pills { display:flex;gap:8px;margin-top:14px; }
+.hero-pill {
+  font-size:12px;font-weight:600;padding:5px 13px;border-radius:99px;
+  display:flex;align-items:center;gap:5px;
+}
+.pill-blue { background:rgba(0,210,255,0.12);color:#00d2ff;border:1px solid rgba(0,210,255,0.2); }
+.pill-purple { background:rgba(99,57,255,0.15);color:#a78bfa;border:1px solid rgba(99,57,255,0.25); }
+.pill-pink { background:rgba(255,60,120,0.12);color:#ff6b9d;border:1px solid rgba(255,60,120,0.2); }
+
+.hero-right {
+  font-size:72px;opacity:0.15;position:relative;z-index:1;
+  filter:drop-shadow(0 0 20px rgba(99,57,255,0.5));
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+/* ── STAT GRID ── */
+.stat-grid { display:grid;grid-template-columns:repeat(5,1fr);gap:12px; }
+
+.scard {
+  padding:18px;border-radius:16px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  position:relative;overflow:hidden;
+  cursor:default;transition:all 0.2s;
+}
+.scard:hover {
+  background:rgba(255,255,255,0.05);
+  border-color:rgba(100,80,255,0.3);
+  transform:translateY(-2px);
+}
+.scard::before {
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  border-radius:16px 16px 0 0;
+}
+.scard-blue::before { background:linear-gradient(90deg,#6339ff,#00d2ff); }
+.scard-yellow::before { background:linear-gradient(90deg,#fbbf24,#f59e0b); }
+.scard-green::before { background:linear-gradient(90deg,#00d2a0,#34d399); }
+.scard-purple::before { background:linear-gradient(90deg,#a78bfa,#6339ff); }
+.scard-pink::before { background:linear-gradient(90deg,#ff3c78,#f43f5e); }
+
+.scard-icon {
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;margin-bottom:12px;
+}
+.scard-val {
+  font-size:28px;font-weight:900;line-height:1;
+  letter-spacing:-0.03em;
+}
+.scard-lbl { font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px; }
+.scard-badge {
+  position:absolute;top:14px;right:14px;
+  font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;
+}
+
+/* ── BENTO ROW ── */
+.bento { display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px; }
+.bento-wide { grid-column:span 2; }
+
+.panel {
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:18px;overflow:hidden;
+}
+.panel-head {
+  padding:16px 20px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.panel-title {
+  font-size:12px;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.08em;color:rgba(255,255,255,0.4);
+  display:flex;align-items:center;gap:7px;
+}
+.panel-title-dot {
+  width:6px;height:6px;border-radius:50%;
+}
+.panel-action { font-size:12px;color:#6339ff;cursor:pointer;font-weight:600; }
+.panel-body { padding:16px 20px; }
+
+/* ── DEADLINE ── */
+.dl { display:flex;flex-direction:column;gap:2px; }
+.dli {
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:11px;cursor:pointer;
+  transition:background 0.15s;
+}
+.dli:hover { background:rgba(255,255,255,0.04); }
+.dli-left { width:3px;height:32px;border-radius:3px;flex-shrink:0; }
+.dli-info { flex:1;min-width:0; }
+.dli-name {
+  font-size:13px;font-weight:600;color:rgba(255,255,255,0.85);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dli-course { font-size:11.5px;color:rgba(255,255,255,0.3);margin-top:2px; }
+.dli-chip {
+  font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;flex-shrink:0;
+}
+
+/* ── QUICK MENU ── */
+.qm { display:grid;grid-template-columns:1fr 1fr;gap:8px; }
+.qmc {
+  padding:14px;border-radius:14px;cursor:pointer;
+  transition:all 0.2s;
+  border:1px solid rgba(255,255,255,0.05);
+  background:rgba(255,255,255,0.02);
+  display:flex;flex-direction:column;gap:6px;
+}
+.qmc:hover { border-color:rgba(100,80,255,0.3);transform:translateY(-2px);background:rgba(100,80,255,0.08); }
+.qmc-em { font-size:22px; }
+.qmc-name { font-size:13px;font-weight:700;color:rgba(255,255,255,0.8); }
+.qmc-n { font-size:11.5px;color:rgba(255,255,255,0.3); }
+
+/* ── PROGRESS ── */
+.prog { display:flex;flex-direction:column;gap:14px; }
+.prog-item {}
+.prog-row { display:flex;align-items:center;justify-content:space-between;margin-bottom:6px; }
+.prog-name { font-size:12.5px;font-weight:600;color:rgba(255,255,255,0.7); }
+.prog-pct { font-size:12px;font-weight:700; }
+.prog-track {
+  height:5px;border-radius:99px;
+  background:rgba(255,255,255,0.07);overflow:hidden;
+}
+.prog-fill { height:100%;border-radius:99px;position:relative; }
+.prog-fill::after {
+  content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);
+  width:8px;height:8px;border-radius:50%;
+  box-shadow:0 0 8px currentColor;
+  background:currentColor;
+}
+
+/* ── SCHEDULE ── */
+.sched { display:flex;flex-direction:column;gap:6px; }
+.sched-item {
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:11px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.05);
+  transition:border-color 0.15s;cursor:default;
+}
+.sched-item:hover { border-color:rgba(100,80,255,0.25); }
+.sched-time { font-size:11px;color:rgba(255,255,255,0.3);width:44px;flex-shrink:0;font-weight:600; }
+.sched-bar { width:3px;height:28px;border-radius:3px;flex-shrink:0; }
+.sched-info {}
+.sched-name { font-size:13px;font-weight:600;color:rgba(255,255,255,0.8); }
+.sched-room { font-size:11px;color:rgba(255,255,255,0.3);margin-top:1px; }
+.sched-now {
+  margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;
+  background:rgba(0,210,160,0.15);color:#00d2a0;flex-shrink:0;
+  animation:pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+/* ── LABEL OVERLINE ── */
+.overline {
+  font-size:10.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.1em;color:rgba(255,255,255,0.25);
+  margin-bottom:10px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- AMBIENT -->
+<div class="glow-top-left"></div>
+<div class="glow-top-right"></div>
+<div class="glow-bottom"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="s-logo">SK</div>
+  <div class="s-nav">
+    <div class="s-item active" title="Dashboard">🏠</div>
+    <div class="s-item" title="Materi Kuliah">📚</div>
+    <div class="s-item" title="Tugas">
+      📝
+      <div class="dot"></div>
+    </div>
+    <div class="s-item" title="Catatan">🗒️</div>
+    <div class="s-item" title="Literasi">📰</div>
+    <div class="s-item" title="Pencarian">🔍</div>
+    <div class="s-sep"></div>
+    <div class="s-item" title="Jadwal">📅</div>
+    <div class="s-item" title="Reading Tracker">📖</div>
+  </div>
+  <div class="s-bottom">
+    <div class="s-sep"></div>
+    <div class="s-item" title="Ganti Tema">🌙</div>
+    <div class="s-item" title="Admin">🔒</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb">SalasKuliah &rsaquo; <span>Dashboard</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="search">⚡ &nbsp;Cari materi, tugas...</div>
+      <button class="btn btn-neon">✦ Tambah Catatan</button>
+      <div class="avatar">S</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-left">
+        <div class="hero-eyebrow">Semester 3 · 2026/2027</div>
+        <h1>Selamat Datang<br>Kembali 👾</h1>
+        <p>Kamu punya 3 deadline minggu ini. Fokus dan selesaikan satu per satu!</p>
+        <div class="hero-pills">
+          <span class="hero-pill pill-blue">⚡ 48 Materi</span>
+          <span class="hero-pill pill-pink">🔥 3 Deadline</span>
+          <span class="hero-pill pill-purple">📖 5 Buku Aktif</span>
+        </div>
+      </div>
+      <div class="hero-right">🎓</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stat-grid">
+      <div class="scard scard-blue">
+        <div class="scard-icon" style="background:rgba(99,57,255,0.15)">📚</div>
+        <span class="scard-badge" style="background:rgba(99,57,255,0.2);color:#a78bfa">+5</span>
+        <div class="scard-val" style="color:#a78bfa">48</div>
+        <div class="scard-lbl">Materi Kuliah</div>
+      </div>
+      <div class="scard scard-yellow">
+        <div class="scard-icon" style="background:rgba(251,191,36,0.12)">📝</div>
+        <span class="scard-badge" style="background:rgba(255,60,120,0.15);color:#ff6b9d">3 due</span>
+        <div class="scard-val" style="color:#fbbf24">12</div>
+        <div class="scard-lbl">Tugas Aktif</div>
+      </div>
+      <div class="scard scard-green">
+        <div class="scard-icon" style="background:rgba(0,210,160,0.12)">🗒️</div>
+        <span class="scard-badge" style="background:rgba(0,210,160,0.12);color:#00d2a0">+1</span>
+        <div class="scard-val" style="color:#00d2a0">27</div>
+        <div class="scard-lbl">Catatan</div>
+      </div>
+      <div class="scard scard-purple">
+        <div class="scard-icon" style="background:rgba(167,139,250,0.12)">📰</div>
+        <span class="scard-badge" style="background:rgba(167,139,250,0.12);color:#a78bfa">+3</span>
+        <div class="scard-val" style="color:#a78bfa">9</div>
+        <div class="scard-lbl">Literasi</div>
+      </div>
+      <div class="scard scard-pink">
+        <div class="scard-icon" style="background:rgba(255,60,120,0.12)">🏆</div>
+        <span class="scard-badge" style="background:rgba(255,60,120,0.12);color:#ff6b9d">aktif</span>
+        <div class="scard-val" style="color:#ff6b9d">3</div>
+        <div class="scard-lbl">Semester</div>
+      </div>
+    </div>
+
+    <!-- BENTO -->
+    <div class="bento">
+
+      <!-- DEADLINE (wide) -->
+      <div class="panel bento-wide">
+        <div class="panel-head">
+          <div class="panel-title">
+            <div class="panel-title-dot" style="background:#ff3c78;box-shadow:0 0 8px #ff3c78"></div>
+            Deadline Terdekat
+          </div>
+          <span class="panel-action">Lihat semua →</span>
+        </div>
+        <div class="panel-body">
+          <div class="dl">
+            <div class="dli">
+              <div class="dli-left" style="background:linear-gradient(180deg,#ff3c78,#f43f5e);box-shadow:0 0 8px #ff3c78"></div>
+              <div class="dli-info"><div class="dli-name">UTS Algoritma & DS</div><div class="dli-course">Algoritma & DS</div></div>
+              <div class="dli-chip" style="background:rgba(255,60,120,0.15);color:#ff6b9d;border:1px solid rgba(255,60,120,0.2)">🔥 Besok</div>
+            </div>
+            <div class="dli">
+              <div class="dli-left" style="background:linear-gradient(180deg,#fbbf24,#f59e0b);box-shadow:0 0 8px rgba(251,191,36,0.5)"></div>
+              <div class="dli-info"><div class="dli-name">Laporan Praktikum 3</div><div class="dli-course">Pemrograman Lanjut</div></div>
+              <div class="dli-chip" style="background:rgba(251,191,36,0.12);color:#fbbf24;border:1px solid rgba(251,191,36,0.2)">⚡ 3 hari</div>
+            </div>
+            <div class="dli">
+              <div class="dli-left" style="background:linear-gradient(180deg,#00d2ff,#0ea5e9);box-shadow:0 0 8px rgba(0,210,255,0.4)"></div>
+              <div class="dli-info"><div class="dli-name">Resume Jurnal OOP</div><div class="dli-course">Literasi Digital</div></div>
+              <div class="dli-chip" style="background:rgba(0,210,255,0.1);color:#00d2ff;border:1px solid rgba(0,210,255,0.2)">5 hari</div>
+            </div>
+            <div class="dli">
+              <div class="dli-left" style="background:linear-gradient(180deg,#00d2a0,#34d399);box-shadow:0 0 8px rgba(0,210,160,0.4)"></div>
+              <div class="dli-info"><div class="dli-name">Quiz Kalkulus 4</div><div class="dli-course">Kalkulus I</div></div>
+              <div class="dli-chip" style="background:rgba(0,210,160,0.1);color:#00d2a0;border:1px solid rgba(0,210,160,0.2)">7 hari</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK MENU -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <div class="panel-title-dot" style="background:#6339ff;box-shadow:0 0 8px #6339ff"></div>
+            Menu Cepat
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="qm">
+            <div class="qmc"><div class="qmc-em">📚</div><div class="qmc-name">Materi</div><div class="qmc-n">48 file</div></div>
+            <div class="qmc"><div class="qmc-em">📝</div><div class="qmc-name">Tugas</div><div class="qmc-n">12 tugas</div></div>
+            <div class="qmc"><div class="qmc-em">🗒️</div><div class="qmc-name">Catatan</div><div class="qmc-n">27 catatan</div></div>
+            <div class="qmc"><div class="qmc-em">📖</div><div class="qmc-name">Reading</div><div class="qmc-n">5 buku</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="panel bento-wide">
+        <div class="panel-head">
+          <div class="panel-title">
+            <div class="panel-title-dot" style="background:#00d2ff;box-shadow:0 0 8px #00d2ff"></div>
+            Progress Tugas per MK
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="prog">
+            <div class="prog-item">
+              <div class="prog-row"><span class="prog-name">Algoritma & DS</span><span class="prog-pct" style="color:#6339ff">80%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:80%;background:linear-gradient(90deg,#6339ff,#00d2ff);color:#00d2ff"></div></div>
+            </div>
+            <div class="prog-item">
+              <div class="prog-row"><span class="prog-name">Kalkulus I</span><span class="prog-pct" style="color:#00d2a0">65%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:65%;background:linear-gradient(90deg,#00d2a0,#34d399);color:#34d399"></div></div>
+            </div>
+            <div class="prog-item">
+              <div class="prog-row"><span class="prog-name">Pemrograman Lanjut</span><span class="prog-pct" style="color:#fbbf24">45%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:45%;background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#fbbf24"></div></div>
+            </div>
+            <div class="prog-item">
+              <div class="prog-row"><span class="prog-name">Literasi Digital</span><span class="prog-pct" style="color:#a78bfa">90%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:90%;background:linear-gradient(90deg,#a78bfa,#6339ff);color:#a78bfa"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JADWAL -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <div class="panel-title-dot" style="background:#00d2a0;box-shadow:0 0 8px #00d2a0"></div>
+            Jadwal Hari Ini
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="sched">
+            <div class="sched-item">
+              <div class="sched-time">07.30</div>
+              <div class="sched-bar" style="background:linear-gradient(180deg,#6339ff,#00d2ff);box-shadow:0 0 6px #6339ff"></div>
+              <div class="sched-info"><div class="sched-name">Algoritma & DS</div><div class="sched-room">Ruang B-204</div></div>
+              <div class="sched-now">LIVE</div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-time">09.00</div>
+              <div class="sched-bar" style="background:linear-gradient(180deg,#00d2a0,#34d399)"></div>
+              <div class="sched-info"><div class="sched-name">Kalkulus I</div><div class="sched-room">Ruang A-101</div></div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-time">13.00</div>
+              <div class="sched-bar" style="background:linear-gradient(180deg,#fbbf24,#f59e0b)"></div>
+              <div class="sched-info"><div class="sched-name">Pemrograman Lanjut</div><div class="sched-room">Lab Komputer 2</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /bento -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+</body>
+</html>
