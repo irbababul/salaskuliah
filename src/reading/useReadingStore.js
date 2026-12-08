@@ -68,10 +68,13 @@ export function useReadingStore() {
 
     // Auto-update book currentPage if applicable
     const book = books.find((b) => b.id === session.bookId)
-    if (book && session.endPage > (book.currentPage || 0)) {
-      const patch = { currentPage: session.endPage }
+    const endPage = Number(session.endPage) || 0
+    const currentPage = Number(book?.currentPage) || 0
+    if (book && endPage > currentPage) {
+      const patch = { currentPage: endPage }
       // Auto-mark as done when reaching last page
-      if (book.totalPages && session.endPage >= book.totalPages) {
+      const totalPages = Number(book.totalPages) || 0
+      if (totalPages && endPage >= totalPages) {
         patch.status = 'Selesai'
         patch.finishedDate = patch.finishedDate || session.date
       } else if (book.status === 'Belum Dibaca') {
@@ -153,13 +156,14 @@ export function useReadingStore() {
 
   // ── COMPUTED STATS ──────────────────────────────────────────
   const computeStats = () => {
-    const doneBooks = books.filter((b) => b.status === 'Selesai').length
+    const doneBooks    = books.filter((b) => b.status === 'Selesai').length
     const readingBooks = books.filter((b) => b.status === 'Sedang Dibaca').length
-    const unreadBooks = books.filter((b) => b.status === 'Belum Dibaca').length
-    const pausedBooks = books.filter((b) => b.status === 'Ditunda').length
+    const unreadBooks  = books.filter((b) => b.status === 'Belum Dibaca').length
+    const pausedBooks  = books.filter((b) => b.status === 'Ditunda').length
 
-    const totalPages = sessions.reduce((sum, s) => sum + (s.pagesRead || 0), 0)
-    const totalMinutes = sessions.reduce((sum, s) => sum + (s.duration || 0), 0)
+    // Cast ke Number — data dari Sheets bisa berupa string
+    const totalPages   = sessions.reduce((sum, s) => sum + (Number(s.pagesRead) || 0), 0)
+    const totalMinutes = sessions.reduce((sum, s) => sum + (Number(s.duration) || 0), 0)
 
     // Streak calculation
     const readDays = new Set(sessions.map((s) => s.date))
@@ -184,30 +188,34 @@ export function useReadingStore() {
       monthlyBooks[month] = (monthlyBooks[month] || 0) + 1
     })
     sessions.forEach((s) => {
+      if (!s.date) return
       const month = s.date.slice(0, 7)
-      monthlyPages[month] = (monthlyPages[month] || 0) + (s.pagesRead || 0)
+      monthlyPages[month] = (monthlyPages[month] || 0) + (Number(s.pagesRead) || 0)
     })
 
+    // Read days array for achievements/streak display
+    const readDaysArr = [...readDays].sort()
+
     // Progress toward annual target
-    const yearlyTarget = goals.yearlyTarget || 80
-    const progressPct = Math.min(100, Math.round((doneBooks / yearlyTarget) * 100))
+    const yearlyTarget  = Number(goals.yearlyTarget) || 80
+    const progressPct   = Math.min(100, Math.round((doneBooks / yearlyTarget) * 100))
 
     // Days elapsed / remaining
-    const start = new Date(goals.startDate || '2026-11-01')
-    const end = new Date(goals.endDate || '2027-10-31')
-    const now = new Date()
-    const totalDays = Math.ceil((end - start) / 86400000)
+    const start       = new Date(goals.startDate || '2026-11-01')
+    const end         = new Date(goals.endDate   || '2027-10-31')
+    const now         = new Date()
+    const totalDays   = Math.ceil((end - start) / 86400000)
     const elapsedDays = Math.max(0, Math.ceil((now - start) / 86400000))
     const remainingDays = Math.max(0, Math.ceil((end - now) / 86400000))
     const booksPerMonth = elapsedDays > 0 ? (doneBooks / (elapsedDays / 30)).toFixed(1) : 0
-    const pagesPerDay = elapsedDays > 0 ? (totalPages / elapsedDays).toFixed(1) : 0
+    const pagesPerDay   = elapsedDays > 0 ? (totalPages / elapsedDays).toFixed(1) : 0
 
     // On track?
     const expectedByNow = Math.round((elapsedDays / totalDays) * yearlyTarget)
     const onTrack = doneBooks >= expectedByNow ? 'ahead' : doneBooks >= expectedByNow - 2 ? 'on_track' : 'behind'
 
-    // Monthly goal check (how many months met target)
-    const monthlyTarget = goals.monthlyBooks || 7
+    // Monthly goal check
+    const monthlyTarget  = Number(goals.monthlyBooks) || 7
     const monthlyGoalMet = Object.values(monthlyBooks).filter((v) => v >= monthlyTarget).length
 
     return {
