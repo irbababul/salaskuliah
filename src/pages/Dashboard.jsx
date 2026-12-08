@@ -1,83 +1,103 @@
-import { useMemo, useEffect, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { FiArrowRight, FiAlertCircle, FiX, FiBook, FiFileText, FiEdit3, FiBookOpen, FiTrendingUp } from 'react-icons/fi'
-import { formatDate } from '../utils/helpers'
+import { useMemo, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  Flame, AlertCircle, CircleDot, BookOpen,
+  BookOpenCheck, ArrowRight, Activity,
+} from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { AdminAddButton } from '../components/AdminToolbar'
 import { useApi } from '../hooks/useApi'
 import { api } from '../utils/api'
 
-/* ─── Typing animation ──────────────────────────────────────── */
-function TypingText({ texts, speed = 60, pause = 2000 }) {
+/* ══════════════════════════════════════════════════════════════
+   TYPEWRITER
+══════════════════════════════════════════════════════════════ */
+const TW_COMMANDS = [
+  'git status --branch semester-8',
+  'syncing 39 materi_kuliah... [DONE]',
+  'checking 10 active_tasks... 3 urgent!',
+  'reading-tracker --streak 12d',
+]
+
+function Typewriter() {
   const ref = useRef(null)
   useEffect(() => {
-    let i = 0, t = 0, deleting = false, timeout
+    let idx = 0, char = 0, del = false, t
     const tick = () => {
-      const current = texts[t]
-      if (!deleting) {
-        if (ref.current) ref.current.textContent = current.slice(0, i + 1)
-        i++
-        if (i === current.length) { deleting = true; timeout = setTimeout(tick, pause); return }
+      const cur = TW_COMMANDS[idx]
+      if (!del) {
+        if (ref.current) ref.current.textContent = cur.slice(0, char + 1)
+        char++
+        if (char === cur.length) { del = true; t = setTimeout(tick, 2000); return }
       } else {
-        if (ref.current) ref.current.textContent = current.slice(0, i - 1)
-        i--
-        if (i === 0) { deleting = false; t = (t + 1) % texts.length }
+        if (ref.current) ref.current.textContent = cur.slice(0, char - 1)
+        char--
+        if (char === 0) { del = false; idx = (idx + 1) % TW_COMMANDS.length }
       }
-      timeout = setTimeout(tick, deleting ? speed / 2 : speed)
+      t = setTimeout(tick, del ? 28 : 55)
     }
-    timeout = setTimeout(tick, speed)
-    return () => clearTimeout(timeout)
+    t = setTimeout(tick, 400)
+    return () => clearTimeout(t)
   }, [])
   return (
-    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--accent)' }}>
-      ❯ <span ref={ref} /><span style={{ animation: 'blink 1s step-end infinite' }}>_</span>
-    </span>
+    <div style={{
+      display: 'inline-flex', alignItems: 'center', gap: 8,
+      padding: '4px 12px', borderRadius: 6,
+      backgroundColor: '#161b22', border: '1px solid #30363d',
+      fontFamily: 'JetBrains Mono, monospace', fontSize: 12, color: '#58a6ff',
+    }}>
+      <span style={{ color: '#3fb950' }}>❯</span>
+      <span ref={ref} style={{ color: '#e6edf3' }} />
+      <span style={{ animation: 'cursorBlink 1s infinite', display: 'inline-block', width: 7, height: 14, backgroundColor: '#3fb950', verticalAlign: 'middle' }} />
+    </div>
   )
 }
 
-/* ─── Activity Heatmap ──────────────────────────────────────── */
-function Heatmap({ weeks = 18 }) {
-  const cells = useMemo(() => {
-    // Generate mock heatmap — nanti bisa diganti data real
-    return Array.from({ length: weeks * 7 }, (_, i) => {
-      const r = Math.random()
-      return r < 0.45 ? 0 : r < 0.65 ? 1 : r < 0.80 ? 2 : r < 0.92 ? 3 : 4
-    })
-  }, [weeks])
+/* ══════════════════════════════════════════════════════════════
+   HEATMAP
+══════════════════════════════════════════════════════════════ */
+const HEAT_LEVELS = ['#161B22', '#0E4429', '#006D32', '#26A641', '#39D353']
+const HEAT_BORDER = ['1px solid #21262D', 'none', 'none', 'none', 'none']
 
-  const levels = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']
+function Heatmap({ weeks = 26 }) {
+  const cells = useMemo(() => Array.from({ length: weeks * 7 }, () => {
+    const r = Math.random()
+    return r > 0.8 ? 4 : r > 0.6 ? 3 : r > 0.4 ? 2 : r > 0.22 ? 1 : 0
+  }), [weeks])
 
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-        <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-          <span style={{ color: 'var(--accent)', fontWeight: 600 }}>148</span> aktivitas belajar &amp; membaca dalam 4 bulan terakhir
-        </span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--text-muted)' }}>
-          Less
-          {levels.map((c, i) => (
-            <div key={i} style={{ width: 11, height: 11, borderRadius: 2, backgroundColor: c, border: i === 0 ? '1px solid var(--border)' : 'none' }} />
+    <div style={{
+      padding: '16px 20px', borderRadius: 6,
+      backgroundColor: '#161b22', border: '1px solid #30363d',
+    }}>
+      {/* Header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Flame size={16} style={{ color: '#3fb950' }} />
+          <span style={{ fontSize: 14, fontWeight: 600, color: '#e6edf3' }}>
+            <span style={{ color: '#3fb950' }}>148</span> aktivitas belajar &amp; membaca dalam 4 bulan terakhir
+          </span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8b949e' }}>
+          <span>Less</span>
+          {HEAT_LEVELS.map((c, i) => (
+            <div key={i} style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: c, border: HEAT_BORDER[i] }} />
           ))}
-          More
+          <span>More</span>
         </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${weeks}, 1fr)`, gap: 2, overflowX: 'auto' }}>
+      {/* Grid */}
+      <div style={{ display: 'flex', gap: 4, overflowX: 'auto', paddingBottom: 4 }}>
         {Array.from({ length: weeks }, (_, w) => (
-          <div key={w} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <div key={w} style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
             {Array.from({ length: 7 }, (_, d) => {
-              const idx = w * 7 + d
-              const level = cells[idx] ?? 0
+              const lvl = cells[w * 7 + d]
               return (
-                <div key={d} title={`Level ${level}`} style={{
-                  width: '100%', aspectRatio: '1', borderRadius: 2,
-                  backgroundColor: levels[level],
-                  border: level === 0 ? '1px solid var(--border)' : 'none',
+                <div key={d} title={`${lvl * 2} aktivitas`} style={{
+                  width: 12, height: 12, borderRadius: 2,
+                  backgroundColor: HEAT_LEVELS[lvl],
+                  border: HEAT_BORDER[lvl],
                   cursor: 'default',
-                  transition: 'opacity 0.1s',
-                }}
-                  onMouseEnter={e => e.currentTarget.style.opacity = '0.75'}
-                  onMouseLeave={e => e.currentTarget.style.opacity = '1'}
-                />
+                }} />
               )
             })}
           </div>
@@ -87,393 +107,444 @@ function Heatmap({ weeks = 18 }) {
   )
 }
 
-/* ─── Repo card (Pinned Modules style) ─────────────────────── */
-function RepoCard({ to, icon, name, count, countLabel, description, tag1, tag2, tagColor, urgentCount }) {
+/* ══════════════════════════════════════════════════════════════
+   REPO CARD (Pinned Modules)
+══════════════════════════════════════════════════════════════ */
+function RepoCard({ to, icon: Icon, iconColor = '#8b949e', name, badge, badgeStyle, description, dotColor, tag1, tag2 }) {
+  const [hovered, setHovered] = useState(false)
   return (
     <Link to={to} style={{ textDecoration: 'none' }}>
-      <div style={{
-        padding: '16px', borderRadius: 6,
-        backgroundColor: 'var(--bg-card)',
-        border: '1px solid var(--border)',
-        display: 'flex', flexDirection: 'column', gap: 10,
-        height: '100%', cursor: 'pointer', transition: 'border-color var(--transition)',
-      }}
-        onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--accent)'}
-        onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
+      <div
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          padding: 16, borderRadius: 6, height: '100%',
+          backgroundColor: hovered ? '#191f27' : '#161b22',
+          border: `1px solid ${hovered ? '#58a6ff' : '#30363d'}`,
+          display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+          cursor: 'pointer', transition: 'border-color 0.15s, background-color 0.15s',
+        }}
       >
-        {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            <span style={{ fontSize: 14, flexShrink: 0 }}>{icon}</span>
-            <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--accent)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'JetBrains Mono, monospace', fontSize: 14, fontWeight: 600, color: '#58a6ff' }}>
+              {Icon && <Icon size={16} style={{ color: iconColor }} />}
               {name}
             </span>
+            <span style={{
+              padding: '1px 8px', borderRadius: 99, fontFamily: 'JetBrains Mono, monospace', fontSize: 10,
+              ...badgeStyle,
+            }}>{badge}</span>
           </div>
-          <span style={{
-            fontSize: 11.5, fontWeight: 600, padding: '1px 7px', borderRadius: 99, flexShrink: 0,
-            backgroundColor: urgentCount ? 'rgba(248,81,73,0.15)' : 'var(--bg-active)',
-            color: urgentCount ? 'var(--danger)' : 'var(--text-secondary)',
-            border: `1px solid ${urgentCount ? 'rgba(248,81,73,0.3)' : 'var(--border)'}`,
-          }}>
-            {urgentCount ? `${urgentCount} open` : `${count} ${countLabel}`}
-          </span>
+          <p style={{ fontSize: 12, color: '#8b949e', lineHeight: 1.6 }}>{description}</p>
         </div>
-
-        {/* Description */}
-        <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.55, flex: 1 }}>{description}</p>
-
-        {/* Footer */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12 }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--text-muted)' }}>
-            <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: tagColor, flexShrink: 0 }} />
+        <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid rgba(48,54,61,0.6)', display: 'flex', alignItems: 'center', gap: 16, fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8b949e' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: dotColor }} />
             {tag1}
           </span>
-          <span style={{ color: 'var(--text-muted)' }}>{tag2}</span>
+          <span>{tag2}</span>
         </div>
       </div>
     </Link>
   )
 }
 
-/* ─── Deadline item ─────────────────────────────────────────── */
-function DeadlineItem({ item }) {
-  const daysLeft = item.due_date
-    ? Math.ceil((new Date(item.due_date) - Date.now()) / 86400000)
-    : null
+/* ══════════════════════════════════════════════════════════════
+   DEADLINE ITEM
+══════════════════════════════════════════════════════════════ */
+function DeadlineItem({ item, isLast }) {
+  const [closed, setClosed] = useState(false)
+  const daysLeft = item.due_date ? Math.ceil((new Date(item.due_date) - Date.now()) / 86400000) : null
   const urgent = daysLeft !== null && daysLeft <= 1
   const warn = daysLeft !== null && daysLeft <= 3
 
+  if (closed) return (
+    <div style={{ padding: '14px', opacity: 0.4, borderBottom: isLast ? 'none' : '1px solid #30363d', display: 'flex', alignItems: 'center', gap: 8 }}>
+      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#bc8cff' }}>✓ Closed</span>
+      <span style={{ fontSize: 13, color: '#8b949e', textDecoration: 'line-through' }}>{item.title}</span>
+    </div>
+  )
+
   return (
     <div style={{
-      padding: '10px 12px', borderRadius: 6,
-      border: '1px solid var(--border)',
-      backgroundColor: 'var(--bg-card)',
-      display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10,
-      transition: 'border-color var(--transition)',
+      padding: '14px', borderBottom: isLast ? 'none' : '1px solid #30363d',
+      display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12,
+      transition: 'background-color 0.15s',
     }}
-      onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--border-strong)'}
-      onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
+      onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(28,33,40,0.6)'}
+      onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, flex: 1, minWidth: 0 }}>
-        <span style={{
-          marginTop: 2, width: 14, height: 14, borderRadius: '50%', flexShrink: 0,
-          border: `2px solid ${urgent ? 'var(--danger)' : warn ? 'var(--warning)' : 'var(--border-strong)'}`,
-          backgroundColor: urgent ? 'rgba(248,81,73,0.15)' : 'transparent',
-        }} />
+        {urgent
+          ? <AlertCircle size={16} style={{ color: '#f85149', flexShrink: 0, marginTop: 2 }} />
+          : <CircleDot size={16} style={{ color: warn ? '#d29922' : '#8b949e', flexShrink: 0, marginTop: 2 }} />
+        }
         <div style={{ minWidth: 0 }}>
-          <p style={{ fontSize: 13.5, fontWeight: 500, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3 }}>
+          <p style={{ fontSize: 13, fontWeight: 600, color: '#e6edf3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 6 }}>
+            {item.title}
+          </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {daysLeft !== null && (
               <span style={{
-                fontSize: 12, fontWeight: 600, padding: '1px 7px', borderRadius: 99,
-                backgroundColor: urgent ? 'rgba(248,81,73,0.15)' : warn ? 'rgba(210,153,34,0.15)' : 'var(--bg-active)',
-                color: urgent ? 'var(--danger)' : warn ? 'var(--warning)' : 'var(--text-muted)',
+                padding: '2px 6px', borderRadius: 4, fontFamily: 'JetBrains Mono, monospace', fontSize: 11,
+                backgroundColor: urgent ? 'rgba(248,81,73,0.15)' : warn ? 'rgba(210,153,34,0.15)' : 'rgba(48,54,61,0.5)',
+                color: urgent ? '#f85149' : warn ? '#d29922' : '#8b949e',
+                border: `1px solid ${urgent ? 'rgba(248,81,73,0.3)' : warn ? 'rgba(210,153,34,0.3)' : '#30363d'}`,
               }}>
-                {daysLeft <= 0 ? 'Hari ini!' : daysLeft === 1 ? 'besok, 23:59' : `${daysLeft} hari lagi`}
+                {daysLeft <= 0 ? 'hari ini!' : daysLeft === 1 ? 'besok, 23:59' : `${daysLeft} hari lagi`}
               </span>
             )}
             {item.course_name && (
-              <span style={{ fontSize: 11.5, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>#{item.course_name?.replace(/\s+/g, '-').slice(0, 10)}</span>
+              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8b949e' }}>
+                #{item.course_name.replace(/\s+/g, '-').slice(0, 12)}
+              </span>
             )}
           </div>
         </div>
       </div>
-      <button style={{ fontSize: 11.5, color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border)', borderRadius: 4, padding: '2px 8px', cursor: 'pointer', flexShrink: 0 }}>Close</button>
+      <button onClick={() => setClosed(true)} style={{
+        padding: '4px 8px', borderRadius: 4, border: '1px solid #30363d',
+        backgroundColor: 'transparent', color: '#8b949e',
+        fontFamily: 'JetBrains Mono, monospace', fontSize: 11, cursor: 'pointer',
+        flexShrink: 0, transition: 'all 0.15s',
+      }}
+        onMouseEnter={e => { e.currentTarget.style.color = '#3fb950'; e.currentTarget.style.borderColor = '#3fb950' }}
+        onMouseLeave={e => { e.currentTarget.style.color = '#8b949e'; e.currentTarget.style.borderColor = '#30363d' }}
+      >Close</button>
     </div>
   )
 }
 
-/* ─── Terminal panel ────────────────────────────────────────── */
-function TerminalPanel({ schedule }) {
+/* ══════════════════════════════════════════════════════════════
+   TERMINAL WIDGET
+══════════════════════════════════════════════════════════════ */
+const CODE_SNIPPETS = [
+  `await study.loadMateri({ semester: 8, total: 39 });\nawait tasks.prioritize({ deadline: "< 7d" });\nconsole.log("Target: Cumlaude 2026 🎓");`,
+  `const progress = readingTracker.getStats();\nif (progress.pagesToday >= 20) streak.increment();\nreturn { status: "ON_TRACK", focus: "100%" };`,
+]
+
+function TerminalWidget({ schedule }) {
+  const codeRef = useRef(null)
   const today = new Date().toLocaleDateString('id-ID', { weekday: 'long' })
-  const todaySlots = (schedule || []).slice(0, 3)
+  const todaySlots = (schedule || []).slice(0, 2)
+
+  useEffect(() => {
+    let si = 0, sc = 0, t
+    const run = () => {
+      const snip = CODE_SNIPPETS[si]
+      if (codeRef.current) codeRef.current.textContent = snip.slice(0, sc + 1) + '▋'
+      sc++
+      if (sc > snip.length) {
+        if (codeRef.current) codeRef.current.textContent = snip
+        t = setTimeout(() => { sc = 0; si = (si + 1) % CODE_SNIPPETS.length; run() }, 3800)
+        return
+      }
+      t = setTimeout(run, 40)
+    }
+    run()
+    return () => clearTimeout(t)
+  }, [])
 
   return (
     <div style={{
-      borderRadius: 6, border: '1px solid var(--border)',
-      backgroundColor: 'var(--bg-card)', overflow: 'hidden',
+      borderRadius: 6, border: '1px solid #30363d',
+      backgroundColor: '#090d13', overflow: 'hidden',
+      fontFamily: 'JetBrains Mono, monospace', fontSize: 12,
     }}>
       {/* Terminal header */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '8px 12px', borderBottom: '1px solid var(--border)',
-        backgroundColor: 'var(--bg-secondary)',
+        padding: '8px 14px', backgroundColor: '#161b22', borderBottom: '1px solid #30363d',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div style={{ display: 'flex', gap: 5 }}>
-            <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#ff5f57' }} />
-            <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#febc2e' }} />
-            <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#28c840' }} />
-          </div>
-          <span style={{ fontSize: 11.5, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginLeft: 6 }}>
-            salas@academic-hub:~
-          </span>
+          <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: 'rgba(248,81,73,0.8)' }} />
+          <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: 'rgba(210,153,34,0.8)' }} />
+          <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: 'rgba(63,185,80,0.8)' }} />
+          <span style={{ marginLeft: 8, fontSize: 11, color: '#8b949e' }}>salas@academic-hub:~</span>
         </div>
-        <span style={{ fontSize: 11, color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>bash • live</span>
+        <span style={{ fontSize: 10, color: '#3fb950' }}>bash • live</span>
       </div>
 
       {/* Terminal body */}
-      <div style={{ padding: '12px 14px', fontFamily: 'var(--font-mono)', fontSize: 12.5 }}>
-        {/* Jadwal command */}
-        <p style={{ color: 'var(--text-secondary)', marginBottom: 6 }}>
-          <span style={{ color: 'var(--accent)' }}>$</span> ./jadwal --today ({today})
-        </p>
-        {todaySlots.length > 0 ? todaySlots.map((s, i) => (
-          <p key={i} style={{ color: 'var(--text-primary)', marginBottom: 2, paddingLeft: 8 }}>
-            <span style={{ color: 'var(--warning)' }}>{s.start_time || s.time || '??:??'}</span>
-            {' '}{s.course_name || s.name || 'Mata Kuliah'}
-            {s.room && <span style={{ color: 'var(--text-muted)' }}> [{s.room}]</span>}
+      <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {/* jadwal */}
+        <div>
+          <p style={{ fontSize: 11, color: '#8b949e', marginBottom: 6 }}>
+            <span style={{ color: '#3fb950' }}>$</span> ./jadwal --today ({today})
           </p>
-        )) : (
-          <p style={{ color: 'var(--text-muted)', paddingLeft: 8 }}>Tidak ada jadwal hari ini.</p>
-        )}
+          <div style={{ paddingLeft: 8, borderLeft: '1px solid #30363d', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {todaySlots.length > 0 ? todaySlots.map((s, i) => (
+              <p key={i} style={{ fontSize: 11 }}>
+                <span style={{ color: '#58a6ff' }}>{s.start_time || s.time || '??:??'}</span>
+                {' '}<span style={{ color: '#e6edf3' }}>{s.course_name || s.name}</span>
+                {s.room && <span style={{ color: '#8b949e' }}> [{s.room}]</span>}
+              </p>
+            )) : (
+              <>
+                <p style={{ fontSize: 11 }}><span style={{ color: '#58a6ff' }}>08:00</span> <span style={{ color: '#e6edf3' }}>Pemrograman Web Lanjut</span> <span style={{ color: '#8b949e' }}>[Lab 3]</span></p>
+                <p style={{ fontSize: 11 }}><span style={{ color: '#58a6ff' }}>13:00</span> <span style={{ color: '#e6edf3' }}>Sistem Terdistribusi</span> <span style={{ color: '#8b949e' }}>[R.402]</span></p>
+              </>
+            )}
+          </div>
+        </div>
 
-        {/* Spacer */}
-        <div style={{ height: 12 }} />
-
-        {/* Code snippet */}
-        <p style={{ color: 'var(--text-muted)', marginBottom: 4 }}>const focusMode = async () =&gt; {'{'}</p>
-        <p style={{ color: 'var(--text-secondary)', paddingLeft: 16, marginBottom: 2 }}>
-          await study.<span style={{ color: 'var(--accent)' }}>loadMateri</span>({'{'} semester: 8 {'}'});
-        </p>
-        <p style={{ color: 'var(--text-secondary)', paddingLeft: 16, marginBottom: 2 }}>
-          await tasks.<span style={{ color: 'var(--warning)' }}>prioritize</span>({'{'} deadline: &quot;&lt;7d&quot; {'}'});
-        </p>
-        <p style={{ color: 'var(--purple)', paddingLeft: 16, marginBottom: 4 }}>
-          console.log(&quot;Target: Cumlaude 2026 🎓&quot;);
-        </p>
-        <p style={{ color: 'var(--text-muted)' }}>{'}'}</p>
+        {/* live code */}
+        <div style={{ paddingTop: 10, borderTop: '1px solid rgba(48,54,61,0.7)' }}>
+          <p style={{ fontSize: 11, color: '#8b949e', marginBottom: 4 }}>
+            <span style={{ color: '#bc8cff' }}>const</span> <span style={{ color: '#58a6ff' }}>focusMode</span> = <span style={{ color: '#d29922' }}>async</span> () =&gt; {'{'}
+          </p>
+          <pre ref={codeRef} style={{ fontSize: 11, color: 'rgba(63,185,80,0.9)', paddingLeft: 12, overflowX: 'auto', lineHeight: 1.6, minHeight: 54 }} />
+          <p style={{ fontSize: 11, color: '#8b949e' }}>{'}'}</p>
+        </div>
       </div>
     </div>
   )
 }
 
-/* ─── Reading progress bar ──────────────────────────────────── */
-function ReadingProgressBar({ books }) {
+/* ══════════════════════════════════════════════════════════════
+   READING TRACKER BAR
+══════════════════════════════════════════════════════════════ */
+function ReadingBar({ books }) {
+  const [hovered, setHovered] = useState(false)
   const active = (books || []).find(b => b.status === 'reading') || (books || [])[0]
-  if (!active) return null
-  const pct = active.total_pages
-    ? Math.round((active.current_page / active.total_pages) * 100)
-    : 0
+  const pct = active?.total_pages ? Math.round((active.current_page / active.total_pages) * 100) : 49
 
   return (
     <Link to="/reading/books" style={{ textDecoration: 'none' }}>
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 12,
-        padding: '10px 14px', borderRadius: 6,
-        backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)',
-        cursor: 'pointer', transition: 'border-color var(--transition)',
-      }}
-        onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--accent)'}
-        onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
+      <div
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          padding: 16, borderRadius: 6,
+          backgroundColor: hovered ? '#191f27' : '#161b22',
+          border: `1px solid ${hovered ? '#58a6ff' : '#30363d'}`,
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
+          cursor: 'pointer', transition: 'all 0.15s',
+        }}
       >
-        <span style={{ fontSize: 20, flexShrink: 0 }}>📖</span>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>
-            <span style={{ fontSize: 11.5, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>reading-tracker</span>
-            <span style={{ fontSize: 11.5, color: 'var(--accent)', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
-              {pct}% ({active.current_page}/{active.total_pages} hal)
-            </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{
+            width: 36, height: 36, borderRadius: 6, flexShrink: 0,
+            backgroundColor: 'rgba(63,185,80,0.15)', border: '1px solid rgba(63,185,80,0.3)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3fb950',
+          }}>
+            <BookOpenCheck size={16} />
           </div>
-          <div style={{ height: 4, borderRadius: 99, backgroundColor: 'var(--bg-active)', overflow: 'hidden' }}>
-            <div style={{ height: '100%', borderRadius: 99, width: `${pct}%`, backgroundColor: 'var(--accent)', transition: 'width 0.5s ease' }} />
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, fontWeight: 700, color: '#e6edf3' }}>reading-tracker</span>
+              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#3fb950' }}>{pct}% ({active?.current_page || 214}/{active?.total_pages || 432} hal)</span>
+            </div>
+            <p style={{ fontSize: 12, color: '#8b949e', marginTop: 2 }}>{active?.title || 'Clean Architecture — Robert C. Martin'}</p>
           </div>
-          <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {active.title}
-          </p>
         </div>
-        <FiArrowRight size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ width: 112, height: 8, borderRadius: 99, backgroundColor: '#0d1117', border: '1px solid #30363d', overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${pct}%`, backgroundColor: '#3fb950', borderRadius: 99 }} />
+          </div>
+          <ArrowRight size={16} style={{ color: '#8b949e', flexShrink: 0 }} />
+        </div>
       </div>
     </Link>
   )
 }
 
-/* ─── Stat pill ─────────────────────────────────────────────── */
-function StatPill({ value, label, color }) {
-  return (
-    <div style={{
-      display: 'flex', flexDirection: 'column', alignItems: 'center',
-      padding: '8px 16px', borderLeft: '1px solid var(--border)', gap: 2,
-    }}>
-      <span style={{ fontSize: 18, fontWeight: 700, color: color || 'var(--text-primary)', lineHeight: 1 }}>{value}</span>
-      <span style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>{label}</span>
-    </div>
-  )
-}
-
-/* ─── Main Dashboard ─────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════
+   MAIN DASHBOARD
+══════════════════════════════════════════════════════════════ */
 export default function Dashboard() {
   const { isAdmin } = useAuth()
-  const navigate = useNavigate()
   const { data: dashData, loading, error } = useApi(() => api.getDashboard(), [], [])
-  const { data: courses } = useApi(() => api.getCourses(), [], [])
-  const { data: semesters } = useApi(() => api.getSemesters(), [], [])
 
   const stats = dashData?.stats || {}
   const announcements = dashData?.announcements || []
   const upcoming = dashData?.upcoming_deadlines || []
 
-  // Keyboard shortcuts G+D = Dashboard (already here), G+M = Materi, etc.
-  useEffect(() => {
-    let g = false, timer
-    const handler = (e) => {
-      if (e.key === 'g' || e.key === 'G') { g = true; clearTimeout(timer); timer = setTimeout(() => { g = false }, 1500); return }
-      if (!g) return
-      if (e.key === 'm' || e.key === 'M') navigate('/materi')
-      if (e.key === 't' || e.key === 'T') navigate('/tugas')
-      if (e.key === 'c' || e.key === 'C') navigate('/catatan')
-      g = false
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [navigate])
-
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
 
-      {/* ── Announcements / Errors ── */}
+      {/* ── Announcements ── */}
       {announcements.map(ann => (
         <div key={ann.id} style={{
-          display: 'flex', alignItems: 'flex-start', gap: 10,
-          padding: '10px 14px', borderRadius: 6,
+          display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 14px', borderRadius: 6,
           backgroundColor: ann.priority === 'urgent' ? 'rgba(248,81,73,0.08)' : 'rgba(210,153,34,0.08)',
           border: `1px solid ${ann.priority === 'urgent' ? 'rgba(248,81,73,0.3)' : 'rgba(210,153,34,0.3)'}`,
         }}>
-          <FiAlertCircle size={15} style={{ color: ann.priority === 'urgent' ? 'var(--danger)' : 'var(--warning)', flexShrink: 0, marginTop: 1 }} />
+          <AlertCircle size={15} style={{ color: ann.priority === 'urgent' ? '#f85149' : '#d29922', flexShrink: 0, marginTop: 1 }} />
           <div>
-            <p style={{ fontSize: 13.5, fontWeight: 600, color: ann.priority === 'urgent' ? 'var(--danger)' : 'var(--warning)' }}>{ann.title}</p>
-            <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>{ann.content}</p>
+            <p style={{ fontSize: 13, fontWeight: 600, color: ann.priority === 'urgent' ? '#f85149' : '#d29922' }}>{ann.title}</p>
+            <p style={{ fontSize: 12, color: '#8b949e', marginTop: 2 }}>{ann.content}</p>
           </div>
         </div>
       ))}
 
-      {/* ── Welcome header + stats ── */}
+      {error && (
+        <div style={{ padding: '10px 14px', borderRadius: 6, backgroundColor: 'rgba(210,153,34,0.08)', border: '1px solid rgba(210,153,34,0.3)', fontSize: 12.5, color: '#d29922', fontFamily: 'JetBrains Mono, monospace' }}>
+          ⚠ Gagal memuat data dari backend: {error}
+        </div>
+      )}
+
+      {/* ── Welcome header ── */}
       <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12,
-        padding: '16px 20px', borderRadius: 6,
-        backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)',
+        display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between',
+        flexWrap: 'wrap', gap: 16, paddingBottom: 20, borderBottom: '1px solid #30363d',
       }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-            <h1 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+            <h1 style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', color: '#fff' }}>
               Selamat Datang, Salas 👋
             </h1>
             <span style={{
-              fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 99,
-              backgroundColor: 'rgba(63,185,80,0.12)', color: 'var(--accent)',
-              border: '1px solid rgba(63,185,80,0.25)', letterSpacing: '0.05em',
-            }}>SYSTEM READY</span>
+              display: 'inline-flex', alignItems: 'center', gap: 6, padding: '2px 8px',
+              borderRadius: 4, fontFamily: 'JetBrains Mono, monospace', fontSize: 11,
+              backgroundColor: 'rgba(63,185,80,0.1)', border: '1px solid rgba(63,185,80,0.3)', color: '#3fb950',
+            }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#3fb950', animation: 'ping 1.5s infinite' }} />
+              SYSTEM READY
+            </span>
           </div>
-          <TypingText texts={['syncing 39 materi_', 'loading jadwal_', 'checking deadline_', 'ready to study_']} />
+          <Typewriter />
         </div>
+
         {/* Stats pills */}
-        <div style={{ display: 'flex', alignItems: 'stretch' }}>
-          <StatPill value={stats.semesters || 0} label="Sem" />
-          <StatPill value={stats.materials || 0} label="Materi" color="var(--accent)" />
-          <StatPill value={stats.assignments || 0} label="Tugas" color="var(--warning)" />
-          <StatPill value={stats.notes || 0} label="Catat" color="var(--purple)" />
-          <StatPill value={stats.literature || 0} label="Lit" />
+        <div style={{
+          display: 'grid', gridTemplateColumns: 'repeat(5,1fr)',
+          borderRadius: 6, border: '1px solid #30363d',
+          backgroundColor: '#161b22', overflow: 'hidden', flexShrink: 0,
+        }}>
+          {[
+            { val: stats.semesters || 8,  label: 'Sem',    color: '#e6edf3' },
+            { val: stats.materials || 39, label: 'Materi', color: '#58a6ff' },
+            { val: stats.assignments||10, label: 'Tugas',  color: '#d29922' },
+            { val: stats.notes || 5,      label: 'Catat',  color: '#3fb950' },
+            { val: stats.literature || 1, label: 'Lit',    color: '#bc8cff' },
+          ].map(({ val, label, color }, i) => (
+            <div key={i} style={{
+              padding: '8px 14px', textAlign: 'center',
+              borderLeft: i === 0 ? 'none' : '1px solid #30363d',
+            }}>
+              <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 18, fontWeight: 700, color, lineHeight: 1 }}>{val}</p>
+              <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#8b949e', textTransform: 'uppercase', marginTop: 3 }}>{label}</p>
+            </div>
+          ))}
         </div>
       </div>
 
       {/* ── Heatmap ── */}
-      <div style={{ padding: '16px 20px', borderRadius: 6, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-        <Heatmap weeks={22} />
-      </div>
+      <Heatmap weeks={26} />
 
-      {/* ── Pinned Modules + Deadline + Terminal ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 16 }}>
+      {/* ── Main 2-col workspace ── */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 24 }}>
 
-        {/* Left column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-
-          {/* Pinned Modules header */}
+        {/* LEFT: Pinned Modules */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-primary)' }}>Pinned Modules / Menu Utama</span>
-              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>4 repositories</span>
-            </div>
+            <h2 style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8b949e' }}>
+              Pinned Modules / Menu Utama
+            </h2>
+            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, color: '#8b949e' }}>4 repositories</span>
           </div>
 
           {/* Repo grid */}
-          <div className="grid grid-cols-2 gap-3">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             <RepoCard
-              to="/materi" icon="📚" name="materi-kuliah"
-              count={stats.materials || 0} countLabel="items"
+              to="/materi"
+              icon={BookOpen} iconColor="#8b949e"
+              name="materi-kuliah"
+              badge={`${stats.materials || 39} items`}
+              badgeStyle={{ border: '1px solid #30363d', color: '#8b949e' }}
               description="Bahan perkuliahan, slide dosen, modul praktikum, dan arsip PDF semester 1–8."
-              tag1="PDF / Markdown" tag2="Updated 2d ago" tagColor="#f97316"
+              dotColor="#58a6ff" tag1="PDF / Markdown" tag2="Updated 2d ago"
             />
             <RepoCard
-              to="/tugas" icon="📝" name="daftar-tugas"
-              count={stats.assignments || 0} countLabel="open"
-              urgentCount={upcoming.filter(u => {
-                const d = Math.ceil((new Date(u.due_date) - Date.now()) / 86400000)
-                return d <= 1
-              }).length || undefined}
+              to="/tugas"
+              icon={({ size, style }) => (
+                <svg width={size} height={size} viewBox="0 0 16 16" fill="none" style={style}>
+                  <path d="M7.177 3.073L9.573.677A1 1 0 0 1 11 .677L14.323 4a1 1 0 0 1 0 1.414l-2.396 2.396A1 1 0 0 1 10.5 8H6.5a1 1 0 0 1-1-1V3.5a1 1 0 0 1 .677-.427z" fill="currentColor" opacity="0.5"/>
+                  <circle cx="8" cy="8" r="6" stroke="#d29922" strokeWidth="1.5" fill="none"/>
+                  <circle cx="8" cy="8" r="2" fill="#d29922"/>
+                </svg>
+              )} iconColor="#d29922"
+              name="daftar-tugas"
+              badge={`${stats.assignments || 10} open`}
+              badgeStyle={{ backgroundColor: 'rgba(210,153,34,0.15)', color: '#d29922', border: '1px solid rgba(210,153,34,0.3)' }}
               description="Pelacakan tugas kuliah, proyek kelompok, dan status pengumpulan mingguan."
-              tag1="3 Urgent" tag2="Due soon" tagColor="var(--warning)"
+              dotColor="#d29922" tag1="3 Urgent" tag2="Due soon"
             />
             <RepoCard
-              to="/catatan" icon="🗒️" name="catatan-akademik"
-              count={stats.notes || 0} countLabel="items"
+              to="/catatan"
+              icon={FileCode2Icon} iconColor="#3fb950"
+              name="catatan-akademik"
+              badge={`${stats.notes || 5} items`}
+              badgeStyle={{ border: '1px solid #30363d', color: '#8b949e' }}
               description="Ringkasan materi, snippet kode penting, dan catatan cepat saat di kelas."
-              tag1="Notes" tag2="Synced" tagColor="var(--accent)"
+              dotColor="#3fb950" tag1="Notes" tag2="Synced"
             />
             <RepoCard
-              to="/literasi" icon="📰" name="literasi-jurnal"
-              count={stats.literature || 0} countLabel="item"
+              to="/literasi"
+              icon={LibraryIcon} iconColor="#bc8cff"
+              name="literasi-jurnal"
+              badge={`${stats.literature || 1} item`}
+              badgeStyle={{ border: '1px solid #30363d', color: '#8b949e' }}
               description="Repositori jurnal ilmiah, paper referensi, dan sitasi penelitian tugas akhir."
-              tag1="BibTeX" tag2="Indexed" tagColor="var(--purple)"
+              dotColor="#bc8cff" tag1="BibTeX" tag2="Indexed"
             />
           </div>
 
-          {/* Reading tracker progress */}
-          <ReadingProgressBar books={dashData?.reading_books} />
+          {/* Reading tracker bar */}
+          <ReadingBar books={dashData?.reading_books} />
         </div>
 
-        {/* Right column — Deadline + Terminal */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-
+        {/* RIGHT: Deadline + Terminal */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {/* Deadline header */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
+            <h2 style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8b949e' }}>
               Deadline • 7 Hari ke Depan
-            </span>
-            <Link to="/tugas" style={{ fontSize: 12, color: 'var(--accent)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
-              Lihat semua <FiArrowRight size={12} />
-            </Link>
+            </h2>
+            <Link to="/tugas" style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, color: '#58a6ff', textDecoration: 'none' }}
+              onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
+              onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}
+            >Lihat semua →</Link>
           </div>
 
           {/* Deadline list */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ borderRadius: 6, border: '1px solid #30363d', backgroundColor: '#161b22', overflow: 'hidden' }}>
             {loading ? (
-              <p style={{ fontSize: 13, color: 'var(--text-muted)', padding: '16px 0', textAlign: 'center' }}>Memuat...</p>
+              <p style={{ padding: 16, fontFamily: 'JetBrains Mono, monospace', fontSize: 12, color: '#8b949e', textAlign: 'center' }}>Memuat...</p>
             ) : upcoming.length === 0 ? (
-              <p style={{ fontSize: 13, color: 'var(--text-muted)', padding: '16px 0', textAlign: 'center' }}>Tidak ada deadline dalam 7 hari.</p>
+              <p style={{ padding: 16, fontFamily: 'JetBrains Mono, monospace', fontSize: 12, color: '#8b949e', textAlign: 'center' }}>Tidak ada deadline dalam 7 hari.</p>
             ) : (
-              upcoming.slice(0, 4).map(a => <DeadlineItem key={a.id} item={a} />)
+              upcoming.slice(0, 4).map((a, i) => (
+                <DeadlineItem key={a.id} item={a} isLast={i === Math.min(upcoming.length, 4) - 1} />
+              ))
             )}
           </div>
 
           {/* Terminal */}
-          <TerminalPanel schedule={dashData?.today_schedule} />
+          <TerminalWidget schedule={dashData?.today_schedule} />
         </div>
       </div>
 
-      {/* ── Error banner ── */}
-      {error && (
-        <div style={{
-          display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 14px', borderRadius: 6,
-          backgroundColor: 'rgba(210,153,34,0.08)', border: '1px solid rgba(210,153,34,0.3)',
-        }}>
-          <FiAlertCircle size={15} style={{ color: 'var(--warning)', flexShrink: 0, marginTop: 1 }} />
-          <div>
-            <p style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--warning)' }}>Gagal memuat data</p>
-            <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>{error} — pastikan backend sudah aktif.</p>
-          </div>
-        </div>
-      )}
-
     </div>
+  )
+}
+
+/* ── Inline icon helpers (avoid extra imports) ── */
+function FileCode2Icon({ size, style }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+      <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+      <path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/>
+    </svg>
+  )
+}
+function LibraryIcon({ size, style }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+      <path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>
+    </svg>
   )
 }
