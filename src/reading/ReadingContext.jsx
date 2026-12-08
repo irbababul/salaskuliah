@@ -33,11 +33,11 @@ export function ReadingProvider({ children }) {
         if (sheetsHasGoals)    store.setGoals(gRes.data)
 
         // ── PUSH: localStorage → Sheets (kalau Sheets kosong tapi lokal ada data) ──
-        // Ini untuk recovery: kalau sebelumnya tidak login admin saat input, data masuk localStorage saja
-        // Saat pertama kali login admin → data lokal di-upload ke Sheets
-        const localBooks    = store.books    || []
-        const localSessions = store.sessions || []
-        const localJournals = store.journals || []
+        // Baca langsung dari localStorage untuk menghindari stale state
+        const getLocal = (key) => { try { return JSON.parse(localStorage.getItem(key)) || [] } catch { return [] } }
+        const localBooks    = getLocal('rtr_books')
+        const localSessions = getLocal('rtr_sessions')
+        const localJournals = getLocal('rtr_journals')
 
         if (!sheetsHasBooks && localBooks.length > 0) {
           console.log('[Reading] Pushing local books to Sheets:', localBooks.length)

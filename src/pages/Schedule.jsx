@@ -202,7 +202,7 @@ export default function Schedule() {
   const [tab, setTab] = useState('jadwal') // 'jadwal' | 'matkul'
   const [synced, setSynced] = useState(false)
 
-  // Load dari Sheets saat mount
+  // Load dari Sheets saat mount — prioritas Sheets, fallback localStorage
   useEffect(() => {
     async function loadFromSheets() {
       try {
@@ -210,7 +210,8 @@ export default function Schedule() {
           adminApi.getScheduleSlots().catch(()=>({data:[]})),
           adminApi.getScheduleKuliah().catch(()=>({data:[]})),
         ])
-        // Convert flat array ke object per hari
+
+        // ── PULL: Sheets → state ──
         if (slotsRes.data?.length > 0) {
           const byDay = {}
           slotsRes.data.forEach(s => {
@@ -221,32 +222,45 @@ export default function Schedule() {
           setSchedule(byDay)
           saveLocal(SK, byDay)
         } else {
-          // Sheets kosong — push data lokal ke Sheets (recovery)
-          const localSchedule = loadLocal(SK, null)
-          if (localSchedule && Object.keys(localSchedule).length > 0) {
-            console.log('[Schedule] Pushing local slots to Sheets')
-            const flat = []
-            Object.entries(localSchedule).forEach(([hari, slots]) => {
-              slots.forEach(slot => flat.push({ ...slot, hari }))
-            })
-            for (const slot of flat) {
-              await adminApi.saveScheduleSlot(slot).catch(() => {})
+          // Sheets kosong — push localStorage ke Sheets (hanya kalau bukan DEFAULT)
+          // Gunakan raw localStorage langsung, bukan state (state sudah di-init dengan DEFAULT)
+          try {
+            const raw = localStorage.getItem(SK)
+            if (raw) {
+              const localSchedule = JSON.parse(raw)
+              const isDefault = JSON.stringify(localSchedule) === JSON.stringify(DEFAULT_SLOTS)
+              if (!isDefault && Object.keys(localSchedule).length > 0) {
+                console.log('[Schedule] Pushing local slots to Sheets')
+                const flat = []
+                Object.entries(localSchedule).forEach(([hari, slots]) => {
+                  slots.forEach(slot => flat.push({ ...slot, hari }))
+                })
+                for (const slot of flat) {
+                  await adminApi.saveScheduleSlot(slot).catch(() => {})
+                }
+              }
             }
-          }
+          } catch(e2) {}
         }
 
         if (kuliahRes.data?.length > 0) {
           setKuliah(kuliahRes.data)
           saveLocal(KK, kuliahRes.data)
         } else {
-          // Sheets kosong — push data lokal ke Sheets (recovery)
-          const localKuliah = loadLocal(KK, null)
-          if (localKuliah && localKuliah.length > 0) {
-            console.log('[Schedule] Pushing local kuliah to Sheets')
-            for (const k of localKuliah) {
-              await adminApi.saveScheduleKuliah(k).catch(() => {})
+          // Sheets kosong — push localStorage ke Sheets (hanya kalau bukan DEFAULT)
+          try {
+            const raw = localStorage.getItem(KK)
+            if (raw) {
+              const localKuliah = JSON.parse(raw)
+              const isDefault = JSON.stringify(localKuliah) === JSON.stringify(DEFAULT_KULIAH)
+              if (!isDefault && localKuliah.length > 0) {
+                console.log('[Schedule] Pushing local kuliah to Sheets')
+                for (const k of localKuliah) {
+                  await adminApi.saveScheduleKuliah(k).catch(() => {})
+                }
+              }
             }
-          }
+          } catch(e2) {}
         }
 
         setSynced(true)
@@ -369,7 +383,7 @@ export default function Schedule() {
       {tab==='matkul' && (
         <div style={{display:'flex',flexDirection:'column',gap:16}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-            <p style={{fontSize:14,color:'var(--text-secondary)'}}>Atur jadwal kuliah semester ini. Perubahan langsung tersimpan di browser.</p>
+            <p style={{fontSize:14,color:'var(--text-secondary)'}}>Atur jadwal kuliah semester ini. Data tersimpan ke server.</p>
             <button onClick={()=>setKuliahModal({})} style={{height:34,padding:'0 14px',borderRadius:8,border:'none',background:'var(--accent)',color:'#fff',fontSize:13,fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',gap:6}}>
               <FiPlus size={13}/> Tambah
             </button>
