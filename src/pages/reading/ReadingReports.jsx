@@ -196,9 +196,9 @@ function AnnualReport({ books, sessions, goals }) {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatBox label="Buku Selesai" value={done.length} sub={`/ ${yearly} target`} color={done.length>=yearly?'var(--success)':'var(--text-primary)'} />
+        <StatBox label="Total Buku" value={books.length} sub="semua status" color="var(--text-secondary)" />
         <StatBox label="Total Halaman" value={totalPages.toLocaleString()} color="var(--purple)" />
         <StatBox label="Total Jam" value={(totalMin/60).toFixed(0)} sub="jam membaca" color="var(--warning)" />
-        <StatBox label="Rata-rata Rating" value={avgRating} sub="/ 5 bintang" color="var(--warning)" />
       </div>
 
       {/* Target progress */}
