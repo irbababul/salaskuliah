@@ -114,18 +114,7 @@ function SidebarInner({ onClose, collapsed, onCollapse, stats }) {
   const handleLogout = () => { logout(); navigate('/') }
 
   if (collapsed) {
-    return (
-      <div style={{
-        width: 48, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center',
-        backgroundColor: '#161b22', borderRight: '1px solid #30363d', padding: '12px 0',
-      }}>
-        <button onClick={onCollapse} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8b949e', display: 'flex', padding: 8, borderRadius: 6 }}
-          onMouseEnter={e => { e.currentTarget.style.color = '#e6edf3' }}
-          onMouseLeave={e => { e.currentTarget.style.color = '#8b949e' }}>
-          <PanelLeftOpen size={18} />
-        </button>
-      </div>
-    )
+    return null  // collapsed sidebar tidak perlu tampil — toggle ada di topbar
   }
 
   return (
