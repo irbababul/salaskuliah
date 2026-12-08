@@ -4,114 +4,110 @@
    DESIGN TOKENS — SALASKULIAH ACADEMIC HUB
    ════════════════════════════════════════════════════════════ */
 :root {
-  /* Backgrounds — tiered agar card terlihat beda dari bg */
-  --bg-base:      #080f1a;   /* Paling gelap – body background */
-  --bg-primary:   #0d1626;   /* Sedikit lebih terang */
-  --bg-secondary: #111d2e;   /* Sidebar */
-  --bg-card:      #172237;   /* Card – harus beda dari bg */
-  --bg-card-alt:  #1a2740;   /* Card elevated */
-  --bg-hover:     #1e3049;   /* Hover state */
-  --bg-active:    #1f3356;   /* Active / selected */
+  /* ── Dark Dev Hub (default) ──────────────────────────────── */
+  --bg-base:      #0d1117;   /* GitHub-dark base */
+  --bg-primary:   #0d1117;
+  --bg-secondary: #161b22;   /* Sidebar */
+  --bg-card:      #161b22;   /* Card */
+  --bg-card-alt:  #1c2128;   /* Card elevated / hover */
+  --bg-hover:     #1c2128;
+  --bg-active:    #21262d;
 
   /* Text */
-  --text-primary:   #e8f0fe;
-  --text-secondary: #7b92b2;
-  --text-muted:     #4a6080;
-  --text-inverse:   #0d1626;
+  --text-primary:   #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted:     #484f58;
+  --text-inverse:   #0d1117;
 
-  /* Accent — indigo blue yang lebih segar */
-  --accent:       #4f8ef7;
-  --accent-light: #6ba3f9;
-  --accent-hover: #3b7ef5;
-  --accent-dim:   rgba(79, 142, 247, 0.12);
-  --accent-glow:  rgba(79, 142, 247, 0.25);
+  /* Accent — green terminal neon */
+  --accent:       #3fb950;
+  --accent-light: #56d364;
+  --accent-hover: #2ea043;
+  --accent-dim:   rgba(63, 185, 80, 0.12);
+  --accent-glow:  rgba(63, 185, 80, 0.25);
 
   /* Semantic */
-  --success:     #34d399;
-  --success-dim: rgba(52, 211, 153, 0.12);
-  --warning:     #fbbf24;
-  --warning-dim: rgba(251, 191, 36, 0.12);
-  --danger:      #f87171;
-  --danger-dim:  rgba(248, 113, 113, 0.12);
-  --purple:      #a78bfa;
-  --purple-dim:  rgba(167, 139, 250, 0.12);
+  --success:     #3fb950;
+  --success-dim: rgba(63, 185, 80, 0.12);
+  --warning:     #d29922;
+  --warning-dim: rgba(210, 153, 34, 0.15);
+  --danger:      #f85149;
+  --danger-dim:  rgba(248, 81, 73, 0.12);
+  --purple:      #bc8cff;
+  --purple-dim:  rgba(188, 140, 255, 0.12);
+  --error:       #f85149;
+  --error-dim:   rgba(248, 81, 73, 0.12);
 
   /* Border */
-  --border:      rgba(255, 255, 255, 0.07);
-  --border-strong: rgba(255, 255, 255, 0.12);
+  --border:        #30363d;
+  --border-strong: #484f58;
 
   /* Shadow */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.25);
-  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
-
-  /* Spacing scale */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,0.6);
 
   /* Radius */
-  --radius-sm:  6px;
-  --radius-md:  10px;
-  --radius-lg:  14px;
-  --radius-xl:  18px;
-  --radius-2xl: 24px;
+  --radius-sm:  4px;
+  --radius-md:  6px;
+  --radius-lg:  8px;
+  --radius-xl:  12px;
+  --radius-2xl: 16px;
 
   /* Sidebar */
-  --sidebar-width: 248px;
+  --sidebar-width: 240px;
 
   /* Transition */
-  --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Spacing */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --space-10: 40px; --space-12: 48px;
+
+  /* Dev-hub specific */
+  --topbar-height: 48px;
+  --font-mono: 'SFMono-Regular', 'Consolas', 'Liberation Mono', monospace;
 }
 
 /* ─── Light theme ────────────────────────────────────────────── */
 [data-theme="light"] {
-  /* Background tiered — harus kontras satu sama lain */
-  --bg-base:      #eef1f5;   /* Body — abu-abu netral */
-  --bg-primary:   #f2f5f9;
-  --bg-secondary: #f8fafc;   /* Sidebar */
-  --bg-card:      #ffffff;   /* Card — putih */
-  --bg-card-alt:  #f5f7fa;   /* Card elevated — sedikit abu */
-  --bg-hover:     #ebeff5;   /* Hover state */
-  --bg-active:    #e0eaff;   /* Active */
+  --bg-base:      #ffffff;
+  --bg-primary:   #f6f8fa;
+  --bg-secondary: #f6f8fa;
+  --bg-card:      #ffffff;
+  --bg-card-alt:  #f6f8fa;
+  --bg-hover:     #f3f4f6;
+  --bg-active:    #eaeef2;
 
-  /* Text */
-  --text-primary:   #0f172a;
-  --text-secondary: #475569;
-  --text-muted:     #94a3b8;
+  --text-primary:   #1f2328;
+  --text-secondary: #656d76;
+  --text-muted:     #9198a1;
   --text-inverse:   #ffffff;
 
-  /* Accent */
-  --accent:       #3b7cf0;
-  --accent-light: #5a93f3;
-  --accent-hover: #2563eb;
-  --accent-dim:   rgba(59, 124, 240, 0.10);
-  --accent-glow:  rgba(59, 124, 240, 0.18);
+  --accent:       #1a7f37;
+  --accent-light: #2da44e;
+  --accent-hover: #116329;
+  --accent-dim:   rgba(26, 127, 55, 0.10);
+  --accent-glow:  rgba(26, 127, 55, 0.18);
 
-  /* Semantic */
-  --success:     #059669;
-  --success-dim: rgba(5, 150, 105, 0.10);
-  --warning:     #d97706;
-  --warning-dim: rgba(217, 119, 6, 0.10);
-  --danger:      #dc2626;
-  --danger-dim:  rgba(220, 38, 38, 0.10);
-  --purple:      #7c3aed;
-  --purple-dim:  rgba(124, 58, 237, 0.10);
+  --success:     #1a7f37;
+  --success-dim: rgba(26, 127, 55, 0.10);
+  --warning:     #9a6700;
+  --warning-dim: rgba(154, 103, 0, 0.10);
+  --danger:      #cf222e;
+  --danger-dim:  rgba(207, 34, 46, 0.10);
+  --error:       #cf222e;
+  --error-dim:   rgba(207, 34, 46, 0.10);
+  --purple:      #8250df;
+  --purple-dim:  rgba(130, 80, 223, 0.10);
 
-  /* Border — lebih terlihat di light */
-  --border:        rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.13);
+  --border:        #d0d7de;
+  --border-strong: #afb8c1;
 
-  /* Shadow — subtle di light */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.10), 0 4px 12px rgba(0, 0, 0, 0.07);
+  --shadow-sm: 0 1px 3px rgba(31,35,40,0.08);
+  --shadow-md: 0 4px 16px rgba(31,35,40,0.10);
+  --shadow-lg: 0 10px 40px rgba(31,35,40,0.12);
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -124,7 +120,7 @@ html { scroll-behavior: smooth; }
 body {
   background-color: var(--bg-base);
   color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
   font-size: 14px;
   line-height: 1.6;
   min-height: 100vh;
@@ -522,6 +518,7 @@ img { max-width: 100%; display: block; }
   to   { opacity: 1; transform: translateX(0); }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
 
 .animate-fade-in    { animation: fadeIn 0.3s cubic-bezier(0.4,0,0.2,1) both; }
 .animate-fade-scale { animation: fadeInScale 0.25s cubic-bezier(0.4,0,0.2,1) both; }
