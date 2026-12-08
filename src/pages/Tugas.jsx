@@ -407,7 +407,7 @@ function dlDays(due) {
   return Math.ceil((new Date(due) - Date.now()) / 86400000)
 }
 function dlLabel(d, status) {
-  if (status === 'Selesai') return 'Selesai'
+  if (status === 'done') return 'Selesai'
   if (d === null) return 'Tanpa deadline'
   if (d < 0)  return `${Math.abs(d)}h terlambat`
   if (d === 0) return 'Hari ini!'
@@ -476,18 +476,18 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
 
   // Stats
   const total  = allItems.length
-  const done   = allItems.filter(a => a.status === 'Selesai').length
+  const done   = allItems.filter(a => a.status === 'done').length
   const pend   = total - done
-  const late   = allItems.filter(a => a.status !== 'Selesai' && dlDays(a.due_date) !== null && dlDays(a.due_date) < 0).length
+  const late   = allItems.filter(a => a.status !== 'done' && dlDays(a.due_date) !== null && dlDays(a.due_date) < 0).length
   const pct    = total > 0 ? Math.round((done / total) * 100) : 0
 
-  const p0Tasks = allItems.filter(a => a.status !== 'Selesai' && getPrio(a) === 'P0')
+  const p0Tasks = allItems.filter(a => a.status !== 'done' && getPrio(a) === 'P0')
     .sort((a, b) => (dlDays(a.due_date) ?? 999) - (dlDays(b.due_date) ?? 999))
   const topTask = p0Tasks[0] || null
 
   // Typewriter messages
   const twMsgs = useMemo(() => {
-    const p = allItems.filter(a => a.status !== 'Selesai')
+    const p = allItems.filter(a => a.status !== 'done')
     const p0 = p.filter(a => getPrio(a) === 'P0')
     const p1 = p.filter(a => getPrio(a) === 'P1')
     const nearest = [...p].sort((a,b) => (dlDays(a.due_date)??999)-(dlDays(b.due_date)??999))[0]
@@ -510,7 +510,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
       if (search) { const q = search.toLowerCase(); if (!a.title?.toLowerCase().includes(q) && !a.courseName?.toLowerCase().includes(q)) return false }
       return true
     }).sort((a, b) => {
-      if (a.status !== b.status) return a.status === 'Selesai' ? 1 : -1
+      if (a.status !== b.status) return a.status === 'done' ? 1 : -1
       const pa = pw[getPrio(a)]||3, pb = pw[getPrio(b)]||3
       if (pa !== pb) return pa - pb
       return (dlDays(a.due_date)??999) - (dlDays(b.due_date)??999)
@@ -519,7 +519,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
 
   // Pie
   const pieData = useMemo(() => {
-    const pend = filtered.filter(a => a.status !== 'Selesai')
+    const pend = filtered.filter(a => a.status !== 'done')
     if (pieMode === 'course') {
       const map = {}
       pend.forEach(a => { map[a.courseName||'Lainnya'] = (map[a.courseName||'Lainnya']||0)+1 })
@@ -535,7 +535,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
   // Toggle
   async function handleToggle(item) {
     if (!isAdmin) return
-    const ns = item.status === 'Selesai' ? 'Belum' : 'Selesai'
+    const ns = item.status === 'done' ? 'pending' : 'done'
     try { await adminApi.updateAssignment(item.id, { status: ns }); onReload() }
     catch(e) { alert('Error: '+e.message) }
   }
@@ -733,7 +733,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
               <p style={{ fontFamily:'JetBrains Mono, monospace', fontSize:12, color:'#8b949e' }}>Tidak ada tugas yang cocok.</p>
             </div>
           ) : filtered.map(item => {
-            const done = item.status === 'Selesai'
+            const done = item.status === 'done'
             const prio = getPrio(item)
             const meta = PRIORITY_META[prio]
             const d    = dlDays(item.due_date)
@@ -836,7 +836,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
               {isAdmin && (
                 <button onClick={()=>{handleToggle(detailItem);setDetailItem(null)}}
                   style={{padding:'6px 14px',borderRadius:6,border:'none',backgroundColor:detailItem.status==='Selesai'?'#161b22':'#238636',color:detailItem.status==='Selesai'?'#8b949e':'#fff',fontSize:12,fontWeight:600,cursor:'pointer',border:detailItem.status==='Selesai'?'1px solid #30363d':'none'}}>
-                  {detailItem.status==='Selesai'?'Kembalikan ke Belum':'Tandai Selesai &#10003;'}
+                  {detailItem.status==='done'?'Kembalikan ke Belum':'Tandai Selesai &#10003;'}
                 </button>
               )}
             </div>
@@ -1001,13 +1001,6 @@ export default function Tugas() {
             <button onClick={()=>{setFilterSem('');setFilterCourse('');}}
               style={{ padding:'8px 14px', borderRadius:8, border:'1px solid var(--border)', backgroundColor:'var(--bg-hover)', color:'var(--text-secondary)', fontSize:13.5, cursor:'pointer' }}>
               Reset
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Views */}
-      {viewMode==='dashboard' && <DashboardView items={visibleItems} isAdmin={isAdmin} onStatusChange={handleStatusChange} onUpload={i=>setUploadModal({...i,uploadFolderId:i.drive_folder_id||i.courseDriveFolderId})} onReload={reload}/>}
 
       {viewMode==='deadline' && (
         <div style={{ display:'flex', flexDirection:'column', gap:20 }}>
@@ -1086,6 +1079,7 @@ export default function Tugas() {
     </DevHubPage>
   )
 }
+
 
 
 
