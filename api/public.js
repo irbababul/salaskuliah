@@ -164,6 +164,44 @@ module.exports = async function handler(req, res) {
       return stream.pipe(res)
     }
 
+    // ── reading-books (public GET) ─────────────────────────────
+    if (action === 'reading-books') {
+      const data = await readSheet('reading_books')
+      return sendJson(res, 200, { success: true, data })
+    }
+
+    // ── reading-sessions (public GET) ─────────────────────────
+    if (action === 'reading-sessions') {
+      let data = await readSheet('reading_sessions')
+      if (q.bookId) data = data.filter(r => r.bookId === q.bookId)
+      return sendJson(res, 200, { success: true, data })
+    }
+
+    // ── reading-journals (public GET) ─────────────────────────
+    if (action === 'reading-journals') {
+      let data = await readSheet('reading_journals')
+      if (q.bookId) data = data.filter(r => r.bookId === q.bookId)
+      return sendJson(res, 200, { success: true, data })
+    }
+
+    // ── reading-goals (public GET) ────────────────────────────
+    if (action === 'reading-goals') {
+      const data = await readSheet('reading_goals')
+      return sendJson(res, 200, { success: true, data: data[0] || {} })
+    }
+
+    // ── schedule-slots (public GET) ───────────────────────────
+    if (action === 'schedule-slots') {
+      const data = await readSheet('schedule_slots')
+      return sendJson(res, 200, { success: true, data })
+    }
+
+    // ── schedule-kuliah (public GET) ──────────────────────────
+    if (action === 'schedule-kuliah') {
+      const data = await readSheet('schedule_kuliah')
+      return sendJson(res, 200, { success: true, data })
+    }
+
     sendError(res, 404, 'Not found: ' + action)
   } catch (err) {
     console.error('[/api/public/' + action + ']', err.message)

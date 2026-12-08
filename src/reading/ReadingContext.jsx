@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef } from 'react'
 import { useReadingStore } from './useReadingStore'
-import { adminApi } from '../utils/api'
+import { api, adminApi } from '../utils/api'
 
 const ReadingContext = createContext(null)
 
@@ -14,11 +14,12 @@ export function ReadingProvider({ children }) {
 
     async function sync() {
       try {
+        // Gunakan endpoint PUBLIC (tidak butuh login admin) untuk READ
         const [bRes, sRes, jRes, gRes] = await Promise.all([
-          adminApi.getReadingBooks().catch(() => ({ data: [] })),
-          adminApi.getReadingSessions().catch(() => ({ data: [] })),
-          adminApi.getReadingJournals().catch(() => ({ data: [] })),
-          adminApi.getReadingGoals().catch(() => ({ data: {} })),
+          api.getReadingBooks().catch(() => ({ data: [] })),
+          api.getReadingSessions().catch(() => ({ data: [] })),
+          api.getReadingJournals().catch(() => ({ data: [] })),
+          api.getReadingGoals().catch(() => ({ data: {} })),
         ])
 
         const sheetsHasBooks    = bRes.data?.length > 0
@@ -33,7 +34,7 @@ export function ReadingProvider({ children }) {
         if (sheetsHasGoals)    store.setGoals(gRes.data)
 
         // ── PUSH: localStorage → Sheets (kalau Sheets kosong tapi lokal ada data) ──
-        // Baca langsung dari localStorage untuk menghindari stale state
+        // Butuh adminApi untuk write — hanya berhasil kalau login admin aktif
         const getLocal = (key) => { try { return JSON.parse(localStorage.getItem(key)) || [] } catch { return [] } }
         const localBooks    = getLocal('rtr_books')
         const localSessions = getLocal('rtr_sessions')

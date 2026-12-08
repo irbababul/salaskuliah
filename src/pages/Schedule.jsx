@@ -1,6 +1,6 @@
 ﻿import { useState, useMemo, useEffect } from 'react'
 import { FiBook, FiEdit3, FiUsers, FiCoffee, FiCheckSquare, FiPlus, FiX, FiEdit2, FiTrash2, FiSettings, FiCalendar } from 'react-icons/fi'
-import { adminApi } from '../utils/api'
+import { api, adminApi } from '../utils/api'
 import DevHubPage from '../components/DevHubPage'
 
 const HARI_LIST = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu']
@@ -207,8 +207,8 @@ export default function Schedule() {
     async function loadFromSheets() {
       try {
         const [slotsRes, kuliahRes] = await Promise.all([
-          adminApi.getScheduleSlots().catch(()=>({data:[]})),
-          adminApi.getScheduleKuliah().catch(()=>({data:[]})),
+          api.getScheduleSlots().catch(()=>({data:[]})),
+          api.getScheduleKuliah().catch(()=>({data:[]})),
         ])
 
         // ── PULL: Sheets → state ──

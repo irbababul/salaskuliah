@@ -59,6 +59,16 @@ export const api = {
 
   // File proxy URL builder (not a fetch — just a URL)
   fileProxyUrl: (driveFileId) => `${BASE}/public/file-proxy?id=${driveFileId}`,
+
+  // Reading Tracker — public read (tidak butuh login admin)
+  getReadingBooks:    () => request('/public/reading-books'),
+  getReadingSessions: (bookId) => request('/public/reading-sessions' + (bookId ? '?bookId=' + bookId : '')),
+  getReadingJournals: (bookId) => request('/public/reading-journals' + (bookId ? '?bookId=' + bookId : '')),
+  getReadingGoals:    () => request('/public/reading-goals'),
+
+  // Schedule — public read
+  getScheduleSlots:  () => request('/public/schedule-slots'),
+  getScheduleKuliah: () => request('/public/schedule-kuliah'),
 }
 
 // ── Admin ─────────────────────────────────────────────────────
