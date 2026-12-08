@@ -207,10 +207,10 @@ export default function Materi() {
   return (
     <DevHubPage
       repo="materi-kuliah"
-      icon={<span>ðŸ“š</span>}
+      icon={<span>📚</span>}
       iconColor="#58a6ff"
       badge={`${matList.filter(m=>!m.deleted_at).length} items`}
-      description={`${semList.length} semester Â· ${courseList.length} mata kuliah Â· Bahan perkuliahan, slide dosen, modul, dan arsip PDF.`}
+      description={`${semList.length} semester · ${courseList.length} mata kuliah · Bahan perkuliahan, slide dosen, modul, dan arsip PDF.`}
       terminal={`ls -la ./semester-${semList.length}/ --total ${matList.filter(m=>!m.deleted_at).length}`}
       actions={isAdmin && <button onClick={()=>setModal({type:'semester'})} style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'5px 12px', borderRadius:6, backgroundColor:'#238636', color:'#fff', border:'none', cursor:'pointer', fontSize:12, fontWeight:600 }}>+ Tambah Semester</button>}
     >

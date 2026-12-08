@@ -118,12 +118,12 @@ function NoteCard({ note, isOpen, onToggle, isAdmin, onEdit, onDelete, onReload 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '3px 8px' }}>
             {note.courseName && <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--accent)', padding: '2px 8px', borderRadius: 99, backgroundColor: 'var(--accent-dim)' }}>{note.courseName}</span>}
             {note.semesterName && <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{note.semesterName}</span>}
-            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Â· {formatDate(note.created_at)}</span>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}> ·  {formatDate(note.created_at)}</span>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }} onClick={e => e.stopPropagation()}>
           {isAdmin && <AdminActions small onEdit={() => onEdit(note)} onDelete={() => onDelete(note)} isPublished={note.is_published === 'true'} onTogglePublish={async () => { await adminApi.updateNote(note.id, { is_published: note.is_published === 'true' ? 'false' : 'true' }); onReload && onReload(); }} />}
-          <span style={{ color: 'var(--text-muted)', fontSize: 18 }}>{isOpen ? 'â–¾' : 'â–¸'}</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: 18 }}>{isOpen ? '▾' : '▸'}</span>
         </div>
       </div>
       {!isOpen && note.content && (

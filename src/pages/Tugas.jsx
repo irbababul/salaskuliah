@@ -468,7 +468,7 @@ export default function Tugas() {
   return (
     <DevHubPage
       repo="daftar-tugas"
-      icon={<span>ðŸ“</span>}
+      icon={<span>📋</span>}
       iconColor="#d29922"
       badge={`${allItems.length} open`}
       badgeColor="amber"

@@ -5,7 +5,6 @@ import { useAuth } from '../contexts/AuthContext'
 import { useApi } from '../hooks/useApi'
 import { api } from '../utils/api'
 import { useReading } from '../reading/ReadingContext'
-
 /* ══════════════════════════════════════════════════════════════
    TYPEWRITER
 ══════════════════════════════════════════════════════════════ */
@@ -59,44 +58,69 @@ function Typewriter({ stats }) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   HEATMAP — data dari reading sessions nyata
+   HEATMAP — gabungan reading sessions + aktivitas jadwal
 ══════════════════════════════════════════════════════════════ */
 const HEAT_LEVELS = ['#0F1B2A', '#0E4429', '#006D32', '#26A641', '#39D353']
 const HEAT_BORDER = ['1px solid #21262D', 'none', 'none', 'none', 'none']
 
-function Heatmap({ sessions = [], weeks = 26 }) {
-  // Hitung pages per hari dari data sesi nyata
-  const { cells, totalActivity } = useMemo(() => {
-    const pagesPerDay = {}
+function Heatmap({ sessions = [], scheduleSlots = {}, weeks = 26 }) {
+  const { cells, totalActivity, totalDays } = useMemo(() => {
+    // Hitung aktivitas per hari dari reading sessions
+    const actPerDay = {}
 
-    // Gunakan sessions jika ada
-    if (sessions && sessions.length > 0) {
-      sessions.forEach(s => {
-        if (!s.date) return
-        pagesPerDay[s.date] = (pagesPerDay[s.date] || 0) + (s.pagesRead || s.pages_read || 1)
+    // 1. Reading sessions — tiap sesi = 1 aktivitas membaca
+    sessions.forEach(s => {
+      if (!s.date) return
+      actPerDay[s.date] = (actPerDay[s.date] || 0) + 1
+    })
+
+    // 2. Aktivitas jadwal (belajar, tugas, organisasi, dll) — dari schedule slots
+    // scheduleSlots = { 'Senin': [{type:'belajar', mulai, selesai},...], ... }
+    // Kita perlu tahu tanggal dari nama hari
+    // Pakai hari-dalam-minggu mapping ke tanggal minggu ini dan minggu lalu
+    const today = new Date()
+    const HARI_MAP = { 'Senin':1,'Selasa':2,'Rabu':3,'Kamis':4,'Jumat':5,'Sabtu':6,'Minggu':0 }
+    // Untuk tiap hari dengan aktivitas, hitung mundur ke instance terakhir hari itu
+    if (scheduleSlots && typeof scheduleSlots === 'object') {
+      Object.entries(scheduleSlots).forEach(([hari, slots]) => {
+        if (!slots || slots.length === 0) return
+        const targetDay = HARI_MAP[hari]
+        if (targetDay === undefined) return
+        // Hitung berapa minggu terakhir hari ini terjadi
+        for (let weekOffset = 0; weekOffset < 26; weekOffset++) {
+          const d = new Date(today)
+          const currentDay = d.getDay()
+          let diff = targetDay - currentDay - (weekOffset * 7)
+          if (diff > 0) diff -= 7
+          d.setDate(d.getDate() + diff)
+          const key = d.toISOString().slice(0, 10)
+          if (!actPerDay[key]) {
+            actPerDay[key] = slots.length  // jumlah aktivitas hari itu
+          }
+        }
       })
     }
 
-    const today = new Date()
+    // Build grid
     const startOffset = (today.getDay() + 6) % 7
     const start = new Date(today)
     start.setDate(start.getDate() - startOffset - (weeks - 1) * 7)
 
     const result = []
-    let total = 0
+    let totalAct = 0
+    let days = 0
     for (let i = 0; i < weeks * 7; i++) {
       const d = new Date(start)
       d.setDate(start.getDate() + i)
       const key = d.toISOString().slice(0, 10)
-      const pages = pagesPerDay[key] || 0
-      if (pages > 0) total++
-      const lvl = pages === 0 ? 0 : pages < 16 ? 1 : pages < 31 ? 2 : pages < 51 ? 3 : 4
-      result.push({ date: key, pages, lvl })
+      const count = actPerDay[key] || 0
+      if (count > 0) { totalAct += count; days++ }
+      const lvl = count === 0 ? 0 : count < 2 ? 1 : count < 4 ? 2 : count < 7 ? 3 : 4
+      result.push({ date: key, count, lvl })
     }
-    return { cells: result, totalActivity: total }
-  }, [sessions, weeks])
+    return { cells: result, totalActivity: totalAct, totalDays: days }
+  }, [sessions, scheduleSlots, weeks])
 
-  // Hitung periode yang ditampilkan
   const monthsAgo = Math.round(weeks / 4.3)
 
   return (
@@ -106,9 +130,9 @@ function Heatmap({ sessions = [], weeks = 26 }) {
           <Flame size={16} style={{ color: '#3fb950' }} />
           <span style={{ fontSize: 'clamp(13px, 2.5vw, 15px)', fontWeight: 600, color: '#e6edf3' }}>
             {totalActivity > 0 ? (
-              <><span style={{ color: '#3fb950' }}>{totalActivity}</span>{' '}hari membaca dalam {monthsAgo} bulan terakhir</>
+              <><span style={{ color: '#3fb950' }}>{totalActivity}</span>{' '}aktivitas belajar &amp; membaca dalam {monthsAgo} bulan terakhir</>
             ) : (
-              <span style={{ color: '#8b949e' }}>Belum ada sesi membaca dicatat &mdash; mulai di Reading Tracker</span>
+              <span style={{ color: '#8b949e' }}>Belum ada aktivitas tercatat &mdash; mulai di Reading Tracker atau Jadwal</span>
             )}
           </span>
         </div>
@@ -127,7 +151,7 @@ function Heatmap({ sessions = [], weeks = 26 }) {
               const cell = cells[w * 7 + d]
               return (
                 <div key={d}
-                  title={cell ? `${cell.date}: ${cell.pages} hal dibaca` : ''}
+                  title={cell ? `${cell.date}: ${cell.count} aktivitas` : ''}
                   style={{
                     width: 14, height: 14, borderRadius: 2,
                     backgroundColor: HEAT_LEVELS[cell?.lvl ?? 0],
@@ -388,8 +412,13 @@ function ReadingBar({ readingBooks }) {
 export default function Dashboard() {
   const { isAdmin } = useAuth()
   const { data: dashData, loading, error } = useApi(() => api.getDashboard(), [], [])
-  // Ambil data reading dari ReadingContext (localStorage) — data nyata
+  // Ambil data reading dan jadwal dari localStorage — data nyata
   const { books: readingBooks, sessions: readingSessions } = useReading()
+
+  // Ambil schedule slots dari localStorage untuk heatmap
+  const scheduleSlots = useMemo(() => {
+    try { return JSON.parse(localStorage.getItem('sk_schedule_v2')) || {} } catch { return {} }
+  }, [])
 
   const stats = dashData?.stats || {}
   const announcements = dashData?.announcements || []
@@ -466,8 +495,8 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Heatmap — data nyata dari readingSessions */}
-      <Heatmap sessions={readingSessions} weeks={26} />
+      {/* Heatmap — gabungan reading sessions + aktivitas jadwal */}
+      <Heatmap sessions={readingSessions} scheduleSlots={scheduleSlots} weeks={26} />
 
       {/* Main workspace — responsif di mobile */}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 20 }} className="dashboard-grid">

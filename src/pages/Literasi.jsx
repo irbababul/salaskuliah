@@ -85,7 +85,7 @@ function LitCard({ item, isAdmin, onEdit, onDelete }) {
   const tags = item.tags ? item.tags.split(',').filter(Boolean) : []
   const hasUrl = item.drive_view_url || item.source_url
   const link = item.drive_view_url || item.source_url
-  const typeEmoji = { book: 'ðŸ“—', journal: 'ðŸ“„', article: 'ðŸ“°', thesis: 'ðŸŽ“' }
+  const typeEmoji = { book: 'ðŸ“—', journal: '📄', article: '📰', thesis: '🎓' }
   return (
     <div style={{ padding: '18px 20px', borderRadius: 12, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)', transition: 'all 0.2s' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
@@ -164,7 +164,7 @@ export default function Literasi() {
   return (
     <DevHubPage
       repo="literasi-jurnal"
-      icon={<span>ðŸ“°</span>}
+      icon={<span>📰</span>}
       iconColor="#bc8cff"
       badge={`${filtered.length} items`}
       badgeColor="purple"
@@ -198,7 +198,7 @@ export default function Literasi() {
 
       {filtered.length === 0 ? (
         <div style={{ padding: '60px 24px', textAlign: 'center', borderRadius: 14, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-          <p style={{ fontSize: 36, marginBottom: 12 }}>ðŸ“š</p>
+          <p style={{ fontSize: 36, marginBottom: 12 }}>📚</p>
           <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 6 }}>Belum ada literasi</p>
           <p style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>{isAdmin ? 'Klik "Tambah Referensi" untuk mulai.' : 'Referensi akan ditampilkan di sini.'}</p>
         </div>
