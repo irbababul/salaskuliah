@@ -115,16 +115,16 @@ function Heatmap({ sessions = [], weeks = 26 }) {
           <span>More</span>
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 3, overflowX: 'auto', paddingBottom: 4 }}>
+      <div style={{ display: 'flex', gap: 4, overflowX: 'auto', paddingBottom: 4 }}>
         {Array.from({ length: weeks }, (_, w) => (
-          <div key={w} style={{ display: 'flex', flexDirection: 'column', gap: 3, flexShrink: 0 }}>
+          <div key={w} style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
             {Array.from({ length: 7 }, (_, d) => {
               const cell = cells[w * 7 + d]
               return (
                 <div key={d}
                   title={cell ? `${cell.date}: ${cell.pages} hal dibaca` : ''}
                   style={{
-                    width: 11, height: 11, borderRadius: 2,
+                    width: 14, height: 14, borderRadius: 2,
                     backgroundColor: HEAT_LEVELS[cell?.lvl ?? 0],
                     border: HEAT_BORDER[cell?.lvl ?? 0],
                     cursor: 'default',
@@ -436,12 +436,16 @@ export default function Dashboard() {
           <Typewriter stats={stats} />
         </div>
 
-        {/* Stats pills */}
+        {/* Stats pills — desktop: sebelah kanan judul | mobile: di bawah (flex-wrap) */}
         <div style={{
           display: 'grid', gridTemplateColumns: 'repeat(5,1fr)',
           borderRadius: 6, border: '1px solid #30363d',
           backgroundColor: '#161b22', overflow: 'hidden', flexShrink: 0,
-        }}>
+          width: '100%',
+        }} className="stats-bar">
+          <style>{`
+            @media (min-width: 640px) { .stats-bar { width: auto !important; } }
+          `}</style>
           {[
             { val: stats.semesters || '-',  label: 'Sem',    color: '#e6edf3' },
             { val: stats.materials || '-',  label: 'Materi', color: '#58a6ff' },
@@ -449,7 +453,7 @@ export default function Dashboard() {
             { val: stats.notes || '-',       label: 'Catat',  color: '#3fb950' },
             { val: stats.literature || '-', label: 'Lit',    color: '#bc8cff' },
           ].map(({ val, label, color }, i) => (
-            <div key={i} style={{ padding: '8px 10px', textAlign: 'center', borderLeft: i === 0 ? 'none' : '1px solid #30363d' }}>
+            <div key={i} style={{ padding: '10px 10px', textAlign: 'center', borderLeft: i === 0 ? 'none' : '1px solid #30363d' }}>
               <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 'clamp(14px, 2vw, 18px)', fontWeight: 700, color, lineHeight: 1 }}>{val}</p>
               <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#8b949e', textTransform: 'uppercase', marginTop: 3 }}>{label}</p>
             </div>
