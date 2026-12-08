@@ -217,15 +217,38 @@ export default function Schedule() {
             if (!byDay[s.hari]) byDay[s.hari] = []
             byDay[s.hari].push(s)
           })
-          // Sort per hari
           Object.keys(byDay).forEach(h => byDay[h].sort((a,b)=>a.mulai.localeCompare(b.mulai)))
           setSchedule(byDay)
           saveLocal(SK, byDay)
+        } else {
+          // Sheets kosong — push data lokal ke Sheets (recovery)
+          const localSchedule = loadLocal(SK, null)
+          if (localSchedule && Object.keys(localSchedule).length > 0) {
+            console.log('[Schedule] Pushing local slots to Sheets')
+            const flat = []
+            Object.entries(localSchedule).forEach(([hari, slots]) => {
+              slots.forEach(slot => flat.push({ ...slot, hari }))
+            })
+            for (const slot of flat) {
+              await adminApi.saveScheduleSlot(slot).catch(() => {})
+            }
+          }
         }
+
         if (kuliahRes.data?.length > 0) {
           setKuliah(kuliahRes.data)
           saveLocal(KK, kuliahRes.data)
+        } else {
+          // Sheets kosong — push data lokal ke Sheets (recovery)
+          const localKuliah = loadLocal(KK, null)
+          if (localKuliah && localKuliah.length > 0) {
+            console.log('[Schedule] Pushing local kuliah to Sheets')
+            for (const k of localKuliah) {
+              await adminApi.saveScheduleKuliah(k).catch(() => {})
+            }
+          }
         }
+
         setSynced(true)
         console.log('[Schedule] Loaded from Sheets')
       } catch(e) {
