@@ -49,7 +49,7 @@ function Typewriter({ stats }) {
       display: 'inline-flex', alignItems: 'center', gap: 8,
       padding: '4px 12px', borderRadius: 6,
       backgroundColor: '#161b22', border: '1px solid #30363d',
-      fontFamily: 'JetBrains Mono, monospace', fontSize: 'clamp(12px, 2vw, 14px)', color: '#58a6ff',
+      fontFamily: 'JetBrains Mono, monospace', fontSize: 13, color: '#58a6ff',
     }}>
       <span style={{ color: '#3fb950' }}>&#10095;</span>
       <span ref={ref} style={{ color: '#e6edf3' }} />
@@ -68,13 +68,16 @@ function Heatmap({ sessions = [], weeks = 26 }) {
   // Hitung pages per hari dari data sesi nyata
   const { cells, totalActivity } = useMemo(() => {
     const pagesPerDay = {}
-    sessions.forEach(s => {
-      if (!s.date) return
-      pagesPerDay[s.date] = (pagesPerDay[s.date] || 0) + (s.pagesRead || 0)
-    })
+
+    // Gunakan sessions jika ada
+    if (sessions && sessions.length > 0) {
+      sessions.forEach(s => {
+        if (!s.date) return
+        pagesPerDay[s.date] = (pagesPerDay[s.date] || 0) + (s.pagesRead || s.pages_read || 1)
+      })
+    }
 
     const today = new Date()
-    // Mulai dari (weeks*7) hari yang lalu, mulai dari Senin
     const startOffset = (today.getDay() + 6) % 7
     const start = new Date(today)
     start.setDate(start.getDate() - startOffset - (weeks - 1) * 7)
@@ -87,7 +90,6 @@ function Heatmap({ sessions = [], weeks = 26 }) {
       const key = d.toISOString().slice(0, 10)
       const pages = pagesPerDay[key] || 0
       if (pages > 0) total++
-      // Level berdasarkan halaman: 0=none, 1=1-15, 2=16-30, 3=31-50, 4=50+
       const lvl = pages === 0 ? 0 : pages < 16 ? 1 : pages < 31 ? 2 : pages < 51 ? 3 : 4
       result.push({ date: key, pages, lvl })
     }
@@ -103,8 +105,11 @@ function Heatmap({ sessions = [], weeks = 26 }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Flame size={16} style={{ color: '#3fb950' }} />
           <span style={{ fontSize: 'clamp(13px, 2.5vw, 15px)', fontWeight: 600, color: '#e6edf3' }}>
-            <span style={{ color: '#3fb950' }}>{totalActivity}</span>
-            {' '}hari membaca dalam {monthsAgo} bulan terakhir
+            {totalActivity > 0 ? (
+              <><span style={{ color: '#3fb950' }}>{totalActivity}</span>{' '}hari membaca dalam {monthsAgo} bulan terakhir</>
+            ) : (
+              <span style={{ color: '#8b949e' }}>Belum ada sesi membaca dicatat &mdash; mulai di Reading Tracker</span>
+            )}
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8b949e' }}>

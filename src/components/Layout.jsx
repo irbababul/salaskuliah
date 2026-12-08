@@ -192,7 +192,30 @@ function SidebarInner({ onClose, collapsed, onCollapse, stats }) {
 /* ─── Top command bar ─────────────────────────────────────────── */
 function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
   const navigate = useNavigate()
+  const location = useLocation()
   const { isAdmin } = useAuth()
+
+  // Map path → label breadcrumb
+  const PAGE_LABELS = {
+    '/': 'dashboard',
+    '/materi': 'materi-kuliah',
+    '/tugas': 'daftar-tugas',
+    '/catatan': 'catatan-akademik',
+    '/literasi': 'literasi-jurnal',
+    '/search': 'pencarian',
+    '/jadwal': 'jadwal-harian',
+    '/reading': 'reading-tracker',
+    '/reading/books': 'my-books',
+    '/reading/activity': 'reading-activity',
+    '/reading/goals': 'reading-goals',
+    '/reading/calendar': 'reading-calendar',
+    '/reading/journal': 'reading-journal',
+    '/reading/categories': 'reading-categories',
+    '/reading/achievements': 'achievements',
+    '/reading/reports': 'reading-reports',
+    '/admin': 'admin',
+  }
+  const pageLabel = PAGE_LABELS[location.pathname] || location.pathname.split('/').filter(Boolean).pop() || 'dashboard'
 
   useEffect(() => {
     const handler = (e) => {
@@ -211,16 +234,16 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
       padding: '0 16px', height: 49,
       display: 'flex', alignItems: 'center', gap: 12,
     }}>
-      {/* Mobile hamburger */}
-      <button className="lg:hidden" onClick={onMenuOpen} style={{
+      {/* Hamburger — hanya mobile, sembunyikan di tablet+ */}
+      <button className="md:hidden" onClick={onMenuOpen} style={{
         padding: 6, borderRadius: 6, border: '1px solid #30363d',
         color: '#8b949e', background: 'none', cursor: 'pointer', display: 'flex',
       }}>
         <Menu size={16} />
       </button>
 
-      {/* Desktop collapse toggle */}
-      <button className="hidden lg:flex" onClick={onSidebarToggle} style={{
+      {/* Collapse toggle — hanya desktop */}
+      <button className="hidden md:flex" onClick={onSidebarToggle} style={{
         padding: 6, borderRadius: 6, border: '1px solid #30363d',
         color: '#8b949e', background: 'none', cursor: 'pointer', display: 'flex',
         transition: 'color 0.15s, border-color 0.15s',
@@ -242,7 +265,7 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed }) {
         }}>SK</div>
         <span style={{ color: '#8b949e' }} className="hidden sm:inline">salaskuliah</span>
         <span style={{ color: '#484f58' }} className="hidden sm:inline">/</span>
-        <span style={{ fontWeight: 600, color: '#e6edf3' }}>academic-hub</span>
+        <span style={{ fontWeight: 600, color: '#e6edf3' }}>{pageLabel}</span>
         <span style={{ padding: '1px 7px', borderRadius: 99, border: '1px solid #30363d', fontSize: 10, color: '#8b949e' }}>main</span>
       </div>
 
@@ -335,7 +358,7 @@ export default function Layout({ children, stats }) {
 
         {/* Desktop sidebar */}
         <aside
-          className="hidden lg:block"
+          className="hidden md:block"
           style={{ position: 'sticky', top: 49, height: 'calc(100vh - 49px)', flexShrink: 0, overflowY: 'auto', transition: 'width 0.2s' }}
         >
           <SidebarInner
