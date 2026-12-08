@@ -35,17 +35,24 @@ function MonthlyReport({ books, sessions, goals }) {
   const [sel, setSel] = useState(months[months.length-1].key)
 
   const md = useMemo(()=>{
-    const mSess=sessions.filter(s=>s.date.startsWith(sel))
-    const mBooks=books.filter(b=>b.finishedDate?.startsWith(sel))
-    const active=new Set(mSess.map(s=>s.date)).size
-    const daysInMonth=new Date(parseInt(sel.slice(0,4)),parseInt(sel.slice(5,7)),0).getDate()
-    const dayMap={}; mSess.forEach(s=>{dayMap[s.date]=(dayMap[s.date]||0)+(s.pagesRead||0)})
-    const bestDay=Object.entries(dayMap).sort((a,b)=>b[1]-a[1])[0]
-    const catMap={}; mBooks.forEach(b=>{const c=b.category||'Tanpa Kategori';catMap[c]=(catMap[c]||0)+1})
-    const topCat=Object.entries(catMap).sort((a,b)=>b[1]-a[1])[0]
-    const dailyData=Array.from({length:daysInMonth},(_,i)=>{const k=`${sel}-${String(i+1).padStart(2,'0')}`;return{day:i+1,pages:dayMap[k]||0}})
-    const target=goals.monthlyBooks||7
-    return { totalBooks:mBooks.length, totalPages:mSess.reduce((s,x)=>s+(x.pagesRead||0),0), totalMinutes:mSess.reduce((s,x)=>s+(x.duration||0),0), active, consistency:Math.round((active/daysInMonth)*100), bestDay:bestDay?{date:bestDay[0],pages:bestDay[1]}:null, topCat:topCat?topCat[0]:null, mBooks, dailyData, vsTarget:mBooks.length-target, target }
+    const mSess = sessions.filter(s => s.date && s.date.startsWith(sel))
+    // Buku selesai bulan ini: cek finishedDate atau updatedAt
+    const mBooks = books.filter(b =>
+      (b.finishedDate && b.finishedDate.startsWith(sel)) ||
+      (b.status === 'Selesai' && b.updatedAt && b.updatedAt.startsWith(sel))
+    )
+    const active = new Set(mSess.map(s=>s.date)).size
+    const daysInMonth = new Date(parseInt(sel.slice(0,4)), parseInt(sel.slice(5,7)), 0).getDate()
+    const dayMap = {}
+    mSess.forEach(s => { dayMap[s.date] = (dayMap[s.date]||0) + (Number(s.pagesRead)||Number(s.pages_read)||0) })
+    const bestDay = Object.entries(dayMap).sort((a,b)=>b[1]-a[1])[0]
+    const catMap = {}; mBooks.forEach(b=>{ const c=b.category||'Tanpa Kategori'; catMap[c]=(catMap[c]||0)+1 })
+    const topCat = Object.entries(catMap).sort((a,b)=>b[1]-a[1])[0]
+    const dailyData = Array.from({length:daysInMonth},(_,i)=>{ const k=`${sel}-${String(i+1).padStart(2,'0')}`; return{day:i+1,pages:dayMap[k]||0} })
+    const target = Number(goals.monthlyBooks) || 7
+    const totalPagesM = mSess.reduce((s,x) => s+(Number(x.pagesRead)||Number(x.pages_read)||0), 0)
+    const totalMinM   = mSess.reduce((s,x) => s+(Number(x.duration)||0), 0)
+    return { totalBooks:mBooks.length, totalPages:totalPagesM, totalMinutes:totalMinM, active, consistency:Math.round((active/daysInMonth)*100), bestDay:bestDay?{date:bestDay[0],pages:bestDay[1]}:null, topCat:topCat?topCat[0]:null, mBooks, dailyData, vsTarget:mBooks.length-target, target }
   },[sel,sessions,books,goals])
 
   return (
@@ -139,16 +146,27 @@ function MonthlyReport({ books, sessions, goals }) {
 }
 
 function AnnualReport({ books, sessions, goals }) {
-  const done=books.filter(b=>b.status==='Selesai')
-  const totalPages=sessions.reduce((s,x)=>s+(x.pagesRead||0),0)
-  const totalMin=sessions.reduce((s,x)=>s+(x.duration||0),0)
-  const yearly=goals.yearlyTarget||80
+  // Toleran: buku "selesai" = status Selesai ATAU ada finishedDate
+  const done = books.filter(b => b.status === 'Selesai' || (b.finishedDate && b.finishedDate.length > 0))
+  const totalPages = sessions.reduce((s,x) => s + (Number(x.pagesRead) || Number(x.pages_read) || 0), 0)
+  const totalMin   = sessions.reduce((s,x) => s + (Number(x.duration) || 0), 0)
+  const yearly = Number(goals.yearlyTarget) || 80
 
-  const monthlyTrend=useMemo(()=>{
-    const now=new Date()
+  const monthlyTrend = useMemo(()=>{
+    const now = new Date()
     return Array.from({length:12},(_,i)=>{
-      const d=new Date(now.getFullYear(),now.getMonth()-(11-i),1), key=d.toISOString().slice(0,7)
-      return {month:d.toLocaleDateString('id-ID',{month:'short'}), Buku:books.filter(b=>b.finishedDate?.startsWith(key)).length, Jam:Math.round(sessions.filter(s=>s.date.startsWith(key)).reduce((s,x)=>s+(x.duration||0),0)/60)}
+      const d = new Date(now.getFullYear(), now.getMonth()-(11-i), 1)
+      const key = d.toISOString().slice(0,7)
+      const monthBooks = books.filter(b =>
+        (b.finishedDate && b.finishedDate.startsWith(key)) ||
+        (b.status === 'Selesai' && b.updatedAt && b.updatedAt.startsWith(key))
+      )
+      const monthSess = sessions.filter(s => s.date && s.date.startsWith(key))
+      return {
+        month: d.toLocaleDateString('id-ID',{month:'short'}),
+        Buku: monthBooks.length,
+        Jam: Math.round(monthSess.reduce((s,x) => s+(Number(x.duration)||0), 0) / 60)
+      }
     })
   },[books,sessions])
 
