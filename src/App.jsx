@@ -1,4 +1,4 @@
-import { lazy, Suspense, Component } from 'react'
+﻿import { lazy, Suspense, Component } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import { ToastProvider } from './components/Toast'
@@ -7,7 +7,7 @@ import { ReadingProvider } from './reading/ReadingContext'
 import { AuthProvider } from './contexts/AuthContext'
 import { ThemeProvider } from './contexts/ThemeContext'
 
-/* ─── Error Boundary ─────────────────────────────────────────── */
+/* â”€â”€â”€ Error Boundary â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 class ErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { error: null } }
   static getDerivedStateFromError(error) { return { error } }
@@ -15,7 +15,7 @@ class ErrorBoundary extends Component {
     if (this.state.error) {
       return (
         <div style={{ padding: 32, textAlign: 'center' }}>
-          <p style={{ fontSize: 32, marginBottom: 12 }}>⚠️</p>
+          <p style={{ fontSize: 32, marginBottom: 12 }}>âš ï¸</p>
           <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8 }}>
             Gagal memuat halaman
           </p>
@@ -42,6 +42,7 @@ const Literasi           = lazy(() => import('./pages/Literasi'))
 const Search             = lazy(() => import('./pages/Search'))
 const Schedule = lazy(() => import('./pages/Schedule'))
 const Admin              = lazy(() => import('./pages/Admin'))
+const Tools              = lazy(() => import('./pages/Tools'))
 
 const ReadingDashboard   = lazy(() => import('./pages/reading/ReadingDashboard'))
 const MyBooks            = lazy(() => import('./pages/reading/MyBooks'))
@@ -76,7 +77,7 @@ export default function App() {
                     <Route path="/search"                element={<Search />} />
                     <Route path="/jadwal" element={<Schedule />} />
                   <Route path="/admin"                 element={<Admin />} />
-                    <Route path="/reading"               element={<ReadingDashboard />} />
+                  <Route path="/tools"                 element={<Tools />} />
                     <Route path="/reading/books"         element={<MyBooks />} />
                     <Route path="/reading/activity"      element={<ReadingActivity />} />
                     <Route path="/reading/goals"         element={<ReadingGoals />} />
