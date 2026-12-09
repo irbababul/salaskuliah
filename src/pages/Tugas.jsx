@@ -540,11 +540,11 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
     catch(e) { alert('Error: '+e.message) }
   }
 
-  const pendFiltered = filtered.filter(a=>a.status!=='Selesai')
+  const pendFiltered = filtered.filter(a=>a.status!=='done')
   const q1 = pendFiltered.filter(a=>getPrio(a)==='P0')
   const q2 = pendFiltered.filter(a=>getPrio(a)==='P1')
   const q3 = pendFiltered.filter(a=>getPrio(a)==='P2')
-  const q4 = filtered.filter(a=>a.status==='Selesai')
+  const q4 = filtered.filter(a=>a.status==='done')
 
   const sel = { padding:'8px 10px', borderRadius:6, backgroundColor:'#161b22', border:'1px solid #30363d', color:'#e6edf3', fontSize:12, outline:'none', fontFamily:'JetBrains Mono, monospace', cursor:'pointer' }
 
@@ -753,7 +753,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
                   <div style={{ display:'flex', flexWrap:'wrap', alignItems:'center', gap:7, fontFamily:'JetBrains Mono, monospace', fontSize:11 }}>
                     <span style={{color:'#58a6ff'}}>{item.courseName}</span>
                     <span style={{color:'#484f58'}}>&bull;</span>
-                    <span style={{color:!done&&d!==null&&d<=3?'#F85149':'#8b949e',fontWeight:!done&&d!==null&&d<=3?600:400}}>{done?'Selesai':dlLabel(d)}</span>
+                    <span style={{color:!done&&d!==null&&d<=3?'#F85149':'#8b949e',fontWeight:!done&&d!==null&&d<=3?600:400}}>{dlLabel(d, item.status)}</span>
                   </div>
                 </div>
                 <div style={{ display:'flex', alignItems:'center', gap:7, flexShrink:0 }}>
@@ -798,7 +798,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
                 >
                   <div style={{minWidth:0}}>
                     <p style={{fontSize:12,fontWeight:600,color:'#e6edf3',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{item.title}</p>
-                    <p style={{fontFamily:'JetBrains Mono, monospace',fontSize:10,color:'#58a6ff',marginTop:2}}>{item.courseName} <span style={{color:'#8b949e'}}>&bull; {item.status==='Selesai'?'Selesai':dlLabel(dlDays(item.due_date),item.status)}</span></p>
+                    <p style={{fontFamily:'JetBrains Mono, monospace',fontSize:10,color:'#58a6ff',marginTop:2}}>{item.courseName} <span style={{color:'#8b949e'}}>&bull; {item.status==='Selesai'?'Selesai':dlLabel(dlDays(item.due_date), item.status)}</span></p>
                   </div>
                   {isAdmin && (
                     <button onClick={e=>{e.stopPropagation();handleToggle(item)}}
@@ -835,7 +835,7 @@ function TugasDashboard({ allItems, courseList, semList, isAdmin, onReload }) {
               <button onClick={()=>setDetailItem(null)} style={{padding:'6px 14px',borderRadius:6,border:'1px solid #30363d',background:'none',color:'#8b949e',fontSize:12,cursor:'pointer'}}>Tutup</button>
               {isAdmin && (
                 <button onClick={()=>{handleToggle(detailItem);setDetailItem(null)}}
-                  style={{padding:'6px 14px',borderRadius:6,border:'none',backgroundColor:detailItem.status==='Selesai'?'#161b22':'#238636',color:detailItem.status==='Selesai'?'#8b949e':'#fff',fontSize:12,fontWeight:600,cursor:'pointer',border:detailItem.status==='Selesai'?'1px solid #30363d':'none'}}>
+                  style={{padding:'6px 14px',borderRadius:6,border:'none',backgroundColor:detailItem.status==='done'?'#161b22':'#238636',color:detailItem.status==='done'?'#8b949e':'#fff',fontSize:12,fontWeight:600,cursor:'pointer',border:detailItem.status==='done'?'1px solid #30363d':'none'}}>
                   {detailItem.status==='done'?'Kembalikan ke Belum':'Tandai Selesai &#10003;'}
                 </button>
               )}
@@ -928,12 +928,12 @@ export default function Tugas() {
   return (
     <DevHubPage
       repo="daftar-tugas"
-      icon={<span>&#128203;</span>}
+      icon={<span>📋</span>}
       iconColor="#d29922"
       badge={`${allItems.length} open`}
       badgeColor="amber"
       description="Pelacakan tugas kuliah, proyek kelompok, dan status pengumpulan mingguan."
-      terminal={pageView === 'dashboard' ? undefined : `git status --tugas --active=${allItems.filter(a=>a.status!=='Selesai').length} --done=${allItems.filter(a=>a.status==='Selesai').length}`}
+      terminal={pageView === 'dashboard' ? undefined : `git status --tugas --active=${allItems.filter(a=>a.status!=='done').length} --done=${allItems.filter(a=>a.status==='done').length}`}
       actions={
         <div style={{ display: 'flex', gap: 8 }}>
           {/* Toggle view */}
@@ -989,18 +989,19 @@ export default function Tugas() {
             {(filterSem?courseList.filter(c=>c.semester_id===filterSem):courseList).map(c=><option key={c.id} value={c.id}>{c.code?c.code+' - '+c.name:c.name}</option>)}
           </select>
         </div>
-        <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
-          <label style={{ fontSize:11.5, color:'transparent' }}>x</label>
-          <button onClick={()=>setViewMode(v=>v==='dashboard'?'list':'dashboard')}
-            style={{ padding:'8px 16px', borderRadius:8, border:'1px solid', borderColor:viewMode==='dashboard'?'var(--warning)':'var(--border)', backgroundColor:viewMode==='dashboard'?'var(--warning-dim)':'var(--bg-card)', color:viewMode==='dashboard'?'var(--warning)':'var(--text-secondary)', fontSize:13.5, cursor:'pointer', fontWeight:viewMode==='dashboard'?600:400 }}>
-            Dashboard
-          </button>
-        </div>
-        {hasFilter && (          <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
+        {hasFilter && (
+          <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
             <label style={{ fontSize:11.5, color:'transparent' }}>x</label>
             <button onClick={()=>{setFilterSem('');setFilterCourse('');}}
               style={{ padding:'8px 14px', borderRadius:8, border:'1px solid var(--border)', backgroundColor:'var(--bg-hover)', color:'var(--text-secondary)', fontSize:13.5, cursor:'pointer' }}>
               Reset
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Views */}
+      {viewMode==='dashboard' && <DashboardView items={visibleItems} isAdmin={isAdmin} onStatusChange={handleStatusChange} onUpload={i=>setUploadModal({...i,uploadFolderId:i.drive_folder_id||i.courseDriveFolderId})} onReload={reload}/>}
 
       {viewMode==='deadline' && (
         <div style={{ display:'flex', flexDirection:'column', gap:20 }}>
@@ -1079,7 +1080,6 @@ export default function Tugas() {
     </DevHubPage>
   )
 }
-
 
 
 
