@@ -14,52 +14,50 @@ export function ReadingProvider({ children }) {
 
     async function sync() {
       try {
-        // Gunakan endpoint PUBLIC (tidak butuh login admin) untuk READ
+        // Gunakan endpoint PUBLIC untuk READ — tidak butuh login admin
         const [bRes, sRes, jRes, gRes] = await Promise.all([
-          api.getReadingBooks().catch(() => ({ data: [] })),
-          api.getReadingSessions().catch(() => ({ data: [] })),
-          api.getReadingJournals().catch(() => ({ data: [] })),
-          api.getReadingGoals().catch(() => ({ data: {} })),
+          api.getReadingBooks().catch(() => null),
+          api.getReadingSessions().catch(() => null),
+          api.getReadingJournals().catch(() => null),
+          api.getReadingGoals().catch(() => null),
         ])
 
-        const sheetsHasBooks    = bRes.data?.length > 0
-        const sheetsHasSessions = sRes.data?.length > 0
-        const sheetsHasJournals = jRes.data?.length > 0
-        const sheetsHasGoals    = gRes.data && Object.keys(gRes.data).length > 0
-
-        // ── PULL: Sheets → localStorage (prioritas Sheets) ──
-        if (sheetsHasBooks)    store.setBooks(bRes.data)
-        if (sheetsHasSessions) store.setSessions(sRes.data)
-        if (sheetsHasJournals) store.setJournals(jRes.data)
-        if (sheetsHasGoals)    store.setGoals(gRes.data)
-
-        // ── PUSH: localStorage → Sheets (kalau Sheets kosong tapi lokal ada data) ──
-        // Butuh adminApi untuk write — hanya berhasil kalau login admin aktif
-        const getLocal = (key) => { try { return JSON.parse(localStorage.getItem(key)) || [] } catch { return [] } }
-        const localBooks    = getLocal('rtr_books')
-        const localSessions = getLocal('rtr_sessions')
-        const localJournals = getLocal('rtr_journals')
-
-        if (!sheetsHasBooks && localBooks.length > 0) {
-          console.log('[Reading] Pushing local books to Sheets:', localBooks.length)
-          for (const b of localBooks) {
-            await adminApi.createReadingBook(b).catch(e => console.warn('push book:', e.message))
-          }
+        // PULL: Sheets → state (hanya kalau request berhasil dan ada data)
+        // Kalau request gagal (null) → pakai localStorage yang sudah ada
+        if (bRes?.data?.length > 0) {
+          // Deduplicate by id sebelum set ke store
+          const seen = new Set()
+          const unique = bRes.data.filter(b => {
+            if (!b.id || seen.has(b.id)) return false
+            seen.add(b.id); return true
+          })
+          store.setBooks(unique)
         }
-        if (!sheetsHasSessions && localSessions.length > 0) {
-          console.log('[Reading] Pushing local sessions to Sheets:', localSessions.length)
-          for (const s of localSessions) {
-            await adminApi.createReadingSession(s).catch(e => console.warn('push session:', e.message))
-          }
+        if (sRes?.data?.length > 0) {
+          const seen = new Set()
+          const unique = sRes.data.filter(s => {
+            if (!s.id || seen.has(s.id)) return false
+            seen.add(s.id); return true
+          })
+          store.setSessions(unique)
         }
-        if (!sheetsHasJournals && localJournals.length > 0) {
-          console.log('[Reading] Pushing local journals to Sheets:', localJournals.length)
-          for (const j of localJournals) {
-            await adminApi.createReadingJournal(j).catch(e => console.warn('push journal:', e.message))
-          }
+        if (jRes?.data?.length > 0) {
+          const seen = new Set()
+          const unique = jRes.data.filter(j => {
+            if (!j.id || seen.has(j.id)) return false
+            seen.add(j.id); return true
+          })
+          store.setJournals(unique)
+        }
+        if (gRes?.data && Object.keys(gRes.data).length > 0) {
+          store.setGoals(gRes.data)
         }
 
-        console.log('[Reading] Sync complete')
+        // CATATAN: Tidak ada push lokal → Sheets untuk menghindari duplikat.
+        // Data selalu ditulis ke Sheets saat CRUD (addBook, updateBook, dll).
+        // Kalau Sheets kosong = data memang belum ada atau sudah dihapus.
+
+        console.log('[Reading] Sync complete — books:', bRes?.data?.length ?? 'failed', 'sessions:', sRes?.data?.length ?? 'failed')
       } catch (e) {
         console.warn('[Reading] Sync failed, using localStorage:', e.message)
       }
@@ -78,7 +76,6 @@ export function ReadingProvider({ children }) {
     },
     updateBook(id, patch) {
       store.updateBook(id, patch)
-      // Ambil data terbaru setelah state update (delay 100ms cukup)
       setTimeout(() => {
         const updated = { ...store.books?.find(b => b.id === id), ...patch }
         if (updated.id) adminApi.updateReadingBook(id, updated).catch(e => console.warn('sync updateBook:', e.message))
@@ -95,7 +92,6 @@ export function ReadingProvider({ children }) {
     },
     updateSession(id, patch) {
       store.updateSession?.(id, patch)
-      // updateSession mungkin tidak ada di store lama — handle gracefully
     },
     deleteSession(id) {
       store.deleteSession(id)

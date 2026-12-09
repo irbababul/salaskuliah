@@ -361,7 +361,11 @@ module.exports = async function handler(req, res) {
     // ?? reading_books ??????????????????????????????????????????
     if (action === 'reading-books') {
       if (req.method === 'GET') {
-        return sendJson(res, 200, { success:true, data: await readSheet('reading_books') })
+        const data = await readSheet('reading_books')
+        // Deduplicate by id
+        const seen = new Set()
+        const unique = data.filter(r => { if (!r.id||seen.has(r.id)) return false; seen.add(r.id); return true })
+        return sendJson(res, 200, { success:true, data: unique })
       }
       if (req.method === 'POST') {
         const b = body; if (!b.id) b.id = uid('rb'); b.createdAt = b.createdAt||now(); b.updatedAt = now()

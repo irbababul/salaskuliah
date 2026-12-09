@@ -167,21 +167,37 @@ module.exports = async function handler(req, res) {
     // ── reading-books (public GET) ─────────────────────────────
     if (action === 'reading-books') {
       const data = await readSheet('reading_books')
-      return sendJson(res, 200, { success: true, data })
+      // Deduplicate by id (hapus duplikat yang mungkin tersimpan karena bug push)
+      const seen = new Set()
+      const unique = data.filter(r => {
+        if (!r.id || seen.has(r.id)) return false
+        seen.add(r.id); return true
+      })
+      return sendJson(res, 200, { success: true, data: unique })
     }
 
     // ── reading-sessions (public GET) ─────────────────────────
     if (action === 'reading-sessions') {
       let data = await readSheet('reading_sessions')
       if (q.bookId) data = data.filter(r => r.bookId === q.bookId)
-      return sendJson(res, 200, { success: true, data })
+      const seen = new Set()
+      const unique = data.filter(r => {
+        if (!r.id || seen.has(r.id)) return false
+        seen.add(r.id); return true
+      })
+      return sendJson(res, 200, { success: true, data: unique })
     }
 
     // ── reading-journals (public GET) ─────────────────────────
     if (action === 'reading-journals') {
       let data = await readSheet('reading_journals')
       if (q.bookId) data = data.filter(r => r.bookId === q.bookId)
-      return sendJson(res, 200, { success: true, data })
+      const seen = new Set()
+      const unique = data.filter(r => {
+        if (!r.id || seen.has(r.id)) return false
+        seen.add(r.id); return true
+      })
+      return sendJson(res, 200, { success: true, data: unique })
     }
 
     // ── reading-goals (public GET) ────────────────────────────
