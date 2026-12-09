@@ -4,7 +4,7 @@ import DevHubPage from '../components/DevHubPage'
 
 /* ─── Config ─────────────────────────────────────────────────── */
 // URL API Railway — ganti setelah deploy
-const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://your-bot.up.railway.app'
+const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
 
 /* ─── Platform detector ──────────────────────────────────────── */
 function detectPlatform(url) {
