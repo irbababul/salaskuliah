@@ -2,6 +2,10 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown } from 'react-icons/fi'
 import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import remarkMath from 'remark-math'
+import rehypeKatex from 'rehype-katex'
+import 'katex/dist/katex.min.css'
 import { adminApi } from '../utils/api'
 import { useAuth } from '../contexts/AuthContext'
 
@@ -262,7 +266,10 @@ export default function AiChat() {
                     <span style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</span>
                   ) : (
                     <div className="ai-markdown">
-                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm, remarkMath]}
+                        rehypePlugins={[rehypeKatex]}
+                      >{msg.content}</ReactMarkdown>
                     </div>
                   )}
                 </div>
@@ -384,6 +391,24 @@ export default function AiChat() {
         .ai-markdown hr { border: none; border-top: 1px solid #21262D; margin: 10px 0; }
         .ai-markdown a { color: #58A6FF; text-decoration: none; }
         .ai-markdown a:hover { text-decoration: underline; }
+
+        /* KaTeX dark theme overrides */
+        .ai-markdown .katex { font-size: 1em; color: #E6EDF3; }
+        .ai-markdown .katex-display {
+          margin: 10px 0; padding: 10px 14px;
+          background: #0D1117; border: 1px solid #21262D;
+          border-radius: 6px; overflow-x: auto;
+        }
+        .ai-markdown .katex-display .katex { color: #79C0FF; }
+        .ai-markdown .katex .mord,.ai-markdown .katex .mbin,
+        .ai-markdown .katex .mrel,.ai-markdown .katex .mop,
+        .ai-markdown .katex .mopen,.ai-markdown .katex .mclose,
+        .ai-markdown .katex .mpunct,.ai-markdown .katex .minner { color: #E6EDF3; }
+        .ai-markdown .katex .mfrac .frac-line { border-color: #8B949E; }
+        /* Inline math pill */
+        .ai-markdown .katex:not(.katex-display .katex) {
+          background: rgba(121,192,255,0.08); border-radius: 3px; padding: 1px 3px;
+        }
       `}</style>
     </div>
   )
