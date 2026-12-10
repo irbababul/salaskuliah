@@ -51,15 +51,32 @@ export default function AdminAiSettings() {
   const [settings, setSettings]   = useState(null)
   const [loading, setLoading]     = useState(true)
   const [saving, setSaving]       = useState(false)
-  const [indexing, setIndexing]   = useState('')   // '' | 'materi' | 'literasi' | 'both'
+  const [indexing, setIndexing]   = useState('')
   const [status, setStatus]       = useState(null)
   const [showKey, setShowKey]     = useState(false)
   const [toast, setToast]         = useState('')
+  const [refreshing, setRefreshing] = useState(false)
 
   useEffect(() => {
     if (!isAdmin) { navigate('/'); return }
     fetchAll()
+    // Auto-refresh status setiap 10 detik
+    const interval = setInterval(fetchStatus, 10000)
+    return () => clearInterval(interval)
   }, [isAdmin])
+
+  async function fetchStatus() {
+    try {
+      const st = await fetch(`${API_BASE}/ai/status`).then(r => r.json())
+      setStatus(st)
+    } catch {}
+  }
+
+  async function handleRefreshStatus() {
+    setRefreshing(true)
+    await fetchStatus()
+    setRefreshing(false)
+  }
 
   async function fetchAll() {
     setLoading(true)
@@ -118,9 +135,7 @@ export default function AdminAiSettings() {
         .map(([k, v]) => `${k}: ${v.chunks || 0} chunks`)
         .join(', ')
       setToast(`✓ Index selesai — ${counts}`)
-      // Refresh status
-      const st = await fetch(`${API_BASE}/ai/status`).then(r => r.json())
-      setStatus(st)
+      await fetchStatus()  // langsung refresh setelah index
     } catch (e) {
       setToast('Index error: ' + e.message)
     }
@@ -163,7 +178,7 @@ export default function AdminAiSettings() {
 
       {/* Status bar */}
       {status && (
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           {[
             { label: 'Status', value: status.ready ? '✓ Ready' : '✗ Not Ready', ok: status.ready },
             { label: 'LLM', value: status.llm || 'unknown', ok: status.llm !== 'none' },
@@ -176,6 +191,11 @@ export default function AdminAiSettings() {
               <span style={{ color: ok ? '#3FB950' : '#F85149' }}>{value}</span>
             </div>
           ))}
+          <button onClick={handleRefreshStatus} title="Refresh status"
+            style={{ padding: '5px 9px', borderRadius: 5, backgroundColor: '#0D1117', border: '1px solid #30363D', cursor: 'pointer', color: '#8B949E', display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}>
+            <FiRefreshCw size={11} style={{ animation: refreshing ? 'spin 1s linear infinite' : 'none' }} />
+            {refreshing ? 'Refreshing...' : 'Refresh'}
+          </button>
         </div>
       )}
 
