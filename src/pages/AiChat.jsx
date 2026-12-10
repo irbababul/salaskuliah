@@ -1,0 +1,311 @@
+import { useState, useRef, useEffect, useCallback } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown } from 'react-icons/fi'
+import { adminApi } from '../utils/api'
+import { useAuth } from '../contexts/AuthContext'
+
+const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
+
+const AGENT_META = {
+  materi: {
+    icon: '🎓', name: 'Asisten Akademik', color: '#58A6FF',
+    colorDim: 'rgba(88,166,255,0.1)', colorBorder: 'rgba(88,166,255,0.25)',
+    hints: ['Jelaskan konsep ini', 'Buat soal latihan', 'Ringkas bab ini', 'Contoh penerapan nyata', 'Bandingkan metode A & B'],
+    placeholder: 'Tanya tentang materi kuliah kamu...',
+  },
+  literasi: {
+    icon: '📚', name: 'Asisten Literasi', color: '#BC8CFF',
+    colorDim: 'rgba(188,140,255,0.1)', colorBorder: 'rgba(188,140,255,0.25)',
+    hints: ['Gagasan utama buku ini', 'Bandingkan dengan buku lain', 'Rekomendasikan bacaan berikutnya', 'Analisis argumen penulis'],
+    placeholder: 'Tanya tentang buku atau jurnal kamu...',
+  },
+}
+
+function formatTime(ts) {
+  return new Date(ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+}
+
+/* ── Session End Modal ─────────────────────────────────────────── */
+function SessionEndModal({ summary, mode, onSaveNote, onDiscard, onClose, loading }) {
+  const meta = AGENT_META[mode] || AGENT_META.materi
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 2000, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <div style={{ width: '100%', maxWidth: 480, backgroundColor: '#161B22', border: '1px solid #30363D', borderRadius: 10, overflow: 'hidden' }}>
+        <div style={{ padding: '12px 16px', backgroundColor: '#1C2128', borderBottom: '1px solid #30363D', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span>{meta.icon}</span>
+          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 13, fontWeight: 700, color: '#E6EDF3' }}>Sesi Belajar Selesai</span>
+          <button onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#8B949E', display: 'flex' }}><FiX size={15} /></button>
+        </div>
+        <div style={{ padding: 18 }}>
+          <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#484F58', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
+            Ringkasan Sesi — AI Generated
+          </p>
+          <div style={{ backgroundColor: '#0D1117', border: '1px solid #21262D', borderRadius: 6, padding: '12px 14px', fontSize: 12, color: '#8B949E', lineHeight: 1.7, marginBottom: 14, maxHeight: 200, overflowY: 'auto', whiteSpace: 'pre-wrap' }}>
+            {loading ? (
+              <span style={{ color: '#484F58', fontFamily: 'JetBrains Mono, monospace' }}>Membuat ringkasan...</span>
+            ) : summary}
+          </div>
+          <p style={{ fontSize: 11, color: '#484F58', fontFamily: 'JetBrains Mono, monospace' }}>
+            &#128190; Simpan ke Catatan? Akan muncul di halaman Catatan dengan tag otomatis.
+          </p>
+        </div>
+        <div style={{ padding: '11px 18px', borderTop: '1px solid #21262D', display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <button onClick={onDiscard} style={{ padding: '7px 14px', borderRadius: 6, border: '1px solid #30363D', background: 'none', color: '#8B949E', fontSize: 12, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
+            Abaikan
+          </button>
+          <button onClick={onSaveNote} disabled={loading} style={{ padding: '7px 16px', borderRadius: 6, border: 'none', backgroundColor: '#238636', color: '#fff', fontSize: 12, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer', opacity: loading ? 0.6 : 1 }}>
+            &#128190; Simpan ke Catatan
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ── Main Chat Page ─────────────────────────────────────────────── */
+export default function AiChat() {
+  const { mode = 'materi' } = useParams()
+  const navigate = useNavigate()
+  const { isAdmin } = useAuth()
+  const meta = AGENT_META[mode] || AGENT_META.materi
+
+  const [messages, setMessages]       = useState([
+    { role: 'assistant', content: `Halo! Saya ${meta.name}. Saya sudah siap membantu. Ada yang ingin kamu tanyakan?`, ts: Date.now() }
+  ])
+  const [input, setInput]             = useState('')
+  const [loading, setLoading]         = useState(false)
+  const [sessionTime, setSessionTime] = useState(0)
+  const [showEnd, setShowEnd]         = useState(false)
+  const [summary, setSummary]         = useState('')
+  const [summaryLoading, setSummaryLoading] = useState(false)
+  const [sessionCount, setSessionCount] = useState(0)
+
+  const bottomRef  = useRef(null)
+  const inputRef   = useRef(null)
+  const timerRef   = useRef(null)
+
+  // Timer sesi
+  useEffect(() => {
+    timerRef.current = setInterval(() => setSessionTime(t => t + 1), 1000)
+    return () => clearInterval(timerRef.current)
+  }, [])
+
+  // Auto scroll
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, loading])
+
+  function formatTimer(s) {
+    const m = Math.floor(s / 60), sec = s % 60
+    return `${m}:${String(sec).padStart(2, '0')}`
+  }
+
+  const getHistory = useCallback(() =>
+    messages
+      .filter(m => m.role !== 'system')
+      .slice(-10)
+      .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content })),
+  [messages])
+
+  async function sendMessage(text) {
+    const q = (text || input).trim()
+    if (!q || loading) return
+    setInput('')
+
+    const userMsg = { role: 'user', content: q, ts: Date.now() }
+    setMessages(prev => [...prev, userMsg])
+    setLoading(true)
+    setSessionCount(c => c + 1)
+
+    try {
+      const res = await fetch(`${API_BASE}/ai/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q, mode, history: getHistory() }),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const data = await res.json()
+
+      const aiMsg = {
+        role: 'assistant',
+        content: data.answer || 'Maaf, tidak ada jawaban.',
+        sources: data.sources || [],
+        ts: Date.now(),
+      }
+      setMessages(prev => [...prev, aiMsg])
+    } catch (e) {
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: `Maaf, terjadi kesalahan: ${e.message}. Pastikan API Railway aktif.`,
+        ts: Date.now(),
+      }])
+    }
+    setLoading(false)
+  }
+
+  async function endSession() {
+    setShowEnd(true)
+    setSummaryLoading(true)
+    try {
+      const res = await fetch(`${API_BASE}/ai/summarize`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ history: getHistory(), mode }),
+      })
+      const data = await res.json()
+      setSummary(data.summary || 'Gagal membuat ringkasan.')
+    } catch (e) {
+      setSummary('Gagal membuat ringkasan: ' + e.message)
+    }
+    setSummaryLoading(false)
+  }
+
+  async function saveToNotes() {
+    if (!summary || !isAdmin) return
+    try {
+      const title = `Sesi AI (${meta.name}) — ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`
+      await adminApi.createNote({
+        title,
+        content: summary,
+        tags: `ai-session,${mode},ringkasan`,
+        is_published: false,
+      })
+      alert('Berhasil disimpan ke Catatan!')
+    } catch (e) {
+      alert('Gagal simpan: ' + e.message)
+    }
+    discardSession()
+  }
+
+  function discardSession() {
+    setShowEnd(false)
+    setSummary('')
+    setMessages([{ role: 'assistant', content: `Sesi selesai. Mau mulai sesi baru?`, ts: Date.now() }])
+    setSessionTime(0)
+    setSessionCount(0)
+    clearInterval(timerRef.current)
+  }
+
+  return (
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 100px)', minHeight: 500 }}>
+
+      {/* Chat window */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', borderRadius: 8, overflow: 'hidden', backgroundColor: '#161B22', border: '1px solid #30363D' }}>
+
+        {/* Header */}
+        <div style={{ padding: '10px 14px', backgroundColor: '#1C2128', borderBottom: '1px solid #30363D', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+            <div style={{ width: 32, height: 32, borderRadius: 7, backgroundColor: meta.colorDim, border: `1px solid ${meta.colorBorder}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15 }}>
+              {meta.icon}
+            </div>
+            <div>
+              <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, fontWeight: 700, color: '#E6EDF3' }}>{meta.name}</p>
+              <p style={{ fontSize: 11, color: '#3FB950', display: 'flex', alignItems: 'center', gap: 4 }}>
+                <span style={{ width: 5, height: 5, borderRadius: '50%', backgroundColor: '#3FB950', animation: 'ping 2s infinite', display: 'inline-block' }} />
+                Aktif &bull; {formatTimer(sessionTime)} &bull; {sessionCount} pertanyaan
+              </p>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 7 }}>
+            <button onClick={() => navigate('/ai')} style={{ padding: '4px 9px', borderRadius: 5, border: '1px solid #30363D', background: 'transparent', color: '#8B949E', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
+              <FiChevronDown size={11} /> Ganti
+            </button>
+            <button onClick={endSession} style={{ padding: '4px 9px', borderRadius: 5, border: '1px solid rgba(248,81,73,0.3)', background: 'transparent', color: '#F85149', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <FiStopCircle size={11} /> Akhiri Sesi
+            </button>
+          </div>
+        </div>
+
+        {/* Messages */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {messages.map((msg, i) => (
+            <div key={i} style={{ display: 'flex', gap: 8, maxWidth: '85%', alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start', flexDirection: msg.role === 'user' ? 'row-reverse' : 'row' }}>
+              <div style={{ width: 26, height: 26, borderRadius: 6, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: msg.role === 'user' ? 10 : 13, backgroundColor: msg.role === 'user' ? 'rgba(63,185,80,0.1)' : meta.colorDim, border: `1px solid ${msg.role === 'user' ? 'rgba(63,185,80,0.2)' : meta.colorBorder}`, color: '#3FB950', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}>
+                {msg.role === 'user' ? 'SL' : meta.icon}
+              </div>
+              <div>
+                <div style={{ padding: '10px 12px', borderRadius: msg.role === 'user' ? '8px 8px 2px 8px' : '8px 8px 8px 2px', backgroundColor: msg.role === 'user' ? 'rgba(88,166,255,0.08)' : '#1C2128', border: `1px solid ${msg.role === 'user' ? 'rgba(88,166,255,0.15)' : '#30363D'}`, fontSize: 13, color: '#E6EDF3', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                  {msg.content}
+                </div>
+                {msg.sources?.length > 0 && (
+                  <div style={{ marginTop: 5, display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                    {msg.sources.map(s => (
+                      <span key={s} style={{ padding: '2px 7px', borderRadius: 4, backgroundColor: '#0D1117', border: '1px solid #21262D', fontSize: 10, color: '#3FB950', fontFamily: 'JetBrains Mono, monospace' }}>
+                        &#128204; {s}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <p style={{ fontSize: 10, color: '#484F58', marginTop: 3, fontFamily: 'JetBrains Mono, monospace' }}>{formatTime(msg.ts)}</p>
+              </div>
+            </div>
+          ))}
+
+          {/* Thinking */}
+          {loading && (
+            <div style={{ display: 'flex', gap: 8, alignSelf: 'flex-start' }}>
+              <div style={{ width: 26, height: 26, borderRadius: 6, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, backgroundColor: meta.colorDim, border: `1px solid ${meta.colorBorder}` }}>{meta.icon}</div>
+              <div style={{ padding: '10px 12px', borderRadius: '8px 8px 8px 2px', backgroundColor: '#1C2128', border: '1px solid #30363D', display: 'flex', alignItems: 'center', gap: 6 }}>
+                {[0, 0.2, 0.4].map((d, i) => (
+                  <span key={i} style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: meta.color, display: 'inline-block', animation: `blink 1.2s ${d}s infinite` }} />
+                ))}
+                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#484F58', marginLeft: 4 }}>Mencari & memproses...</span>
+              </div>
+            </div>
+          )}
+          <div ref={bottomRef} />
+        </div>
+
+        {/* Input */}
+        <div style={{ padding: '10px 12px', borderTop: '1px solid #30363D', backgroundColor: '#161B22', display: 'flex', flexDirection: 'column', gap: 7, flexShrink: 0 }}>
+          {/* Quick hints */}
+          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+            {meta.hints.map(h => (
+              <button key={h} onClick={() => sendMessage(h)} style={{ padding: '3px 9px', borderRadius: 99, backgroundColor: '#0D1117', border: '1px solid #21262D', fontSize: 11, color: '#484F58', cursor: 'pointer', fontFamily: 'JetBrains Mono, monospace', transition: 'all 0.15s' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = '#30363D'; e.currentTarget.style.color = '#8B949E' }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = '#21262D'; e.currentTarget.style.color = '#484F58' }}>
+                {h}
+              </button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 7, alignItems: 'flex-end' }}>
+            <textarea
+              ref={inputRef}
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() } }}
+              placeholder={meta.placeholder}
+              rows={2}
+              style={{ flex: 1, padding: '9px 12px', borderRadius: 6, backgroundColor: '#0D1117', border: '1px solid #30363D', color: '#E6EDF3', fontSize: 13, outline: 'none', resize: 'none', fontFamily: 'inherit', lineHeight: 1.5, transition: 'border-color 0.15s' }}
+              onFocus={e => e.target.style.borderColor = meta.color}
+              onBlur={e => e.target.style.borderColor = '#30363D'}
+            />
+            <button onClick={() => sendMessage()} disabled={!input.trim() || loading} style={{ width: 36, height: 36, borderRadius: 6, border: 'none', backgroundColor: !input.trim() || loading ? '#1C2128' : meta.color, color: !input.trim() || loading ? '#484F58' : '#0D1117', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
+              <FiSend size={15} />
+            </button>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#484F58' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ color: '#3FB950' }}>&#9679;</span> Gemini Flash &middot; Gratis</span>
+            <span>5 pesan terakhir dikirim &middot; Hemat token</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Session end modal */}
+      {showEnd && (
+        <SessionEndModal
+          summary={summary}
+          mode={mode}
+          loading={summaryLoading}
+          onSaveNote={saveToNotes}
+          onDiscard={discardSession}
+          onClose={() => setShowEnd(false)}
+        />
+      )}
+
+      <style>{`
+        @keyframes blink { 0%,100%{opacity:0.3} 50%{opacity:1} }
+      `}</style>
+    </div>
+  )
+}

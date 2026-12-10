@@ -1,5 +1,5 @@
 ﻿import { useMemo, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Flame, AlertCircle, CircleDot, BookOpen, BookOpenCheck, ArrowRight } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useApi } from '../hooks/useApi'
@@ -409,6 +409,42 @@ function ReadingBar({ readingBooks }) {
 /* ==============================================================
    MAIN DASHBOARD
 ============================================================== */
+/* AI Widget */
+function AiWidget() {
+  const navigate = useNavigate()
+  const [hovered, setHovered] = useState(false)
+  return (
+    <div onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)}
+      style={{ borderRadius:6,overflow:'hidden',backgroundColor:hovered?'#191f27':'#161b22',border:hovered?'1px solid #58a6ff':'1px solid #30363d',transition:'all 0.2s',cursor:'pointer' }}
+      onClick={()=>navigate('/ai')}
+    >
+      <div style={{display:'flex',alignItems:'stretch'}}>
+        <div style={{flex:1,padding:'18px 20px',background:'linear-gradient(135deg,rgba(88,166,255,0.05) 0%,rgba(63,185,80,0.03) 100%)'}}>
+          <div style={{fontSize:28,marginBottom:8}}>&#129302;</div>
+          <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:5}}>
+            <span style={{fontFamily:'JetBrains Mono, monospace',fontSize:15,fontWeight:700,color:'#58a6ff'}}>ai-agent</span>
+            <span style={{padding:'1px 6px',borderRadius:4,fontFamily:'JetBrains Mono, monospace',fontSize:9,fontWeight:700,backgroundColor:'rgba(248,81,73,0.1)',border:'1px solid rgba(248,81,73,0.3)',color:'#F85149'}}>NEW</span>
+          </div>
+          <p style={{fontSize:12,color:'#8b949e',lineHeight:1.6}}>Tanya materi kuliah, buku, dan jurnal langsung dari dokumenmu. AI menjawab berdasarkan konten yang sudah kamu upload.</p>
+          <div style={{display:'inline-flex',alignItems:'center',gap:5,marginTop:8,padding:'2px 8px',borderRadius:99,backgroundColor:'rgba(63,185,80,0.08)',border:'1px solid rgba(63,185,80,0.2)',fontFamily:'JetBrains Mono, monospace',fontSize:10,color:'#3fb950'}}>
+            <span style={{width:5,height:5,borderRadius:'50%',backgroundColor:'#3fb950',display:'inline-block',animation:'ping 2s infinite'}} />
+            CRAG + Agentic RAG &bull; Gemini Flash
+          </div>
+        </div>
+        <div style={{width:190,padding:'16px 14px',borderLeft:'1px solid #21262d',backgroundColor:'rgba(0,0,0,0.15)',display:'flex',flexDirection:'column',gap:8}}>
+          <button onClick={e=>{e.stopPropagation();navigate('/ai/materi')}} style={{width:'100%',padding:'8px 10px',borderRadius:5,border:'1px solid rgba(88,166,255,0.25)',backgroundColor:'rgba(88,166,255,0.08)',color:'#58a6ff',fontSize:11,fontWeight:600,cursor:'pointer',fontFamily:'JetBrains Mono, monospace'}}>
+            &#127891; Asisten Akademik
+          </button>
+          <button onClick={e=>{e.stopPropagation();navigate('/ai/literasi')}} style={{width:'100%',padding:'8px 10px',borderRadius:5,border:'1px solid rgba(188,140,255,0.25)',backgroundColor:'rgba(188,140,255,0.08)',color:'#bc8cff',fontSize:11,fontWeight:600,cursor:'pointer',fontFamily:'JetBrains Mono, monospace'}}>
+            &#128218; Asisten Literasi
+          </button>
+          <p style={{fontFamily:'JetBrains Mono, monospace',fontSize:10,color:'#484f58',textAlign:'center',paddingTop:4,borderTop:'1px solid #21262d'}}>Klik untuk mulai sesi belajar</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Dashboard() {
   const { isAdmin } = useAuth()
   const { data: dashData, loading, error } = useApi(() => api.getDashboard(), [], [])
@@ -497,7 +533,10 @@ export default function Dashboard() {
 
       {/* Heatmap - gabungan reading sessions + aktivitas jadwal */}
       <Heatmap sessions={readingSessions} scheduleSlots={scheduleSlots} weeks={26} />
+      <Heatmap sessions={readingSessions} scheduleSlots={scheduleSlots} weeks={26} />
 
+      {/* AI Agent Widget */}
+      <AiWidget />
       {/* Main workspace - responsif di mobile */}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 20 }} className="dashboard-grid">
         <style>{`

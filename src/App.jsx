@@ -7,7 +7,7 @@ import { ReadingProvider } from './reading/ReadingContext'
 import { AuthProvider } from './contexts/AuthContext'
 import { ThemeProvider } from './contexts/ThemeContext'
 
-/* â”€â”€â”€ Error Boundary â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* â--â--â-- Error Boundary â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â-- */
 class ErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { error: null } }
   static getDerivedStateFromError(error) { return { error } }
@@ -43,6 +43,8 @@ const Search             = lazy(() => import('./pages/Search'))
 const Schedule = lazy(() => import('./pages/Schedule'))
 const Admin              = lazy(() => import('./pages/Admin'))
 const Tools              = lazy(() => import('./pages/Tools'))
+const AiAgent            = lazy(() => import('./pages/AiAgent'))
+const AiChat             = lazy(() => import('./pages/AiChat'))
 
 const ReadingDashboard   = lazy(() => import('./pages/reading/ReadingDashboard'))
 const MyBooks            = lazy(() => import('./pages/reading/MyBooks'))
@@ -78,6 +80,8 @@ export default function App() {
                     <Route path="/jadwal" element={<Schedule />} />
                   <Route path="/admin"                 element={<Admin />} />
                   <Route path="/tools"                 element={<Tools />} />
+                  <Route path="/ai"                    element={<AiAgent />} />
+                  <Route path="/ai/:mode"              element={<AiChat />} />
                     <Route path="/reading/books"         element={<MyBooks />} />
                     <Route path="/reading/activity"      element={<ReadingActivity />} />
                     <Route path="/reading/goals"         element={<ReadingGoals />} />

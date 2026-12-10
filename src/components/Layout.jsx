@@ -5,7 +5,7 @@ import {
   Search, CalendarDays, Activity, Menu, X, Shield, Plus, Terminal,
   ChevronDown, ChevronRight, BarChart2, Bookmark, TrendingUp,
   Target, Calendar, Edit3, PieChart, Award, PanelLeftClose, PanelLeftOpen,
-  Download,
+  Download, Bot,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 
@@ -32,6 +32,7 @@ const akademikNav = [
 const jadwalNav = [
   { to: '/jadwal', icon: CalendarDays, label: 'Jadwal Harian' },
   { to: '/tools',  icon: Download,     label: 'Media Downloader' },
+  { to: '/ai',     icon: Bot,          label: 'AI Agent', iconColor: '#58A6FF' },
 ]
 const readingNav = [
   { to: '/reading',              icon: BarChart2,  label: 'Reading Tracker', dot: true, iconColor: '#3fb950', exact: true },
