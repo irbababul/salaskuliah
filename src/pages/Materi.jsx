@@ -269,6 +269,38 @@ export default function Materi() {
     if (isAdmin) validateEmbedCache()
   }, [isAdmin])
 
+  const [embedAll, setEmbedAll] = useState(false) // loading state untuk embed all
+  const [embedAllDone, setEmbedAllDone] = useState(false)
+
+  async function handleEmbedAll() {
+    if (!window.confirm('Embed semua materi ke AI? Proses ini akan membaca ulang semua data dari Sheets + Drive.')) return
+    setEmbedAll(true)
+    setEmbedAllDone(false)
+    try {
+      const res = await fetch(`${AI_API}/ai/index`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'materi', force: false }),
+      })
+      const data = await res.json()
+      if (data.success) {
+        // Tandai semua materi sebagai ter-embed
+        const mats = matList.filter(m => !m.deleted_at)
+        mats.forEach(m => markEmbedded(m.id))
+        localStorage.removeItem(EMBED_RESET_KEY)
+        setEmbedAllDone(true)
+        // Force re-render cards dengan trigger kecil
+        setTimeout(() => setEmbedAllDone(false), 100)
+        alert(`✓ Selesai! ${data.results?.materi?.chunks || 0} chunks di-embed ke AI.`)
+      } else {
+        alert('Gagal: ' + JSON.stringify(data))
+      }
+    } catch (e) {
+      alert('Error: ' + e.message)
+    }
+    setEmbedAll(false)
+  }
+
   const { data: semesters, reload: reloadSems }      = useApi(() => isAdmin ? adminApi.getSemesters() : api.getSemesters(), [isAdmin], [])
   const { data: courses,   reload: reloadCourses }   = useApi(() => isAdmin ? adminApi.getCourses() : api.getCourses(), [isAdmin], [])
   const { data: materials, reload: reloadMaterials } = useApi(() => isAdmin ? adminApi.getMaterials() : api.getMaterials(), [isAdmin], [])
@@ -309,12 +341,22 @@ export default function Materi() {
       badge={`${matList.filter(m=>!m.deleted_at).length} items`}
       description={`${semList.length} semester · ${courseList.length} mata kuliah · Bahan perkuliahan, slide dosen, modul, dan arsip PDF.`}
       terminal={`ls -la ./semester-${semList.length}/ --total ${matList.filter(m=>!m.deleted_at).length}`}
-      actions={isAdmin && <button onClick={()=>setModal({type:'semester'})} style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'5px 12px', borderRadius:6, backgroundColor:'#238636', color:'#fff', border:'none', cursor:'pointer', fontSize:12, fontWeight:600 }}>+ Tambah Semester</button>}
+      actions={isAdmin && (
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <button onClick={handleEmbedAll} disabled={embedAll}
+            style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'5px 12px', borderRadius:6, backgroundColor: embedAll ? '#1C2128' : 'rgba(188,140,255,0.15)', color: embedAll ? '#8B949E' : '#BC8CFF', border:'1px solid rgba(188,140,255,0.3)', cursor: embedAll ? 'wait' : 'pointer', fontSize:12, fontWeight:600 }}>
+            <FiZap size={12} style={{ animation: embedAll ? 'spin 1s linear infinite' : 'none' }} />
+            {embedAll ? 'Embedding...' : '⚡ Embed Semua'}
+          </button>
+          <button onClick={()=>setModal({type:'semester'})} style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'5px 12px', borderRadius:6, backgroundColor:'#238636', color:'#fff', border:'none', cursor:'pointer', fontSize:12, fontWeight:600 }}>+ Tambah Semester</button>
+        </div>
+      )}
     >
       <div className="page-enter" style={{ display:'flex', flexDirection:'column', gap:28 }}>
 
       {semList.length > 0 && (
         <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
+          <style>{`@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }`}</style>
           <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
             <label style={{ fontSize:11.5, fontWeight:600, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.05em' }}>Semester</label>
             <select value={filterSem} onChange={e=>{setFilterSem(e.target.value); setFilterCourse('')}}
