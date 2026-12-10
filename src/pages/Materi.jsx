@@ -1,8 +1,10 @@
 ﻿import { useState, useMemo, useRef, useEffect } from 'react'
-import { FiBook, FiChevronDown, FiChevronRight, FiX, FiUploadCloud, FiFile, FiEye } from 'react-icons/fi'
+import { FiBook, FiChevronDown, FiChevronRight, FiX, FiUploadCloud, FiFile, FiEye, FiZap } from 'react-icons/fi'
 import { AdminAddButton, AdminActions, AdminDeleteModal } from '../components/AdminToolbar'
 import { useAuth } from '../contexts/AuthContext'
 import { useApi } from '../hooks/useApi'
+
+const AI_API = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
 import { adminApi, api } from '../utils/api'
 import DevHubPage, { DevBadge } from '../components/DevHubPage'
 
@@ -119,9 +121,38 @@ function FormModal({ title, fields, onSubmit, onClose, loading }) {
   )
 }
 
-function MaterialCard({ item, isAdmin, onEdit, onDelete, onTogglePublish }) {
+function MaterialCard({ item, isAdmin, onEdit, onDelete, onTogglePublish, courseName }) {
   const url = item.drive_view_url || ''
   const ext = item.mime_type && item.mime_type.includes('pdf') ? 'PDF' : item.mime_type && item.mime_type.includes('video') ? 'VID' : item.mime_type && item.mime_type.includes('word') ? 'DOC' : item.mime_type && item.mime_type.includes('presentation') ? 'PPT' : 'FILE'
+  const [embedding, setEmbedding] = useState(false)
+  const [embedDone, setEmbedDone] = useState(false)
+
+  async function handleEmbed(e) {
+    e.stopPropagation()
+    setEmbedding(true)
+    try {
+      const res = await fetch(`${AI_API}/ai/embed`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          item_id:   item.id,
+          item_type: 'materi',
+          title:     item.title || '',
+          content:   item.description || '',
+          drive_url: item.drive_view_url || '',
+          course:    courseName || '',
+          tags:      item.tags || '',
+        }),
+      })
+      const data = await res.json()
+      if (data.success) setEmbedDone(true)
+      else alert('Embed gagal: ' + (data.detail || JSON.stringify(data)))
+    } catch (err) {
+      alert('Embed error: ' + err.message)
+    }
+    setEmbedding(false)
+  }
+
   return (
     <div style={{ padding:'12px 14px', borderRadius:10, backgroundColor:'var(--bg-hover)', border:'1px solid var(--border)', display:'flex', alignItems:'center', gap:12 }}>
       <span style={{ fontSize:11, fontWeight:700, padding:'3px 7px', borderRadius:6, backgroundColor:'var(--accent-dim)', color:'var(--accent)', flexShrink:0 }}>{ext}</span>
@@ -131,6 +162,12 @@ function MaterialCard({ item, isAdmin, onEdit, onDelete, onTogglePublish }) {
       </div>
       <div style={{ display:'flex', gap:6, flexShrink:0, alignItems:'center' }}>
         {url && <a href={url} target="_blank" rel="noopener noreferrer" style={{ width:30, height:30, borderRadius:7, display:'flex', alignItems:'center', justifyContent:'center', backgroundColor:'var(--accent-dim)', color:'var(--accent)', textDecoration:'none' }} title="Lihat file"><FiEye size={13}/></a>}
+        {isAdmin && (
+          <button onClick={handleEmbed} disabled={embedding} title={embedDone ? 'Sudah di-embed ke AI' : 'Embed ke AI Vector Store'}
+            style={{ width:30, height:30, borderRadius:7, display:'flex', alignItems:'center', justifyContent:'center', backgroundColor: embedDone ? 'rgba(63,185,80,0.15)' : 'rgba(188,140,255,0.1)', color: embedDone ? '#3FB950' : '#BC8CFF', border: `1px solid ${embedDone ? 'rgba(63,185,80,0.3)' : 'rgba(188,140,255,0.3)'}`, cursor: embedding ? 'wait' : 'pointer', transition:'all 0.15s' }}>
+            <FiZap size={12} style={{ animation: embedding ? 'spin 1s linear infinite' : 'none' }} />
+          </button>
+        )}
         {isAdmin && <AdminActions small onEdit={()=>onEdit(item)} onDelete={()=>onDelete(item)} isPublished={item.is_published==='true'} onTogglePublish={onTogglePublish}/>}
       </div>
     </div>
@@ -155,7 +192,7 @@ function CourseAccordion({ course, materials, isOpen, onToggle, isAdmin, onUploa
       {isOpen && (
         <div style={{ padding:'16px 18px' }}>
           {materials.length===0?<p style={{ fontSize:13, color:'var(--text-muted)', textAlign:'center', padding:'20px 0' }}>{isAdmin?'Klik Upload untuk tambah materi.':'Belum ada materi.'}</p>
-          :<div style={{ display:'flex', flexDirection:'column', gap:8 }}>{materials.map(m=><MaterialCard key={m.id} item={m} isAdmin={isAdmin} onEdit={()=>onEditMaterial(m)} onDelete={()=>onDeleteMaterial(m)} onTogglePublish={()=>onToggleMaterial(m)}/>)}</div>}
+          :<div style={{ display:'flex', flexDirection:'column', gap:8 }}>{materials.map(m=><MaterialCard key={m.id} item={m} isAdmin={isAdmin} courseName={course.name} onEdit={()=>onEditMaterial(m)} onDelete={()=>onDeleteMaterial(m)} onTogglePublish={()=>onToggleMaterial(m)}/>)}</div>}
         </div>
       )}
     </div>

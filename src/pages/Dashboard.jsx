@@ -533,7 +533,6 @@ export default function Dashboard() {
 
       {/* Heatmap - gabungan reading sessions + aktivitas jadwal */}
       <Heatmap sessions={readingSessions} scheduleSlots={scheduleSlots} weeks={26} />
-      <Heatmap sessions={readingSessions} scheduleSlots={scheduleSlots} weeks={26} />
 
       {/* AI Agent Widget */}
       <AiWidget />

@@ -42,6 +42,7 @@ const Literasi           = lazy(() => import('./pages/Literasi'))
 const Search             = lazy(() => import('./pages/Search'))
 const Schedule = lazy(() => import('./pages/Schedule'))
 const Admin              = lazy(() => import('./pages/Admin'))
+const AdminAiSettings    = lazy(() => import('./pages/AdminAiSettings'))
 const Tools              = lazy(() => import('./pages/Tools'))
 const AiAgent            = lazy(() => import('./pages/AiAgent'))
 const AiChat             = lazy(() => import('./pages/AiChat'))
@@ -79,6 +80,7 @@ export default function App() {
                     <Route path="/search"                element={<Search />} />
                     <Route path="/jadwal" element={<Schedule />} />
                   <Route path="/admin"                 element={<Admin />} />
+                  <Route path="/admin/ai-settings"     element={<AdminAiSettings />} />
                   <Route path="/tools"                 element={<Tools />} />
                   <Route path="/ai"                    element={<AiAgent />} />
                   <Route path="/ai/:mode"              element={<AiChat />} />

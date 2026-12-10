@@ -168,7 +168,10 @@ function SidebarInner({ onClose, stats }) {
               <Shield size={13} style={{ color: '#58a6ff' }} />
               <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#e6edf3' }}>Admin Mode</span>
             </div>
-            <button onClick={handleLogout} style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#f85149', background: 'none', border: 'none', cursor: 'pointer' }}>exit</button>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <a href="/admin/ai-settings" onClick={e => { e.preventDefault(); window.location.href="/admin/ai-settings" }} style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11, color: "#BC8CFF", background: "none", border: "none", cursor: "pointer", textDecoration: "none" }}>🤖 AI</a>
+                <button onClick={handleLogout} style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11, color: "#f85149", background: "none", border: "none", cursor: "pointer" }}>exit</button>
+              </div>
           </div>
         </div>
       )}
@@ -366,3 +369,4 @@ export default function Layout({ children, stats }) {
     </div>
   )
 }
+
