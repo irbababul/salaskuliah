@@ -135,9 +135,36 @@ export default function AdminAiSettings() {
         .map(([k, v]) => `${k}: ${v.chunks || 0} chunks`)
         .join(', ')
       setToast(`✓ Index selesai — ${counts}`)
-      await fetchStatus()  // langsung refresh setelah index
+      await fetchStatus()
     } catch (e) {
       setToast('Index error: ' + e.message)
+    }
+    setIndexing('')
+    setTimeout(() => setToast(''), 5000)
+  }
+
+  async function handleReset(mode) {
+    if (!window.confirm(`Reset & hapus semua data ChromaDB untuk "${mode}"?\nData akan diindex ulang dari awal setelahnya.`)) return
+    setIndexing(`reset_${mode}`)
+    try {
+      // force: true → delete collection dulu, lalu index ulang
+      const res = await fetch(`${API_BASE}/ai/index`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, force: true }),
+      })
+      const data = await res.json()
+      const counts = Object.entries(data.results || {})
+        .map(([k, v]) => `${k}: ${v.chunks || 0} chunks`)
+        .join(', ')
+      setToast(`✓ Reset & index ulang selesai — ${counts}`)
+      // Clear embed cache di localStorage juga
+      if (mode === 'materi' || mode === 'both') {
+        localStorage.removeItem('ai_embedded_ids_v1')
+      }
+      await fetchStatus()
+    } catch (e) {
+      setToast('Reset error: ' + e.message)
     }
     setIndexing('')
     setTimeout(() => setToast(''), 5000)
@@ -289,6 +316,24 @@ export default function AdminAiSettings() {
               {indexing === mode ? 'Indexing...' : label}
             </button>
           ))}
+        </div>
+        <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #21262D' }}>
+          <p style={{ fontSize: 11, color: '#484F58', marginBottom: 10, fontFamily: 'JetBrains Mono, monospace' }}>
+            ⚠️ Reset akan <strong style={{ color: '#F85149' }}>menghapus semua data</strong> di ChromaDB lalu index ulang dari awal.
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            {[
+              { mode: 'materi',   label: '🗑️ Reset Materi' },
+              { mode: 'literasi', label: '🗑️ Reset Literasi' },
+              { mode: 'both',     label: '🗑️ Reset Semua' },
+            ].map(({ mode, label }) => (
+              <button key={mode} onClick={() => handleReset(mode)} disabled={!!indexing}
+                style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '7px 13px', borderRadius: 6, backgroundColor: 'rgba(248,81,73,0.08)', color: '#F85149', border: '1px solid rgba(248,81,73,0.25)', cursor: 'pointer', fontSize: 12, fontFamily: 'JetBrains Mono, monospace', fontWeight: 600, opacity: indexing ? 0.6 : 1 }}>
+                <FiRefreshCw size={12} style={{ animation: indexing === `reset_${mode}` ? 'spin 1s linear infinite' : 'none' }} />
+                {indexing === `reset_${mode}` ? 'Mereset...' : label}
+              </button>
+            ))}
+          </div>
         </div>
       </Section>
 
