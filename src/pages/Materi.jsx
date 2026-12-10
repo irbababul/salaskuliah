@@ -5,44 +5,6 @@ import { useAuth } from '../contexts/AuthContext'
 import { useApi } from '../hooks/useApi'
 
 const AI_API = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
-
-// ── Embed status cache ────────────────────────────────────────────────────────
-// Key: 'ai_embedded_ids' → Set of item IDs yang sudah ter-embed
-// Kalau Railway restart (ChromaDB kosong), semua status di-reset otomatis
-
-const EMBED_CACHE_KEY = 'ai_embedded_ids_v1'
-const EMBED_RESET_KEY = 'ai_embed_reset_at'
-
-function getEmbeddedIds() {
-  try { return new Set(JSON.parse(localStorage.getItem(EMBED_CACHE_KEY) || '[]')) }
-  catch { return new Set() }
-}
-function markEmbedded(id) {
-  const ids = getEmbeddedIds()
-  ids.add(String(id))
-  localStorage.setItem(EMBED_CACHE_KEY, JSON.stringify([...ids]))
-}
-function clearEmbeddedIds() {
-  localStorage.removeItem(EMBED_CACHE_KEY)
-}
-
-// Cek apakah ChromaDB masih punya data — kalau tidak, clear cache
-async function validateEmbedCache() {
-  try {
-    const res = await fetch(`${AI_API}/ai/status`, { signal: AbortSignal.timeout(5000) })
-    const data = await res.json()
-    const count = (data.collections?.materi?.count || 0)
-    if (count === 0) {
-      // ChromaDB kosong (habis restart) — reset semua status hijau
-      clearEmbeddedIds()
-      localStorage.setItem(EMBED_RESET_KEY, Date.now().toString())
-      return false
-    }
-    return true
-  } catch {
-    return true // Kalau gagal cek, biarkan saja
-  }
-}
 import { adminApi, api } from '../utils/api'
 import DevHubPage, { DevBadge } from '../components/DevHubPage'
 
@@ -163,18 +125,7 @@ function MaterialCard({ item, isAdmin, onEdit, onDelete, onTogglePublish, course
   const url = item.drive_view_url || ''
   const ext = item.mime_type && item.mime_type.includes('pdf') ? 'PDF' : item.mime_type && item.mime_type.includes('video') ? 'VID' : item.mime_type && item.mime_type.includes('word') ? 'DOC' : item.mime_type && item.mime_type.includes('presentation') ? 'PPT' : 'FILE'
   const [embedding, setEmbedding] = useState(false)
-  // Baca status dari localStorage — tetap hijau setelah refresh
-  const [embedDone, setEmbedDone] = useState(() => getEmbeddedIds().has(String(item.id)))
-
-  // Kalau ada reset (Railway restart), embedDone akan false karena cache dibersihkan
-  useEffect(() => {
-    const resetAt = localStorage.getItem(EMBED_RESET_KEY)
-    if (resetAt) {
-      setEmbedDone(false)
-    } else {
-      setEmbedDone(getEmbeddedIds().has(String(item.id)))
-    }
-  }, [item.id])
+  const [embedDone, setEmbedDone] = useState(false)
 
   async function handleEmbed(e) {
     e.stopPropagation()
@@ -194,14 +145,8 @@ function MaterialCard({ item, isAdmin, onEdit, onDelete, onTogglePublish, course
         }),
       })
       const data = await res.json()
-      if (data.success) {
-        markEmbedded(item.id)
-        // Hapus reset flag kalau ada
-        localStorage.removeItem(EMBED_RESET_KEY)
-        setEmbedDone(true)
-      } else {
-        alert('Embed gagal: ' + (data.detail || JSON.stringify(data)))
-      }
+      if (data.success) setEmbedDone(true)
+      else alert('Embed gagal: ' + (data.detail || JSON.stringify(data)))
     } catch (err) {
       alert('Embed error: ' + err.message)
     }
@@ -264,43 +209,6 @@ export default function Materi() {
   const [filterSem, setFilterSem] = useState('')
   const [filterCourse, setFilterCourse] = useState('')
 
-  // Validasi embed cache saat halaman load — kalau Railway restart, otomatis clear
-  useEffect(() => {
-    if (isAdmin) validateEmbedCache()
-  }, [isAdmin])
-
-  const [embedAll, setEmbedAll] = useState(false) // loading state untuk embed all
-  const [embedAllDone, setEmbedAllDone] = useState(false)
-
-  async function handleEmbedAll() {
-    if (!window.confirm('Embed semua materi ke AI? Proses ini akan membaca ulang semua data dari Sheets + Drive.')) return
-    setEmbedAll(true)
-    setEmbedAllDone(false)
-    try {
-      const res = await fetch(`${AI_API}/ai/index`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'materi', force: false }),
-      })
-      const data = await res.json()
-      if (data.success) {
-        // Tandai semua materi sebagai ter-embed
-        const mats = matList.filter(m => !m.deleted_at)
-        mats.forEach(m => markEmbedded(m.id))
-        localStorage.removeItem(EMBED_RESET_KEY)
-        setEmbedAllDone(true)
-        // Force re-render cards dengan trigger kecil
-        setTimeout(() => setEmbedAllDone(false), 100)
-        alert(`✓ Selesai! ${data.results?.materi?.chunks || 0} chunks di-embed ke AI.`)
-      } else {
-        alert('Gagal: ' + JSON.stringify(data))
-      }
-    } catch (e) {
-      alert('Error: ' + e.message)
-    }
-    setEmbedAll(false)
-  }
-
   const { data: semesters, reload: reloadSems }      = useApi(() => isAdmin ? adminApi.getSemesters() : api.getSemesters(), [isAdmin], [])
   const { data: courses,   reload: reloadCourses }   = useApi(() => isAdmin ? adminApi.getCourses() : api.getCourses(), [isAdmin], [])
   const { data: materials, reload: reloadMaterials } = useApi(() => isAdmin ? adminApi.getMaterials() : api.getMaterials(), [isAdmin], [])
@@ -341,22 +249,12 @@ export default function Materi() {
       badge={`${matList.filter(m=>!m.deleted_at).length} items`}
       description={`${semList.length} semester · ${courseList.length} mata kuliah · Bahan perkuliahan, slide dosen, modul, dan arsip PDF.`}
       terminal={`ls -la ./semester-${semList.length}/ --total ${matList.filter(m=>!m.deleted_at).length}`}
-      actions={isAdmin && (
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button onClick={handleEmbedAll} disabled={embedAll}
-            style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'5px 12px', borderRadius:6, backgroundColor: embedAll ? '#1C2128' : 'rgba(188,140,255,0.15)', color: embedAll ? '#8B949E' : '#BC8CFF', border:'1px solid rgba(188,140,255,0.3)', cursor: embedAll ? 'wait' : 'pointer', fontSize:12, fontWeight:600 }}>
-            <FiZap size={12} style={{ animation: embedAll ? 'spin 1s linear infinite' : 'none' }} />
-            {embedAll ? 'Embedding...' : '⚡ Embed Semua'}
-          </button>
-          <button onClick={()=>setModal({type:'semester'})} style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'5px 12px', borderRadius:6, backgroundColor:'#238636', color:'#fff', border:'none', cursor:'pointer', fontSize:12, fontWeight:600 }}>+ Tambah Semester</button>
-        </div>
-      )}
+      actions={isAdmin && <button onClick={()=>setModal({type:'semester'})} style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'5px 12px', borderRadius:6, backgroundColor:'#238636', color:'#fff', border:'none', cursor:'pointer', fontSize:12, fontWeight:600 }}>+ Tambah Semester</button>}
     >
       <div className="page-enter" style={{ display:'flex', flexDirection:'column', gap:28 }}>
 
       {semList.length > 0 && (
         <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
-          <style>{`@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }`}</style>
           <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
             <label style={{ fontSize:11.5, fontWeight:600, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.05em' }}>Semester</label>
             <select value={filterSem} onChange={e=>{setFilterSem(e.target.value); setFilterCourse('')}}
