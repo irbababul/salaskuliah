@@ -6,6 +6,38 @@ import { useAuth } from '../contexts/AuthContext'
 
 const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
 
+/* ── API Status Bar ──────────────────────────────────────────────────────── */
+function ApiStatusBar({ apiBase }) {
+  const [status, setStatus] = useState(null)
+  useEffect(() => {
+    fetch(`${apiBase}/ai/status`, { signal: AbortSignal.timeout(8000) })
+      .then(r => r.json())
+      .then(d => setStatus(d))
+      .catch(() => setStatus(null))
+  }, [apiBase])
+
+  if (!status) return (
+    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+      <span style={{ color: '#484F58' }}>●</span> Mengecek API...
+    </span>
+  )
+
+  const llmLabel = status.llm === '9router' ? '9router' : status.llm === 'gemini' ? 'Gemini' : 'Unknown'
+  const isReady  = status.ready
+
+  return (
+    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <span style={{ color: isReady ? '#3FB950' : '#F85149' }}>
+        {isReady ? '✓' : '✗'}
+      </span>
+      <span style={{ color: isReady ? '#3FB950' : '#F85149' }}>Ready</span>
+      <span style={{ color: '#484F58' }}>–</span>
+      <span style={{ color: '#8B949E' }}>{llmLabel}</span>
+      {status.tavily && <><span style={{ color: '#484F58' }}>·</span><span style={{ color: '#8B949E' }}>Tavily ✓</span></>}
+    </span>
+  )
+}
+
 const AGENT_META = {
   materi: {
     icon: '🎓', name: 'Asisten Akademik', color: '#58A6FF',
@@ -285,7 +317,7 @@ export default function AiChat() {
             </button>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#484F58' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ color: '#3FB950' }}>&#9679;</span> Gemini Flash &middot; Gratis</span>
+            <ApiStatusBar apiBase={API_BASE} />
             <span>5 pesan terakhir dikirim &middot; Hemat token</span>
           </div>
         </div>
