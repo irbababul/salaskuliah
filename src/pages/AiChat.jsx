@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown } from 'react-icons/fi'
+import ReactMarkdown from 'react-markdown'
 import { adminApi } from '../utils/api'
 import { useAuth } from '../contexts/AuthContext'
 
@@ -256,8 +257,14 @@ export default function AiChat() {
                 {msg.role === 'user' ? 'SL' : meta.icon}
               </div>
               <div>
-                <div style={{ padding: '10px 12px', borderRadius: msg.role === 'user' ? '8px 8px 2px 8px' : '8px 8px 8px 2px', backgroundColor: msg.role === 'user' ? 'rgba(88,166,255,0.08)' : '#1C2128', border: `1px solid ${msg.role === 'user' ? 'rgba(88,166,255,0.15)' : '#30363D'}`, fontSize: 13, color: '#E6EDF3', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
-                  {msg.content}
+                <div style={{ padding: '10px 12px', borderRadius: msg.role === 'user' ? '8px 8px 2px 8px' : '8px 8px 8px 2px', backgroundColor: msg.role === 'user' ? 'rgba(88,166,255,0.08)' : '#1C2128', border: `1px solid ${msg.role === 'user' ? 'rgba(88,166,255,0.15)' : '#30363D'}`, fontSize: 13, color: '#E6EDF3', lineHeight: 1.6 }}>
+                  {msg.role === 'user' ? (
+                    <span style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</span>
+                  ) : (
+                    <div className="ai-markdown">
+                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    </div>
+                  )}
                 </div>
                 {msg.sources?.length > 0 && (
                   <div style={{ marginTop: 5, display: 'flex', flexWrap: 'wrap', gap: 5 }}>
@@ -337,6 +344,46 @@ export default function AiChat() {
 
       <style>{`
         @keyframes blink { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+        .ai-markdown { font-size: 13px; color: #E6EDF3; line-height: 1.7; }
+        .ai-markdown p { margin: 0 0 8px 0; }
+        .ai-markdown p:last-child { margin-bottom: 0; }
+        .ai-markdown h1,.ai-markdown h2,.ai-markdown h3 {
+          color: #E6EDF3; font-family: 'JetBrains Mono', monospace;
+          margin: 12px 0 6px 0; font-size: 13px; font-weight: 700;
+          border-bottom: 1px solid #21262D; padding-bottom: 4px;
+        }
+        .ai-markdown h3 { border-bottom: none; font-size: 12px; color: #8B949E; }
+        .ai-markdown strong { color: #58A6FF; font-weight: 600; }
+        .ai-markdown em { color: #BC8CFF; font-style: italic; }
+        .ai-markdown ul,.ai-markdown ol { margin: 4px 0 8px 0; padding-left: 18px; }
+        .ai-markdown li { margin-bottom: 3px; }
+        .ai-markdown code {
+          background: #0D1117; border: 1px solid #21262D;
+          border-radius: 4px; padding: 1px 5px;
+          font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #79C0FF;
+        }
+        .ai-markdown pre {
+          background: #0D1117; border: 1px solid #21262D;
+          border-radius: 6px; padding: 10px 12px; margin: 8px 0;
+          overflow-x: auto;
+        }
+        .ai-markdown pre code {
+          background: none; border: none; padding: 0;
+          font-size: 12px; color: #E6EDF3; line-height: 1.6;
+        }
+        .ai-markdown blockquote {
+          border-left: 3px solid #30363D; margin: 6px 0;
+          padding: 4px 10px; color: #8B949E; font-style: italic;
+        }
+        .ai-markdown table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 12px; }
+        .ai-markdown th,.ai-markdown td {
+          border: 1px solid #21262D; padding: 5px 8px; text-align: left;
+        }
+        .ai-markdown th { background: #1C2128; color: #8B949E; font-weight: 600; }
+        .ai-markdown hr { border: none; border-top: 1px solid #21262D; margin: 10px 0; }
+        .ai-markdown a { color: #58A6FF; text-decoration: none; }
+        .ai-markdown a:hover { text-decoration: underline; }
       `}</style>
     </div>
   )
