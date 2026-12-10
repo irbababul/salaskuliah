@@ -13,7 +13,7 @@ const TYPE_TABS = [
   { key: 'article', label: 'Artikel',icon: FiBookOpen, color: 'var(--success)' },
 ]
 
-/* â”€â”€â”€ Form Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* â--â--â-- Form Modal â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â-- */
 function LitModal({ data, onSubmit, onClose, loading }) {
   const [form, setForm] = useState({
     title: data?.title || '', author: data?.author || '', year: data?.year || '',
@@ -80,7 +80,7 @@ function LitModal({ data, onSubmit, onClose, loading }) {
   )
 }
 
-/* â”€â”€â”€ Lit Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* â--â--â-- Lit Card â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â-- */
 function LitCard({ item, isAdmin, onEdit, onDelete }) {
   const tags = item.tags ? item.tags.split(',').filter(Boolean) : []
   const hasUrl = item.drive_view_url || item.source_url
@@ -122,7 +122,7 @@ function LitCard({ item, isAdmin, onEdit, onDelete }) {
   )
 }
 
-/* â”€â”€â”€ Main Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* â--â--â-- Main Page â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â-- */
 export default function Literasi() {
   const { isAdmin } = useAuth()
   const [activeTab, setActiveTab] = useState('all')

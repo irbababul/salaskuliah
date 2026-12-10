@@ -391,9 +391,9 @@ function TugasItem({ item, isOpen, onToggle, isAdmin, onEdit, onDelete, onReload
   )
 }
 
-/* ═══════════════════════════════════════════════════════════
-   TUGAS DASHBOARD — Task Priority Command Center
-═══════════════════════════════════════════════════════════ */
+/* ===========================================================
+   TUGAS DASHBOARD - Task Priority Command Center
+=========================================================== */
 
 const PRIORITY_META = {
   P0: { label: 'P0 &bull; CRITICAL', color: '#F85149', bg: 'rgba(248,81,73,0.12)', border: 'rgba(248,81,73,0.3)', bl: '4px solid #F85149' },
@@ -963,12 +963,12 @@ export default function Tugas() {
         </div>
       </div>
 
-      {/* ── Dashboard view ── */}
+      {/* -- Dashboard view -- */}
       {pageView === 'dashboard' && (
         <TugasDashboard allItems={allItems} courseList={courseList} semList={semList} isAdmin={isAdmin} onReload={reload} />
       )}
 
-      {/* ── Semester list view ── */}
+      {/* -- Semester list view -- */}
       {pageView === 'semester' && (<>
 
       {/* Filter bar */}

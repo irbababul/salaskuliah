@@ -9,7 +9,7 @@ import { adminApi, api } from '../utils/api'
 import MarkdownTextarea from '../reading/components/MarkdownTextarea'
 import DevHubPage from '../components/DevHubPage'
 
-/* â”€â”€â”€ Form Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* â--â--â-- Form Modal â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â-- */
 function NoteModal({ data, courses, semesters, onSubmit, onClose, loading }) {
   const [form, setForm] = useState({
     title: data?.title || '', content: data?.content || '',
@@ -71,7 +71,7 @@ function NoteModal({ data, courses, semesters, onSubmit, onClose, loading }) {
   )
 }
 
-/* â”€â”€â”€ Markdown renderer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* â--â--â-- Markdown renderer â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â-- */
 const mdComponents = {
   h1: ({children}) => <h1 style={{fontSize:16,fontWeight:700,color:'var(--text-primary)',margin:'8px 0 3px',lineHeight:1.3}}>{children}</h1>,
   h2: ({children}) => <h2 style={{fontSize:14.5,fontWeight:700,color:'var(--text-primary)',margin:'6px 0 2px',lineHeight:1.3}}>{children}</h2>,
@@ -106,7 +106,7 @@ function MarkdownContent({ content, clamp }) {
   )
 }
 
-/* â”€â”€â”€ Note Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* â--â--â-- Note Card â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â-- */
 function NoteCard({ note, isOpen, onToggle, isAdmin, onEdit, onDelete, onReload }) {
   const tags = note.tags ? note.tags.split(',').filter(Boolean) : []
   return (
@@ -149,7 +149,7 @@ function NoteCard({ note, isOpen, onToggle, isAdmin, onEdit, onDelete, onReload 
   )
 }
 
-/* â”€â”€â”€ Main Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* â--â--â-- Main Page â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â--â-- */
 export default function Catatan() {
   const { isAdmin } = useAuth()
   const [search, setSearch] = useState('')

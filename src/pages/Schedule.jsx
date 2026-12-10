@@ -2,6 +2,7 @@
 import { FiBook, FiEdit3, FiUsers, FiCoffee, FiCheckSquare, FiPlus, FiX, FiEdit2, FiTrash2, FiSettings, FiCalendar } from 'react-icons/fi'
 import { api, adminApi } from '../utils/api'
 import DevHubPage from '../components/DevHubPage'
+import { useAuth } from '../contexts/AuthContext'
 
 const HARI_LIST = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu']
 
@@ -192,6 +193,7 @@ function AktivitasModal({ slot, onSave, onClose }) {
 
 // ?? Main ??????????????????????????????????????????????????????
 export default function Schedule() {
+  const { isAdmin } = useAuth()
   const dayIdx = new Date().getDay()
   const today = HARI_LIST[dayIdx === 0 ? 6 : dayIdx - 1]
   const [activeDay, setActiveDay] = useState(today)
@@ -211,7 +213,7 @@ export default function Schedule() {
           api.getScheduleKuliah().catch(()=>({data:[]})),
         ])
 
-        // ── PULL: Sheets → state ──
+        // -- PULL: Sheets → state --
         if (slotsRes.data?.length > 0) {
           const byDay = {}
           slotsRes.data.forEach(s => {
@@ -372,9 +374,11 @@ export default function Schedule() {
             <button onClick={()=>setTab('jadwal')} style={{padding:'8px 16px',borderRadius:8,border:'2px solid',borderColor:tab==='jadwal'?'var(--accent)':'var(--border)',backgroundColor:tab==='jadwal'?'var(--accent-dim)':'var(--bg-card)',color:tab==='jadwal'?'var(--accent)':'var(--text-secondary)',cursor:'pointer',fontSize:13.5,fontWeight:500}}>
               Jadwal
             </button>
-            <button onClick={()=>setTab('matkul')} style={{padding:'8px 16px',borderRadius:8,border:'2px solid',borderColor:tab==='matkul'?'var(--warning)':'var(--border)',backgroundColor:tab==='matkul'?'var(--warning-dim)':'var(--bg-card)',color:tab==='matkul'?'var(--warning)':'var(--text-secondary)',cursor:'pointer',fontSize:13.5,fontWeight:500,display:'flex',alignItems:'center',gap:6}}>
-              <FiSettings size={14}/> Kelola Jadwal Kuliah
-            </button>
+            {isAdmin && (
+              <button onClick={()=>setTab('matkul')} style={{padding:'8px 16px',borderRadius:8,border:'2px solid',borderColor:tab==='matkul'?'var(--warning)':'var(--border)',backgroundColor:tab==='matkul'?'var(--warning-dim)':'var(--bg-card)',color:tab==='matkul'?'var(--warning)':'var(--text-secondary)',cursor:'pointer',fontSize:13.5,fontWeight:500,display:'flex',alignItems:'center',gap:6}}>
+                <FiSettings size={14}/> Kelola Jadwal Kuliah
+              </button>
+            )}
           </>
         }
       >
@@ -384,9 +388,11 @@ export default function Schedule() {
         <div style={{display:'flex',flexDirection:'column',gap:16}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
             <p style={{fontSize:14,color:'var(--text-secondary)'}}>Atur jadwal kuliah semester ini. Data tersimpan ke server.</p>
-            <button onClick={()=>setKuliahModal({})} style={{height:34,padding:'0 14px',borderRadius:8,border:'none',background:'var(--accent)',color:'#fff',fontSize:13,fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',gap:6}}>
-              <FiPlus size={13}/> Tambah
-            </button>
+            {isAdmin && (
+              <button onClick={()=>setKuliahModal({})} style={{height:34,padding:'0 14px',borderRadius:8,border:'none',background:'var(--accent)',color:'#fff',fontSize:13,fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',gap:6}}>
+                <FiPlus size={13}/> Tambah
+              </button>
+            )}
           </div>
           {HARI_LIST.map(h=>{
             const mk=kuliah.filter(k=>k.hari===h)
@@ -401,8 +407,8 @@ export default function Schedule() {
                         <p style={{fontSize:13,fontWeight:600,color:'var(--text-primary)'}}>{k.nama} <span style={{fontSize:11,color:'#8b949e',fontWeight:400}}>({k.kode})</span></p>
                         <p style={{fontSize:11.5,color:'var(--text-muted)',marginTop:2}}>{k.mulai} - {k.selesai} &middot; {k.ruang}</p>
                       </div>
-                      <button onClick={()=>setKuliahModal(k)} style={{width:28,height:28,borderRadius:7,border:'none',backgroundColor:'var(--bg-hover)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)'}}><FiEdit2 size={13}/></button>
-                      <button onClick={()=>handleDelKuliah(k.id)} style={{width:28,height:28,borderRadius:7,border:'none',backgroundColor:'rgba(239,68,68,0.1)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'#ef4444'}}><FiTrash2 size={13}/></button>
+                      {isAdmin && <button onClick={()=>setKuliahModal(k)} style={{width:28,height:28,borderRadius:7,border:'none',backgroundColor:'var(--bg-hover)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)'}}><FiEdit2 size={13}/></button>}
+                      {isAdmin && <button onClick={()=>handleDelKuliah(k.id)} style={{width:28,height:28,borderRadius:7,border:'none',backgroundColor:'rgba(239,68,68,0.1)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'#ef4444'}}><FiTrash2 size={13}/></button>}
                     </div>
                   ))}
                 </div>
@@ -472,14 +478,16 @@ export default function Schedule() {
                 <p style={{fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.05em',color:'var(--text-muted)',marginBottom:2}}>AKTIVITAS</p>
                 <h2 style={{fontSize:14,fontWeight:600,color:'var(--text-primary)'}}>{activeDay} {totalAkt>0&&<span style={{fontSize:12,fontWeight:400,color:'var(--text-muted)'}}>({fmt(totalAkt)})</span>}</h2>
               </div>
-              <button onClick={()=>setActModal({})} style={{height:30,padding:'0 10px',borderRadius:8,border:'none',backgroundColor:'var(--accent)',color:'#fff',fontSize:12.5,fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',gap:5}}>
-                <FiPlus size={13}/> Tambah
-              </button>
+              {isAdmin && (
+                <button onClick={()=>setActModal({})} style={{height:30,padding:'0 10px',borderRadius:8,border:'none',backgroundColor:'var(--accent)',color:'#fff',fontSize:12.5,fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',gap:5}}>
+                  <FiPlus size={13}/> Tambah
+                </button>
+              )}
             </div>
             {slotsHari.length===0?(
               <div style={{textAlign:'center',padding:'20px 0'}}>
                 <p style={{fontSize:13,color:'var(--text-muted)',marginBottom:8}}>Belum ada aktivitas</p>
-                <button onClick={()=>setActModal({})} style={{padding:'6px 14px',borderRadius:8,border:'1px solid var(--accent)',backgroundColor:'var(--accent-dim)',color:'var(--accent)',fontSize:12.5,cursor:'pointer'}}>+ Tambah</button>
+                {isAdmin && <button onClick={()=>setActModal({})} style={{padding:'6px 14px',borderRadius:8,border:'1px solid var(--accent)',backgroundColor:'var(--accent-dim)',color:'var(--accent)',fontSize:12.5,cursor:'pointer'}}>+ Tambah</button>}
               </div>
             ):(
               <div style={{display:'flex',flexDirection:'column',gap:7}}>
@@ -496,8 +504,8 @@ export default function Schedule() {
                         <p style={{fontSize:11.5,color:'var(--text-muted)'}}>{s.mulai} - {s.selesai}{s.catatan?' - '+s.catatan:''}</p>
                       </div>
                       <div style={{display:'flex',gap:4,flexShrink:0}}>
-                        <button onClick={()=>setActModal({idx:i,slot:s})} style={{width:26,height:26,borderRadius:6,border:'none',backgroundColor:'var(--bg-hover)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)'}}><FiEdit2 size={12}/></button>
-                        <button onClick={()=>handleDelAkt(i)} style={{width:26,height:26,borderRadius:6,border:'none',backgroundColor:'rgba(239,68,68,0.1)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'#ef4444'}}><FiTrash2 size={12}/></button>
+                        {isAdmin && <button onClick={()=>setActModal({idx:i,slot:s})} style={{width:26,height:26,borderRadius:6,border:'none',backgroundColor:'var(--bg-hover)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)'}}><FiEdit2 size={12}/></button>}
+                        {isAdmin && <button onClick={()=>handleDelAkt(i)} style={{width:26,height:26,borderRadius:6,border:'none',backgroundColor:'rgba(239,68,68,0.1)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'#ef4444'}}><FiTrash2 size={12}/></button>}
                       </div>
                     </div>
                   )
@@ -537,8 +545,8 @@ export default function Schedule() {
         )}
       </>)}
 
-      {actModal&&<AktivitasModal slot={actModal.slot} onSave={handleSaveAkt} onClose={()=>setActModal(null)}/>}
-      {kuliahModal&&<KuliahModal item={kuliahModal.id?kuliahModal:null} onSave={handleSaveKuliah} onClose={()=>setKuliahModal(null)}/>}
+      {isAdmin && actModal&&<AktivitasModal slot={actModal.slot} onSave={handleSaveAkt} onClose={()=>setActModal(null)}/>}
+      {isAdmin && kuliahModal&&<KuliahModal item={kuliahModal.id?kuliahModal:null} onSave={handleSaveKuliah} onClose={()=>setKuliahModal(null)}/>}
       </DevHubPage>
     </div>
   )

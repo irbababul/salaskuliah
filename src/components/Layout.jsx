@@ -20,7 +20,7 @@ function useIsMobile(breakpoint = 768) {
   return isMobile
 }
 
-/* ─── Nav config ─────────────────────────────────────────────── */
+/* --- Nav config ----------------------------------------------- */
 const akademikNav = [
   { to: '/',         icon: LayoutDashboard, label: 'Dashboard',     kbd: 'G D' },
   { to: '/materi',   icon: FolderGit2,      label: 'Materi Kuliah', countKey: 'materials' },
@@ -45,7 +45,7 @@ const readingNav = [
   { to: '/reading/reports',      icon: TrendingUp, label: 'Reports',         sub: true },
 ]
 
-/* ─── Single nav item ─────────────────────────────────────────── */
+/* --- Single nav item ------------------------------------------- */
 function SideNavItem({ to, icon: Icon, label, kbd, countVal, urgent, iconColor, dot, sub, exact = false }) {
   return (
     <NavLink to={to} end={exact} style={{ textDecoration: 'none' }}>
@@ -86,7 +86,7 @@ function SideNavItem({ to, icon: Icon, label, kbd, countVal, urgent, iconColor, 
   )
 }
 
-/* ─── Collapsible section ─────────────────────────────────────── */
+/* --- Collapsible section --------------------------------------- */
 function NavSection({ title, children, defaultOpen = true, accentColor, isActive }) {
   const [open, setOpen] = useState(defaultOpen || isActive)
   useEffect(() => { if (isActive) setOpen(true) }, [isActive])
@@ -107,7 +107,7 @@ function NavSection({ title, children, defaultOpen = true, accentColor, isActive
   )
 }
 
-/* ─── Sidebar inner ───────────────────────────────────────────── */
+/* --- Sidebar inner --------------------------------------------- */
 function SidebarInner({ onClose, stats }) {
   const location = useLocation()
   const navigate = useNavigate()
@@ -178,7 +178,7 @@ function SidebarInner({ onClose, stats }) {
   )
 }
 
-/* ─── Top command bar ─────────────────────────────────────────── */
+/* --- Top command bar ------------------------------------------- */
 const PAGE_LABELS = {
   '/': 'dashboard', '/materi': 'materi-kuliah', '/tugas': 'daftar-tugas',
   '/catatan': 'catatan-akademik', '/literasi': 'literasi-jurnal',
@@ -213,7 +213,7 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed, isMobile }) {
       padding: '0 16px', height: 49,
       display: 'flex', alignItems: 'center', gap: 10,
     }}>
-      {/* Satu tombol — hamburger di mobile, collapse di desktop */}
+      {/* Satu tombol - hamburger di mobile, collapse di desktop */}
       {isMobile ? (
         <button onClick={onMenuOpen} style={{
           padding: 6, borderRadius: 6, border: '1px solid #30363d',
@@ -251,7 +251,7 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed, isMobile }) {
 
       <div style={{ flex: 1 }} />
 
-      {/* Search — hanya desktop */}
+      {/* Search - hanya desktop */}
       {!isMobile && (
         <button onClick={() => navigate('/search')} style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
@@ -272,7 +272,7 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed, isMobile }) {
         </button>
       )}
 
-      {/* New — hanya desktop */}
+      {/* New - hanya desktop */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         {!isMobile && (
           <Link to="/catatan" style={{ textDecoration: 'none' }}>
@@ -306,7 +306,7 @@ function TopBar({ onMenuOpen, onSidebarToggle, sidebarCollapsed, isMobile }) {
   )
 }
 
-/* ─── Root Layout ─────────────────────────────────────────────── */
+/* --- Root Layout ----------------------------------------------- */
 export default function Layout({ children, stats }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sk-sidebar-collapsed') === '1')

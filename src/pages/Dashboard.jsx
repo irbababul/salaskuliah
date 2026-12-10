@@ -5,9 +5,9 @@ import { useAuth } from '../contexts/AuthContext'
 import { useApi } from '../hooks/useApi'
 import { api } from '../utils/api'
 import { useReading } from '../reading/ReadingContext'
-/* ══════════════════════════════════════════════════════════════
+/* ==============================================================
    TYPEWRITER
-══════════════════════════════════════════════════════════════ */
+============================================================== */
 const TW_COMMANDS = [
   'git status --branch semester-8',
   'syncing materi_kuliah... [DONE]',
@@ -57,9 +57,9 @@ function Typewriter({ stats }) {
   )
 }
 
-/* ══════════════════════════════════════════════════════════════
-   HEATMAP — gabungan reading sessions + aktivitas jadwal
-══════════════════════════════════════════════════════════════ */
+/* ==============================================================
+   HEATMAP - gabungan reading sessions + aktivitas jadwal
+============================================================== */
 const HEAT_LEVELS = ['#0F1B2A', '#0E4429', '#006D32', '#26A641', '#39D353']
 const HEAT_BORDER = ['1px solid #21262D', 'none', 'none', 'none', 'none']
 
@@ -167,9 +167,9 @@ function Heatmap({ sessions = [], scheduleSlots = {}, weeks = 26 }) {
   )
 }
 
-/* ══════════════════════════════════════════════════════════════
+/* ==============================================================
    REPO CARD
-══════════════════════════════════════════════════════════════ */
+============================================================== */
 function RepoCard({ to, icon: Icon, iconColor = '#8b949e', name, badge, badgeStyle, description, dotColor, tag1, tag2 }) {
   const [hovered, setHovered] = useState(false)
   return (
@@ -207,9 +207,9 @@ function RepoCard({ to, icon: Icon, iconColor = '#8b949e', name, badge, badgeSty
   )
 }
 
-/* ══════════════════════════════════════════════════════════════
+/* ==============================================================
    DEADLINE ITEM
-══════════════════════════════════════════════════════════════ */
+============================================================== */
 function DeadlineItem({ item, isLast }) {
   const [closed, setClosed] = useState(false)
   const daysLeft = item.due_date ? Math.ceil((new Date(item.due_date) - Date.now()) / 86400000) : null
@@ -273,9 +273,9 @@ function DeadlineItem({ item, isLast }) {
   )
 }
 
-/* ══════════════════════════════════════════════════════════════
+/* ==============================================================
    TERMINAL WIDGET
-══════════════════════════════════════════════════════════════ */
+============================================================== */
 const CODE_SNIPPETS = [
   `await study.loadMateri({ semester: 8 });\nawait tasks.prioritize({ deadline: "< 7d" });\nconsole.log("Target: Cumlaude 2026");`,
   `const progress = readingTracker.getStats();\nif (progress.pagesToday >= 20) streak.increment();\nreturn { status: "ON_TRACK", focus: "100%" };`,
@@ -346,9 +346,9 @@ function TerminalWidget({ schedule }) {
   )
 }
 
-/* ══════════════════════════════════════════════════════════════
-   READING TRACKER BAR — data nyata dari ReadingContext
-══════════════════════════════════════════════════════════════ */
+/* ==============================================================
+   READING TRACKER BAR - data nyata dari ReadingContext
+============================================================== */
 function ReadingBar({ readingBooks }) {
   const [hovered, setHovered] = useState(false)
   // Prioritas: sedang dibaca, lalu buku pertama
@@ -406,9 +406,9 @@ function ReadingBar({ readingBooks }) {
   )
 }
 
-/* ══════════════════════════════════════════════════════════════
+/* ==============================================================
    MAIN DASHBOARD
-══════════════════════════════════════════════════════════════ */
+============================================================== */
 export default function Dashboard() {
   const { isAdmin } = useAuth()
   const { data: dashData, loading, error } = useApi(() => api.getDashboard(), [], [])
@@ -470,7 +470,7 @@ export default function Dashboard() {
           <Typewriter stats={stats} />
         </div>
 
-        {/* Stats pills — desktop: sebelah kanan judul | mobile: di bawah (flex-wrap) */}
+        {/* Stats pills - desktop: sebelah kanan judul | mobile: di bawah (flex-wrap) */}
         <div style={{
           display: 'grid', gridTemplateColumns: 'repeat(5,1fr)',
           borderRadius: 6, border: '1px solid #30363d',
@@ -495,10 +495,10 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Heatmap — gabungan reading sessions + aktivitas jadwal */}
+      {/* Heatmap - gabungan reading sessions + aktivitas jadwal */}
       <Heatmap sessions={readingSessions} scheduleSlots={scheduleSlots} weeks={26} />
 
-      {/* Main workspace — responsif di mobile */}
+      {/* Main workspace - responsif di mobile */}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 20 }} className="dashboard-grid">
         <style>{`
           @media (min-width: 1024px) {
@@ -557,7 +557,7 @@ export default function Dashboard() {
             />
           </div>
 
-          {/* Reading tracker bar — data nyata */}
+          {/* Reading tracker bar - data nyata */}
           <ReadingBar readingBooks={readingBooks} />
         </div>
 
@@ -593,7 +593,7 @@ export default function Dashboard() {
   )
 }
 
-/* ── Icon helpers ── */
+/* -- Icon helpers -- */
 function FileCode2Icon({ size, style }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
