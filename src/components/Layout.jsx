@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from 'react'
+import AiFloatingButton from './AiFloatingButton'
 import { NavLink, useLocation, useNavigate, Link } from 'react-router-dom'
 import {
   LayoutDashboard, FolderGit2, GitPullRequest, FileCode2, BookMarked,
@@ -366,7 +367,10 @@ export default function Layout({ children, stats }) {
           {children}
         </main>
       </div>
+      {/* Floating AI button — muncul kalau ada sesi di-minimize */}
+      <AiFloatingButton />
     </div>
   )
 }
+
 

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown } from 'react-icons/fi'
+import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus } from 'react-icons/fi'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
@@ -8,6 +8,7 @@ import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
 import { adminApi } from '../utils/api'
 import { useAuth } from '../contexts/AuthContext'
+import { saveMinimizedSession, loadMinimizedSession, clearMinimizedSession } from '../components/AiFloatingButton'
 
 const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
 
@@ -106,16 +107,23 @@ export default function AiChat() {
   const { isAdmin } = useAuth()
   const meta = AGENT_META[mode] || AGENT_META.materi
 
-  const [messages, setMessages]       = useState([
-    { role: 'assistant', content: `Halo! Saya ${meta.name}. Saya sudah siap membantu. Ada yang ingin kamu tanyakan?`, ts: Date.now() }
-  ])
+  // Restore sesi dari localStorage kalau ada yang di-minimize
+  const _minimized = loadMinimizedSession()
+  const _isRestore = _minimized?.mode === mode
+
+  const [messages, setMessages]       = useState(
+    _isRestore ? _minimized.messages : [
+      { role: 'assistant', content: `Halo! Saya ${meta.name}. Saya sudah siap membantu. Ada yang ingin kamu tanyakan?`, ts: Date.now() }
+    ]
+  )
   const [input, setInput]             = useState('')
   const [loading, setLoading]         = useState(false)
-  const [sessionTime, setSessionTime] = useState(0)
+  const [sessionTime, setSessionTime] = useState(_isRestore ? (_minimized.sessionTime || 0) : 0)
   const [showEnd, setShowEnd]         = useState(false)
   const [summary, setSummary]         = useState('')
   const [summaryLoading, setSummaryLoading] = useState(false)
-  const [sessionCount, setSessionCount] = useState(0)
+  const [sessionCount, setSessionCount] = useState(_isRestore ? (_minimized.sessionCount || 0) : 0)
+  const [restored, setRestored]       = useState(_isRestore)
 
   const bottomRef  = useRef(null)
   const inputRef   = useRef(null)
@@ -131,6 +139,19 @@ export default function AiChat() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, loading])
+
+  // Auto-save sesi ke localStorage (untuk minimize)
+  useEffect(() => {
+    if (sessionCount > 0) {
+      saveMinimizedSession(mode, messages, sessionTime, sessionCount)
+    }
+  }, [messages, sessionTime, sessionCount, mode])
+
+  function handleMinimize() {
+    // Simpan sesi dan navigasi ke halaman sebelumnya / dashboard
+    saveMinimizedSession(mode, messages, sessionTime, sessionCount)
+    navigate(-1)
+  }
 
   function formatTimer(s) {
     const m = Math.floor(s / 60), sec = s % 60
@@ -217,9 +238,11 @@ export default function AiChat() {
   function discardSession() {
     setShowEnd(false)
     setSummary('')
+    clearMinimizedSession()  // hapus sesi minimize
     setMessages([{ role: 'assistant', content: `Sesi selesai. Mau mulai sesi baru?`, ts: Date.now() }])
     setSessionTime(0)
     setSessionCount(0)
+    setRestored(false)
     clearInterval(timerRef.current)
   }
 
@@ -244,6 +267,9 @@ export default function AiChat() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: 7 }}>
+            <button onClick={handleMinimize} title="Minimize — sesi tersimpan" style={{ padding: '4px 9px', borderRadius: 5, border: '1px solid #30363D', background: 'transparent', color: '#8B949E', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <FiMinus size={11} /> Minimize
+            </button>
             <button onClick={() => navigate('/ai')} style={{ padding: '4px 9px', borderRadius: 5, border: '1px solid #30363D', background: 'transparent', color: '#8B949E', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
               <FiChevronDown size={11} /> Ganti
             </button>
@@ -255,6 +281,14 @@ export default function AiChat() {
 
         {/* Messages */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+
+          {/* Banner sesi dilanjutkan */}
+          {restored && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 12px', borderRadius: 6, backgroundColor: 'rgba(88,166,255,0.06)', border: '1px solid rgba(88,166,255,0.15)', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', color: '#8B949E' }}>
+              <span>🔄 Sesi dilanjutkan · {sessionCount} pertanyaan · {formatTimer(sessionTime)}</span>
+              <button onClick={() => setRestored(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#484F58', fontSize: 11 }}>✕</button>
+            </div>
+          )}
           {messages.map((msg, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, maxWidth: '85%', alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start', flexDirection: msg.role === 'user' ? 'row-reverse' : 'row' }}>
               <div style={{ width: 26, height: 26, borderRadius: 6, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: msg.role === 'user' ? 10 : 13, backgroundColor: msg.role === 'user' ? 'rgba(63,185,80,0.1)' : meta.colorDim, border: `1px solid ${msg.role === 'user' ? 'rgba(63,185,80,0.2)' : meta.colorBorder}`, color: '#3FB950', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}>
