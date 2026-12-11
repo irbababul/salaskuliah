@@ -154,28 +154,85 @@ export default function AiChat() {
     setLoading(true)
     setSessionCount(c => c + 1)
 
+    // Tambah placeholder pesan AI untuk streaming
+    setMessages(prev => [...prev, { role: 'assistant', content: '', sources: [], ts: Date.now(), streaming: true }])
+
     try {
-      const res = await fetch(`${API_BASE}/ai/chat`, {
+      const res = await fetch(`${API_BASE}/ai/chat/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: q, mode, history: getHistory() }),
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = await res.json()
 
-      const aiMsg = {
-        role: 'assistant',
-        content: data.answer || 'Maaf, tidak ada jawaban.',
-        sources: data.sources || [],
-        ts: Date.now(),
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      let fullContent = ''
+      let sources = []
+
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split('\n')
+        buffer = lines.pop()
+
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue
+          const dataStr = line.slice(5).trim()
+          if (!dataStr) continue
+          try {
+            const event = JSON.parse(dataStr)
+            if (event.type === 'token') {
+              fullContent += event.content
+              setMessages(prev => {
+                const updated = [...prev]
+                updated[updated.length - 1] = { ...updated[updated.length - 1], content: fullContent, streaming: true }
+                return updated
+              })
+            } else if (event.type === 'sources') {
+              sources = event.sources || []
+            } else if (event.type === 'done') {
+              setMessages(prev => {
+                const updated = [...prev]
+                updated[updated.length - 1] = { ...updated[updated.length - 1], content: fullContent || 'Tidak ada jawaban.', sources, streaming: false }
+                return updated
+              })
+            } else if (event.type === 'error') {
+              setMessages(prev => {
+                const updated = [...prev]
+                updated[updated.length - 1] = { ...updated[updated.length - 1], content: `Maaf, terjadi kesalahan: ${event.message}`, streaming: false }
+                return updated
+              })
+            }
+          } catch {}
+        }
       }
-      setMessages(prev => [...prev, aiMsg])
+
+      // Fallback kalau stream selesai tanpa event done
+      setMessages(prev => {
+        const last = prev[prev.length - 1]
+        if (last?.streaming) {
+          const updated = [...prev]
+          updated[updated.length - 1] = { ...last, sources, streaming: false }
+          return updated
+        }
+        return prev
+      })
+
     } catch (e) {
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: `Maaf, terjadi kesalahan: ${e.message}. Pastikan API Railway aktif.`,
-        ts: Date.now(),
-      }])
+      setMessages(prev => {
+        const updated = [...prev]
+        const last = updated[updated.length - 1]
+        if (last?.streaming || last?.content === '') {
+          updated[updated.length - 1] = { ...last, content: `Maaf, terjadi kesalahan: ${e.message}`, streaming: false }
+        } else {
+          updated.push({ role: 'assistant', content: `Maaf, terjadi kesalahan: ${e.message}`, ts: Date.now() })
+        }
+        return updated
+      })
     }
     setLoading(false)
   }
@@ -270,6 +327,7 @@ export default function AiChat() {
                         remarkPlugins={[remarkGfm, remarkMath]}
                         rehypePlugins={[rehypeKatex]}
                       >{msg.content}</ReactMarkdown>
+                      {msg.streaming && <span className="stream-cursor" />}
                     </div>
                   )}
                 </div>
@@ -287,8 +345,8 @@ export default function AiChat() {
             </div>
           ))}
 
-          {/* Thinking */}
-          {loading && (
+          {/* Thinking indicator — hanya tampil kalau belum ada konten streaming */}
+          {loading && !messages[messages.length - 1]?.streaming && (
             <div style={{ display: 'flex', gap: 8, alignSelf: 'flex-start' }}>
               <div style={{ width: 26, height: 26, borderRadius: 6, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, backgroundColor: meta.colorDim, border: `1px solid ${meta.colorBorder}` }}>{meta.icon}</div>
               <div style={{ padding: '10px 12px', borderRadius: '8px 8px 8px 2px', backgroundColor: '#1C2128', border: '1px solid #30363D', display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -351,6 +409,13 @@ export default function AiChat() {
 
       <style>{`
         @keyframes blink { 0%,100%{opacity:0.3} 50%{opacity:1} }
+        @keyframes cursor-blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+        .stream-cursor {
+          display: inline-block; width: 2px; height: 14px;
+          background: #58A6FF; margin-left: 2px; vertical-align: middle;
+          animation: cursor-blink 0.7s infinite;
+        }
 
         .ai-markdown { font-size: 13px; color: #E6EDF3; line-height: 1.7; }
         .ai-markdown p { margin: 0 0 8px 0; }
