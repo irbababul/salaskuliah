@@ -1,13 +1,22 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FiArrowRight, FiZap } from 'react-icons/fi'
 
 const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
 
+function hasActiveSession(mode) {
+  try {
+    const raw = sessionStorage.getItem('ai_session_' + mode)
+    if (!raw) return false
+    const data = JSON.parse(raw)
+    return (data?.sessionCount || 0) > 0
+  } catch { return false }
+}
+
 const AGENTS = [
   {
     id: 'materi',
-    icon: '🎓',
+    icon: 'ðŸŽ“',
     name: 'Asisten Akademik',
     color: '#58A6FF',
     colorDim: 'rgba(88,166,255,0.1)',
@@ -24,7 +33,7 @@ const AGENTS = [
   },
   {
     id: 'literasi',
-    icon: '📚',
+    icon: 'ðŸ“š',
     name: 'Asisten Literasi',
     color: '#BC8CFF',
     colorDim: 'rgba(188,140,255,0.1)',
@@ -64,7 +73,7 @@ export default function AiAgent() {
       {/* Header */}
       <div style={{ paddingBottom: 20, borderBottom: '1px solid #30363d' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-          <span style={{ fontSize: 28 }}>🤖</span>
+          <span style={{ fontSize: 28 }}>ðŸ¤–</span>
           <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 22, fontWeight: 700, color: '#58A6FF' }}>
             ai-agent
           </span>
@@ -81,7 +90,7 @@ export default function AiAgent() {
           </button>
           {status && (
             <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: status.ready ? '#3FB950' : '#F85149' }}>
-              {status.ready ? `✓ Ready — Gemini ${status.gemini ? '✓' : '✗'} · Tavily ${status.tavily ? '✓' : '✗'}` : `✗ ${status.error || 'Tidak tersedia'}`}
+              {status.ready ? `âœ“ Ready â€” Gemini ${status.gemini ? 'âœ“' : 'âœ—'} Â· Tavily ${status.tavily ? 'âœ“' : 'âœ—'}` : `âœ— ${status.error || 'Tidak tersedia'}`}
             </span>
           )}
         </div>
@@ -106,9 +115,16 @@ export default function AiAgent() {
           >
             <div>
               <span style={{ fontSize: 32, display: 'block', marginBottom: 10 }}>{agent.icon}</span>
-              <h2 style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 15, fontWeight: 700, color: agent.color, marginBottom: 6 }}>
-                {agent.name}
-              </h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                <h2 style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 15, fontWeight: 700, color: agent.color }}>
+                  {agent.name}
+                </h2>
+                {hasActiveSession(agent.id) && (
+                  <span style={{ padding: '1px 7px', borderRadius: 4, fontSize: 10, fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, backgroundColor: 'rgba(63,185,80,0.12)', border: '1px solid rgba(63,185,80,0.3)', color: '#3FB950', animation: 'ping 2s infinite' }}>
+                    ● AKTIF
+                  </span>
+                )}
+              </div>
               <p style={{ fontSize: 12, color: '#8B949E', lineHeight: 1.65 }}>{agent.desc}</p>
             </div>
 
@@ -128,7 +144,7 @@ export default function AiAgent() {
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
               fontFamily: 'JetBrains Mono, monospace',
             }}>
-              {agent.ctaText} <FiArrowRight size={13} />
+              {hasActiveSession(agent.id) ? '▶ Lanjutkan Sesi' : agent.ctaText} <FiArrowRight size={13} />
             </button>
           </div>
         ))}
@@ -142,3 +158,4 @@ export default function AiAgent() {
     </div>
   )
 }
+
