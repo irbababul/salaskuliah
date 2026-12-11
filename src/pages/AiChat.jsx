@@ -99,6 +99,28 @@ function SessionEndModal({ summary, mode, onSaveNote, onDiscard, onClose, loadin
   )
 }
 
+/* ── Session persistence helpers ────────────────────────────────────────── */
+// Simpan sesi per mode di sessionStorage — bertahan selama tab browser terbuka
+// Dihapus hanya saat user klik "Akhiri Sesi"
+function getSessionKey(mode) { return `ai_session_${mode}` }
+
+function loadSession(mode) {
+  try {
+    const raw = sessionStorage.getItem(getSessionKey(mode))
+    if (!raw) return null
+    return JSON.parse(raw)
+  } catch { return null }
+}
+
+function saveSession(mode, data) {
+  try { sessionStorage.setItem(getSessionKey(mode), JSON.stringify(data)) }
+  catch {}
+}
+
+function clearSession(mode) {
+  sessionStorage.removeItem(getSessionKey(mode))
+}
+
 /* ── Main Chat Page ─────────────────────────────────────────────── */
 export default function AiChat() {
   const { mode = 'materi' } = useParams()
@@ -106,26 +128,38 @@ export default function AiChat() {
   const { isAdmin } = useAuth()
   const meta = AGENT_META[mode] || AGENT_META.materi
 
-  const [messages, setMessages]       = useState([
-    { role: 'assistant', content: `Halo! Saya ${meta.name}. Saya sudah siap membantu. Ada yang ingin kamu tanyakan?`, ts: Date.now() }
-  ])
+  // Load sesi dari sessionStorage kalau ada (user balik ke halaman ini)
+  const _saved = loadSession(mode)
+
+  const [messages, setMessages]       = useState(
+    _saved?.messages || [
+      { role: 'assistant', content: `Halo! Saya ${meta.name}. Saya sudah siap membantu. Ada yang ingin kamu tanyakan?`, ts: Date.now() }
+    ]
+  )
   const [input, setInput]             = useState('')
   const [loading, setLoading]         = useState(false)
-  const [sessionTime, setSessionTime] = useState(0)
+  const [sessionTime, setSessionTime] = useState(_saved?.sessionTime || 0)
   const [showEnd, setShowEnd]         = useState(false)
   const [summary, setSummary]         = useState('')
   const [summaryLoading, setSummaryLoading] = useState(false)
-  const [sessionCount, setSessionCount] = useState(0)
+  const [sessionCount, setSessionCount] = useState(_saved?.sessionCount || 0)
+  const [isRestored, setIsRestored]   = useState(!!_saved) // flag untuk show banner "sesi dilanjutkan"
 
   const bottomRef  = useRef(null)
   const inputRef   = useRef(null)
   const timerRef   = useRef(null)
 
-  // Timer sesi
+  // Timer sesi — lanjut dari waktu tersimpan
   useEffect(() => {
     timerRef.current = setInterval(() => setSessionTime(t => t + 1), 1000)
     return () => clearInterval(timerRef.current)
   }, [])
+
+  // Auto-save ke sessionStorage setiap kali messages/sessionTime berubah
+  useEffect(() => {
+    if (messages.length <= 1 && sessionCount === 0) return // skip save kalau sesi kosong
+    saveSession(mode, { messages, sessionTime, sessionCount })
+  }, [messages, sessionTime, sessionCount, mode])
 
   // Auto scroll
   useEffect(() => {
@@ -217,6 +251,8 @@ export default function AiChat() {
   function discardSession() {
     setShowEnd(false)
     setSummary('')
+    clearSession(mode) // hapus sesi dari sessionStorage
+    setIsRestored(false)
     setMessages([{ role: 'assistant', content: `Sesi selesai. Mau mulai sesi baru?`, ts: Date.now() }])
     setSessionTime(0)
     setSessionCount(0)
@@ -255,6 +291,14 @@ export default function AiChat() {
 
         {/* Messages */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+
+          {/* Banner sesi dilanjutkan */}
+          {isRestored && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 12px', borderRadius: 6, backgroundColor: 'rgba(88,166,255,0.06)', border: '1px solid rgba(88,166,255,0.15)', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', color: '#8B949E' }}>
+              <span>🔄 Melanjutkan sesi sebelumnya · {sessionCount} pertanyaan</span>
+              <button onClick={() => setIsRestored(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#484F58', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}>tutup</button>
+            </div>
+          )}
           {messages.map((msg, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, maxWidth: '85%', alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start', flexDirection: msg.role === 'user' ? 'row-reverse' : 'row' }}>
               <div style={{ width: 26, height: 26, borderRadius: 6, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: msg.role === 'user' ? 10 : 13, backgroundColor: msg.role === 'user' ? 'rgba(63,185,80,0.1)' : meta.colorDim, border: `1px solid ${msg.role === 'user' ? 'rgba(63,185,80,0.2)' : meta.colorBorder}`, color: '#3FB950', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}>
