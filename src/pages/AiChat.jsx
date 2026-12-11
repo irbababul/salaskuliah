@@ -155,7 +155,7 @@ export default function AiChat() {
     setSessionCount(c => c + 1)
 
     // Tambah placeholder pesan AI untuk streaming
-    setMessages(prev => [...prev, { role: 'assistant', content: '', sources: [], ts: Date.now(), streaming: true, status: '🔍 Mencari di dokumen...' }])
+    setMessages(prev => [...prev, { role: 'assistant', content: '', sources: [], ts: Date.now(), streaming: true }])
 
     try {
       const res = await fetch(`${API_BASE}/ai/chat/stream`, {
@@ -189,14 +189,7 @@ export default function AiChat() {
               fullContent += event.content
               setMessages(prev => {
                 const updated = [...prev]
-                updated[updated.length - 1] = { ...updated[updated.length - 1], content: fullContent, streaming: true, status: '' }
-                return updated
-              })
-            } else if (event.type === 'progress') {
-              // Update status sementara selama pipeline berjalan
-              setMessages(prev => {
-                const updated = [...prev]
-                updated[updated.length - 1] = { ...updated[updated.length - 1], status: event.message }
+                updated[updated.length - 1] = { ...updated[updated.length - 1], content: fullContent, streaming: true }
                 return updated
               })
             } else if (event.type === 'sources') {
@@ -330,27 +323,11 @@ export default function AiChat() {
                     <span style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</span>
                   ) : (
                     <div className="ai-markdown">
-                      {/* Status progress — tampil selama belum ada konten */}
-                      {msg.streaming && !msg.content && msg.status && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#484F58', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}>
-                          <span style={{ display: 'flex', gap: 3 }}>
-                            {[0, 0.15, 0.3].map((d, i) => (
-                              <span key={i} style={{ width: 5, height: 5, borderRadius: '50%', backgroundColor: meta.color, display: 'inline-block', animation: `blink 1.2s ${d}s infinite` }} />
-                            ))}
-                          </span>
-                          {msg.status}
-                        </div>
-                      )}
-                      {/* Konten streaming */}
-                      {msg.content && (
-                        <>
-                          <ReactMarkdown
-                            remarkPlugins={[remarkGfm, remarkMath]}
-                            rehypePlugins={[rehypeKatex]}
-                          >{msg.content}</ReactMarkdown>
-                          {msg.streaming && <span className="stream-cursor" />}
-                        </>
-                      )}
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm, remarkMath]}
+                        rehypePlugins={[rehypeKatex]}
+                      >{msg.content}</ReactMarkdown>
+                      {msg.streaming && <span className="stream-cursor" />}
                     </div>
                   )}
                 </div>
@@ -368,8 +345,8 @@ export default function AiChat() {
             </div>
           ))}
 
-          {/* Thinking indicator — hanya tampil kalau belum ada placeholder streaming sama sekali */}
-          {loading && messages[messages.length - 1]?.role !== 'assistant' && (
+          {/* Thinking indicator — hanya tampil kalau belum ada konten streaming */}
+          {loading && !messages[messages.length - 1]?.streaming && (
             <div style={{ display: 'flex', gap: 8, alignSelf: 'flex-start' }}>
               <div style={{ width: 26, height: 26, borderRadius: 6, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, backgroundColor: meta.colorDim, border: `1px solid ${meta.colorBorder}` }}>{meta.icon}</div>
               <div style={{ padding: '10px 12px', borderRadius: '8px 8px 8px 2px', backgroundColor: '#1C2128', border: '1px solid #30363D', display: 'flex', alignItems: 'center', gap: 6 }}>
