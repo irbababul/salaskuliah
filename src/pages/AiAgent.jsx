@@ -4,15 +4,6 @@ import { FiArrowRight, FiZap } from 'react-icons/fi'
 
 const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
 
-function hasActiveSession(mode) {
-  try {
-    const raw = sessionStorage.getItem('ai_session_' + mode)
-    if (!raw) return false
-    const data = JSON.parse(raw)
-    return (data?.sessionCount || 0) > 0
-  } catch { return false }
-}
-
 const AGENTS = [
   {
     id: 'materi',
