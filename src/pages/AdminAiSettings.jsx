@@ -255,7 +255,7 @@ export default function AdminAiSettings() {
             </button>
           </div>
         </Field>
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <Field label="Relevance Threshold" hint="0.0–1.0. Makin tinggi makin ketat seleksi dokumen.">
             <input type="number" min="0" max="1" step="0.05" style={{ ...inputStyle, width: 100 }}
               value={settings?.relevance_threshold ?? 0.5}
@@ -274,6 +274,13 @@ export default function AdminAiSettings() {
             <input type="number" min="1" max="20" style={{ ...inputStyle, width: 80 }}
               value={settings?.top_k ?? 5}
               onChange={e => set('top_k', parseInt(e.target.value))}
+              onFocus={e => e.target.style.borderColor = '#58A6FF'}
+              onBlur={e => e.target.style.borderColor = '#30363D'} />
+          </Field>
+          <Field label="Max Tokens" hint="Panjang maksimal jawaban AI. Naikan jika sering terpotong (default 4096).">
+            <input type="number" min="512" max="8192" step="256" style={{ ...inputStyle, width: 90 }}
+              value={settings?.max_tokens ?? 4096}
+              onChange={e => set('max_tokens', parseInt(e.target.value))}
               onFocus={e => e.target.style.borderColor = '#58A6FF'}
               onBlur={e => e.target.style.borderColor = '#30363D'} />
           </Field>
