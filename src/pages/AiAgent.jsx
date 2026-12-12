@@ -8,7 +8,7 @@ const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabo
 const AGENTS = [
   {
     id: 'materi',
-    icon: 'ðŸŽ“',
+    icon: '🎓',
     name: 'Asisten Akademik',
     color: '#58A6FF',
     colorDim: 'rgba(88,166,255,0.1)',
@@ -25,7 +25,7 @@ const AGENTS = [
   },
   {
     id: 'literasi',
-    icon: 'ðŸ“š',
+    icon: '📚',
     name: 'Asisten Literasi',
     color: '#BC8CFF',
     colorDim: 'rgba(188,140,255,0.1)',
@@ -59,7 +59,6 @@ export default function AiAgent() {
   }
 
   function openSavedSession(session) {
-    // Simpan sesi yang dipilih sebagai active session lalu buka chat
     // Sesi ini TIDAK dikirim ke LLM — hanya tampil di UI sebagai history
     try {
       localStorage.setItem('ai_active_session_v1', JSON.stringify({
@@ -92,7 +91,7 @@ export default function AiAgent() {
       {/* Header */}
       <div style={{ paddingBottom: 20, borderBottom: '1px solid #30363d' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-          <span style={{ fontSize: 28 }}>ðŸ¤–</span>
+          <span style={{ fontSize: 28 }}>🤖</span>
           <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 22, fontWeight: 700, color: '#58A6FF' }}>
             ai-agent
           </span>
@@ -109,7 +108,9 @@ export default function AiAgent() {
           </button>
           {status && (
             <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: status.ready ? '#3FB950' : '#F85149' }}>
-              {status.ready ? `âœ“ Ready â€” Gemini ${status.gemini ? 'âœ“' : 'âœ—'} Â· Tavily ${status.tavily ? 'âœ“' : 'âœ—'}` : `âœ— ${status.error || 'Tidak tersedia'}`}
+              {status.ready
+                ? `✓ Ready — ${status.llm || 'LLM'} · Tavily ${status.tavily ? '✓' : '✗'}`
+                : `✗ ${status.error || 'Tidak tersedia'}`}
             </span>
           )}
         </div>
@@ -124,13 +125,22 @@ export default function AiAgent() {
             style={{
               padding: 24, borderRadius: 8, cursor: 'pointer',
               backgroundColor: '#161B22',
-              border: `1px solid #30363D`,
+              border: '1px solid #30363D',
               borderTop: `2px solid ${agent.color}`,
               transition: 'all 0.2s',
               display: 'flex', flexDirection: 'column', gap: 14,
             }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = agent.color; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = `0 8px 20px rgba(0,0,0,0.3)` }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = '#30363D'; e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderTop = `2px solid ${agent.color}` }}
+            onMouseEnter={e => {
+              e.currentTarget.style.borderColor = agent.color
+              e.currentTarget.style.transform = 'translateY(-2px)'
+              e.currentTarget.style.boxShadow = '0 8px 20px rgba(0,0,0,0.3)'
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.borderColor = '#30363D'
+              e.currentTarget.style.transform = 'none'
+              e.currentTarget.style.boxShadow = 'none'
+              e.currentTarget.style.borderTop = `2px solid ${agent.color}`
+            }}
           >
             <div>
               <span style={{ fontSize: 32, display: 'block', marginBottom: 10 }}>{agent.icon}</span>
@@ -216,4 +226,3 @@ export default function AiAgent() {
     </div>
   )
 }
-
