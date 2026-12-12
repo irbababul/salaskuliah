@@ -5,25 +5,27 @@
  */
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { loadActiveSession, hasActiveSession } from '../utils/aiSessions'
 
 const SESSION_KEY = 'ai_minimized_session'
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// ── Legacy helpers (backward compat) ─────────────────────────────────────────
 export function saveMinimizedSession(mode, messages, sessionTime, sessionCount) {
   try {
     localStorage.setItem(SESSION_KEY, JSON.stringify({
-      mode, messages, sessionTime, sessionCount,
-      savedAt: Date.now(),
+      mode, messages, sessionTime, sessionCount, savedAt: Date.now(),
     }))
   } catch {}
 }
 
 export function loadMinimizedSession() {
+  // Coba key baru dulu, fallback ke legacy
+  const active = loadActiveSession()
+  if (active) return active
   try {
     const raw = localStorage.getItem(SESSION_KEY)
     if (!raw) return null
     const data = JSON.parse(raw)
-    // Expire setelah 24 jam
     if (Date.now() - data.savedAt > 24 * 60 * 60 * 1000) {
       localStorage.removeItem(SESSION_KEY)
       return null
@@ -34,10 +36,8 @@ export function loadMinimizedSession() {
 
 export function clearMinimizedSession() {
   localStorage.removeItem(SESSION_KEY)
-}
-
-export function hasMinimizedSession() {
-  return !!loadMinimizedSession()
+  // Clear baru juga
+  localStorage.removeItem('ai_active_session_v1')
 }
 
 // ── Floating Button Component ─────────────────────────────────────────────────

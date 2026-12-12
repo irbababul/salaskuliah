@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus } from 'react-icons/fi'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -9,6 +9,7 @@ import 'katex/dist/katex.min.css'
 import { adminApi } from '../utils/api'
 import { useAuth } from '../contexts/AuthContext'
 import { saveMinimizedSession, loadMinimizedSession, clearMinimizedSession } from '../components/AiFloatingButton'
+import { saveSession, getSavedSession, clearActiveSession, saveActiveSession } from '../utils/aiSessions'
 
 const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
 
@@ -124,6 +125,7 @@ export default function AiChat() {
   const [summaryLoading, setSummaryLoading] = useState(false)
   const [sessionCount, setSessionCount] = useState(_isRestore ? (_minimized.sessionCount || 0) : 0)
   const [restored, setRestored]       = useState(_isRestore)
+  const [savedSessionId, setSavedSessionId] = useState(_minimized?.savedId || null)
 
   const bottomRef  = useRef(null)
   const inputRef   = useRef(null)
@@ -144,13 +146,24 @@ export default function AiChat() {
   useEffect(() => {
     if (sessionCount > 0) {
       saveMinimizedSession(mode, messages, sessionTime, sessionCount)
+      saveActiveSession(mode, messages, sessionTime, sessionCount, savedSessionId)
     }
-  }, [messages, sessionTime, sessionCount, mode])
+  }, [messages, sessionTime, sessionCount, mode, savedSessionId])
 
   function handleMinimize() {
-    // Simpan sesi dan navigasi ke halaman sebelumnya / dashboard
     saveMinimizedSession(mode, messages, sessionTime, sessionCount)
+    saveActiveSession(mode, messages, sessionTime, sessionCount, savedSessionId)
     navigate(-1)
+  }
+
+  function handleSwitch() {
+    // Simpan sesi saat ini sebelum ganti mode
+    if (sessionCount > 0) {
+      const id = saveSession(mode, messages, sessionTime, sessionCount, savedSessionId)
+      setSavedSessionId(id)
+      clearMinimizedSession()
+    }
+    navigate('/ai')
   }
 
   function formatTimer(s) {
@@ -270,7 +283,7 @@ export default function AiChat() {
             <button onClick={handleMinimize} title="Minimize — sesi tersimpan" style={{ padding: '4px 9px', borderRadius: 5, border: '1px solid #30363D', background: 'transparent', color: '#8B949E', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
               <FiMinus size={11} /> Minimize
             </button>
-            <button onClick={() => navigate('/ai')} style={{ padding: '4px 9px', borderRadius: 5, border: '1px solid #30363D', background: 'transparent', color: '#8B949E', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
+            <button onClick={handleSwitch} style={{ padding: '4px 9px', borderRadius: 5, border: '1px solid #30363D', background: 'transparent', color: '#8B949E', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
               <FiChevronDown size={11} /> Ganti
             </button>
             <button onClick={endSession} style={{ padding: '4px 9px', borderRadius: 5, border: '1px solid rgba(248,81,73,0.3)', background: 'transparent', color: '#F85149', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>

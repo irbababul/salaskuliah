@@ -1,13 +1,14 @@
-import { useState } from 'react'
+﻿import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FiArrowRight, FiZap } from 'react-icons/fi'
+import { FiArrowRight, FiZap, FiClock, FiTrash2, FiMessageSquare } from 'react-icons/fi'
+import { getSavedSessions, deleteSavedSession, formatSessionDate } from '../utils/aiSessions'
 
 const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
 
 const AGENTS = [
   {
     id: 'materi',
-    icon: '🎓',
+    icon: 'ðŸŽ“',
     name: 'Asisten Akademik',
     color: '#58A6FF',
     colorDim: 'rgba(88,166,255,0.1)',
@@ -24,7 +25,7 @@ const AGENTS = [
   },
   {
     id: 'literasi',
-    icon: '📚',
+    icon: 'ðŸ“š',
     name: 'Asisten Literasi',
     color: '#BC8CFF',
     colorDim: 'rgba(188,140,255,0.1)',
@@ -45,6 +46,33 @@ export default function AiAgent() {
   const navigate = useNavigate()
   const [status, setStatus] = useState(null)
   const [loadingStatus, setLoadingStatus] = useState(false)
+  const [savedSessions, setSavedSessions] = useState([])
+
+  useEffect(() => {
+    setSavedSessions(getSavedSessions())
+  }, [])
+
+  function handleDeleteSession(e, id) {
+    e.stopPropagation()
+    deleteSavedSession(id)
+    setSavedSessions(getSavedSessions())
+  }
+
+  function openSavedSession(session) {
+    // Simpan sesi yang dipilih sebagai active session lalu buka chat
+    // Sesi ini TIDAK dikirim ke LLM — hanya tampil di UI sebagai history
+    try {
+      localStorage.setItem('ai_active_session_v1', JSON.stringify({
+        mode: session.mode,
+        messages: session.messages,
+        sessionTime: session.sessionTime,
+        sessionCount: session.sessionCount,
+        savedId: session.id,
+        savedAt: Date.now(),
+      }))
+    } catch {}
+    navigate(`/ai/${session.mode}`)
+  }
 
   async function checkStatus() {
     setLoadingStatus(true)
@@ -64,7 +92,7 @@ export default function AiAgent() {
       {/* Header */}
       <div style={{ paddingBottom: 20, borderBottom: '1px solid #30363d' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-          <span style={{ fontSize: 28 }}>🤖</span>
+          <span style={{ fontSize: 28 }}>ðŸ¤–</span>
           <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 22, fontWeight: 700, color: '#58A6FF' }}>
             ai-agent
           </span>
@@ -81,7 +109,7 @@ export default function AiAgent() {
           </button>
           {status && (
             <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: status.ready ? '#3FB950' : '#F85149' }}>
-              {status.ready ? `✓ Ready — Gemini ${status.gemini ? '✓' : '✗'} · Tavily ${status.tavily ? '✓' : '✗'}` : `✗ ${status.error || 'Tidak tersedia'}`}
+              {status.ready ? `âœ“ Ready â€” Gemini ${status.gemini ? 'âœ“' : 'âœ—'} Â· Tavily ${status.tavily ? 'âœ“' : 'âœ—'}` : `âœ— ${status.error || 'Tidak tersedia'}`}
             </span>
           )}
         </div>
@@ -134,6 +162,52 @@ export default function AiAgent() {
         ))}
       </div>
 
+      {/* Saved Sessions */}
+      {savedSessions.length > 0 && (
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fontWeight: 700, color: '#8B949E', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <FiClock size={11} /> Sesi Tersimpan
+            </span>
+            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#484F58' }}>
+              {savedSessions.length} sesi · klik untuk lanjutkan
+            </span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {savedSessions.map(s => {
+              const agent = AGENTS.find(a => a.id === s.mode) || AGENTS[0]
+              return (
+                <div key={s.id} onClick={() => openSavedSession(s)}
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 7, backgroundColor: '#161B22', border: '1px solid #21262D', cursor: 'pointer', transition: 'border-color 0.15s' }}
+                  onMouseEnter={e => e.currentTarget.style.borderColor = agent.color + '60'}
+                  onMouseLeave={e => e.currentTarget.style.borderColor = '#21262D'}
+                >
+                  <span style={{ fontSize: 16, flexShrink: 0 }}>{agent.icon}</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ fontSize: 12, color: '#E6EDF3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 2 }}>{s.title}</p>
+                    <p style={{ fontSize: 10, color: '#484F58', fontFamily: 'JetBrains Mono, monospace' }}>
+                      {agent.name} · {s.sessionCount} pesan · {formatSessionDate(s.savedAt)}
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                    <span style={{ padding: '2px 7px', borderRadius: 4, backgroundColor: agent.color + '18', color: agent.color, fontSize: 10, fontFamily: 'JetBrains Mono, monospace' }}>
+                      Buka
+                    </span>
+                    <button onClick={e => handleDeleteSession(e, s.id)}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#484F58', display: 'flex', alignItems: 'center', padding: 4 }}
+                      onMouseEnter={e => e.currentTarget.style.color = '#F85149'}
+                      onMouseLeave={e => e.currentTarget.style.color = '#484F58'}
+                    >
+                      <FiTrash2 size={12} />
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Info hemat token */}
       <div style={{ padding: '11px 14px', borderRadius: 6, backgroundColor: '#0D1117', border: '1px solid #21262D', display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: '#484F58', fontFamily: 'JetBrains Mono, monospace' }}>
         <span style={{ color: '#3FB950' }}>&#9889;</span>
@@ -142,3 +216,4 @@ export default function AiAgent() {
     </div>
   )
 }
+
