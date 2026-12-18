@@ -76,10 +76,15 @@ export function ReadingProvider({ children }) {
     },
     updateBook(id, patch) {
       store.updateBook(id, patch)
-      setTimeout(() => {
-        const updated = { ...store.books?.find(b => b.id === id), ...patch }
-        if (updated.id) adminApi.updateReadingBook(id, updated).catch(e => console.warn('sync updateBook:', e.message))
-      }, 100)
+      // Langsung sync ke Sheets tanpa setTimeout — gunakan patch saja
+      // agar tidak terjadi race condition dengan closure nilai lama
+      const current = store.books?.find(b => b.id === id)
+      if (current) {
+        const updated = { ...current, ...patch }
+        adminApi.updateReadingBook(id, updated).catch(e => console.warn('sync updateBook:', e.message))
+      } else {
+        adminApi.updateReadingBook(id, patch).catch(e => console.warn('sync updateBook:', e.message))
+      }
     },
     deleteBook(id) {
       store.deleteBook(id)
@@ -88,6 +93,23 @@ export function ReadingProvider({ children }) {
     addSession(session) {
       const ns = store.addSession(session)
       adminApi.createReadingSession(ns || session).catch(e => console.warn('sync addSession:', e.message))
+      // Juga sync currentPage ke Sheets jika addSession mengupdate buku
+      const book = store.books?.find(b => b.id === session.bookId)
+      const endPage = Number(session.endPage) || 0
+      const currentPage = Number(book?.currentPage) || 0
+      if (book && endPage > currentPage) {
+        const patch = { currentPage: endPage }
+        const totalPages = Number(book.totalPages) || 0
+        if (totalPages && endPage >= totalPages) {
+          patch.status = 'Selesai'
+          patch.finishedDate = session.date
+        } else if (book.status === 'Belum Dibaca') {
+          patch.status = 'Sedang Dibaca'
+          patch.startDate = session.date
+        }
+        const updated = { ...book, ...patch }
+        adminApi.updateReadingBook(book.id, updated).catch(e => console.warn('sync currentPage:', e.message))
+      }
       return ns
     },
     updateSession(id, patch) {
