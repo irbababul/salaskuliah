@@ -1,5 +1,5 @@
 const { getDriveClient } = require('./google-auth.js')
-const { appendRow, findByField, findOneByField } = require('./sheets.js')
+const { appendRow, findByField, findOneByField, readSheet } = require('./sheets.js')
 
 /**
  * Cari folder di Drive berdasarkan nama dan parent folder ID.
@@ -50,7 +50,6 @@ async function getRootFolderId() {
   try {
     const drive = await getDriveClient()
     // Ambil semua folder semester dari drive_folders sheet
-    const { readSheet } = require('./sheets.js')
     const driveFolders = await readSheet('drive_folders')
     const semFolders = driveFolders.filter(f => f.folder_type === 'semester' && f.drive_folder_id)
     if (semFolders.length === 0) throw new Error('No semester folders found')

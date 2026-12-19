@@ -33,13 +33,17 @@ module.exports = async function handler(req, res) {
         if (!name) return sendError(res, 400, 'name diperlukan')
         let driveFolderId = ''
         try {
+          console.log('[createSemester] Getting root folder ID...')
           const rootId = await getRootFolderId()
+          console.log('[createSemester] Root folder ID:', rootId)
           const semNum = name.match(/\d+/)?.[0]
           const existing = semNum ? await findOneByField('drive_folders', 'id', `df_sem${semNum}`) : null
           if (existing) {
             driveFolderId = existing.drive_folder_id
+            console.log('[createSemester] Using existing folder:', driveFolderId)
           } else {
             driveFolderId = await createFolder(name.toUpperCase(), rootId)
+            console.log('[createSemester] Created new folder:', driveFolderId)
             await appendRow('drive_folders', {
               id: semNum ? `df_sem${semNum}` : uid('df'),
               drive_folder_id: driveFolderId, folder_name: name.toUpperCase(),
@@ -47,7 +51,9 @@ module.exports = async function handler(req, res) {
               folder_type: 'semester', created_at: now(),
             })
           }
-        } catch (e) { console.warn('Drive folder skip:', e.message) }
+        } catch (e) {
+          console.warn('[createSemester] Drive folder skip:', e.message)
+        }
         const semId = uid('sem')
         const record = { id: semId, name: name.trim(), academic_year: academic_year || '',
           drive_folder_id: driveFolderId, is_active: String(is_active ?? 'true'),
