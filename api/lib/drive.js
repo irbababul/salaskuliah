@@ -37,12 +37,35 @@ async function createFolder(name, parentId) {
 }
 
 /**
- * Ambil folder ID root SALASKULIAH dari env var.
+ * Ambil folder ID root SALASKULIAH.
+ * Prioritas: env var GOOGLE_DRIVE_ROOT_FOLDER_ID
+ * Fallback: ambil parent folder dari semester pertama yang ada di Drive
  */
-function getRootFolderId() {
-  const id = process.env.GOOGLE_DRIVE_ROOT_FOLDER_ID
-  if (!id) throw new Error('GOOGLE_DRIVE_ROOT_FOLDER_ID not set')
-  return id
+async function getRootFolderId() {
+  // 1. Coba dari env var
+  const envId = process.env.GOOGLE_DRIVE_ROOT_FOLDER_ID
+  if (envId) return envId
+
+  // 2. Fallback: ambil parent dari folder semester pertama yang ada
+  try {
+    const drive = await getDriveClient()
+    // Ambil semua folder semester dari drive_folders sheet
+    const { readSheet } = require('./sheets.js')
+    const driveFolders = await readSheet('drive_folders')
+    const semFolders = driveFolders.filter(f => f.folder_type === 'semester' && f.drive_folder_id)
+    if (semFolders.length === 0) throw new Error('No semester folders found')
+
+    // Ambil parent dari semester pertama
+    const firstSemId = semFolders[0].drive_folder_id
+    const res = await drive.files.get({ fileId: firstSemId, fields: 'parents' })
+    const parentId = res.data.parents?.[0]
+    if (!parentId) throw new Error('Could not get parent folder')
+
+    console.log('[drive] Root folder detected from semester parent:', parentId)
+    return parentId
+  } catch (e) {
+    throw new Error('Cannot determine root folder: ' + e.message)
+  }
 }
 
 /**

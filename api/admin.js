@@ -33,7 +33,7 @@ module.exports = async function handler(req, res) {
         if (!name) return sendError(res, 400, 'name diperlukan')
         let driveFolderId = ''
         try {
-          const rootId = getRootFolderId()
+          const rootId = await getRootFolderId()
           const semNum = name.match(/\d+/)?.[0]
           const existing = semNum ? await findOneByField('drive_folders', 'id', `df_sem${semNum}`) : null
           if (existing) {
