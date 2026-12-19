@@ -603,7 +603,7 @@ Script ini otomatis:
 | Semester 6 | `1KjPIT5aKtG75Wx1Pr4wkTNL30X8YupEu` |
 | Semester 7 | `1tR4wS-86rCYyHmdfyWDzLBTuLMsUefMw` |
 | Semester 8 | `1XWOnqpi50V8Bp9jI2eNlDA1fR5-aWqww` |
-| Bootcamp AI Agent, RAG, GEN AI | `1uLSBg32GYuaTkT7Awi-3ddzVRCpEn8QY` |
+| Bootcamp AI Agent, RAG, GEN AI | `18rnodAAWARaLBCMGKrbl23qyK79HHm4W` |
 
 ---
 
