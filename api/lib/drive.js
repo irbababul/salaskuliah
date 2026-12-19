@@ -38,33 +38,31 @@ async function createFolder(name, parentId) {
 
 /**
  * Ambil folder ID root SALASKULIAH.
- * Prioritas: env var GOOGLE_DRIVE_ROOT_FOLDER_ID
- * Fallback: ambil parent folder dari semester pertama yang ada di Drive
+ * Pakai env var GOOGLE_DRIVE_ROOT_FOLDER_ID.
+ * Fallback: ambil parent dari semester pertama di Drive.
  */
 async function getRootFolderId() {
-  // 1. Coba dari env var
+  // Prioritas: env var langsung
   const envId = process.env.GOOGLE_DRIVE_ROOT_FOLDER_ID
-  if (envId) return envId
-
-  // 2. Fallback: ambil parent dari folder semester pertama yang ada
-  try {
-    const drive = await getDriveClient()
-    // Ambil semua folder semester dari drive_folders sheet
-    const driveFolders = await readSheet('drive_folders')
-    const semFolders = driveFolders.filter(f => f.folder_type === 'semester' && f.drive_folder_id)
-    if (semFolders.length === 0) throw new Error('No semester folders found')
-
-    // Ambil parent dari semester pertama
-    const firstSemId = semFolders[0].drive_folder_id
-    const res = await drive.files.get({ fileId: firstSemId, fields: 'parents' })
-    const parentId = res.data.parents?.[0]
-    if (!parentId) throw new Error('Could not get parent folder')
-
-    console.log('[drive] Root folder detected from semester parent:', parentId)
-    return parentId
-  } catch (e) {
-    throw new Error('Cannot determine root folder: ' + e.message)
+  if (envId) {
+    console.log('[drive] Using root folder from env:', envId)
+    return envId
   }
+
+  // Fallback: ambil parent dari semester pertama
+  console.log('[drive] Env var not set, detecting root from Drive...')
+  const drive = await getDriveClient()
+  const driveFolders = await readSheet('drive_folders')
+  const semFolders = driveFolders.filter(f => f.folder_type === 'semester' && f.drive_folder_id)
+  if (semFolders.length === 0) throw new Error('No semester folders found in drive_folders sheet')
+
+  const firstSemId = semFolders[0].drive_folder_id
+  const res = await drive.files.get({ fileId: firstSemId, fields: 'parents' })
+  const parentId = res.data.parents?.[0]
+  if (!parentId) throw new Error('Could not get parent folder from Drive')
+
+  console.log('[drive] Root folder detected:', parentId)
+  return parentId
 }
 
 /**
