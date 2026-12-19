@@ -1,6 +1,6 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+﻿import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus } from 'react-icons/fi'
+import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus, FiPaperclip, FiImage, FiMic } from 'react-icons/fi'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
@@ -13,7 +13,7 @@ import { saveSession, getSavedSession, clearActiveSession, saveActiveSession } f
 
 const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
 
-/* ── API Status Bar ──────────────────────────────────────────────────────── */
+/* â”€â”€ API Status Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function ApiStatusBar({ apiBase }) {
   const [status, setStatus] = useState(null)
   useEffect(() => {
@@ -25,7 +25,7 @@ function ApiStatusBar({ apiBase }) {
 
   if (!status) return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-      <span style={{ color: '#484F58' }}>●</span> Mengecek API...
+      <span style={{ color: '#484F58' }}>â—</span> Mengecek API...
     </span>
   )
 
@@ -35,25 +35,25 @@ function ApiStatusBar({ apiBase }) {
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
       <span style={{ color: isReady ? '#3FB950' : '#F85149' }}>
-        {isReady ? '✓' : '✗'}
+        {isReady ? 'âœ“' : 'âœ—'}
       </span>
       <span style={{ color: isReady ? '#3FB950' : '#F85149' }}>Ready</span>
-      <span style={{ color: '#484F58' }}>–</span>
+      <span style={{ color: '#484F58' }}>â€“</span>
       <span style={{ color: '#8B949E' }}>{llmLabel}</span>
-      {status.tavily && <><span style={{ color: '#484F58' }}>·</span><span style={{ color: '#8B949E' }}>Tavily ✓</span></>}
+      {status.tavily && <><span style={{ color: '#484F58' }}>Â·</span><span style={{ color: '#8B949E' }}>Tavily âœ“</span></>}
     </span>
   )
 }
 
 const AGENT_META = {
   materi: {
-    icon: '🎓', name: 'Asisten Akademik', color: '#58A6FF',
+    icon: 'ðŸŽ“', name: 'Asisten Akademik', color: '#58A6FF',
     colorDim: 'rgba(88,166,255,0.1)', colorBorder: 'rgba(88,166,255,0.25)',
     hints: ['Jelaskan konsep ini', 'Buat soal latihan', 'Ringkas bab ini', 'Contoh penerapan nyata', 'Bandingkan metode A & B'],
     placeholder: 'Tanya tentang materi kuliah kamu...',
   },
   literasi: {
-    icon: '📚', name: 'Asisten Literasi', color: '#BC8CFF',
+    icon: 'ðŸ“š', name: 'Asisten Literasi', color: '#BC8CFF',
     colorDim: 'rgba(188,140,255,0.1)', colorBorder: 'rgba(188,140,255,0.25)',
     hints: ['Gagasan utama buku ini', 'Bandingkan dengan buku lain', 'Rekomendasikan bacaan berikutnya', 'Analisis argumen penulis'],
     placeholder: 'Tanya tentang buku atau jurnal kamu...',
@@ -64,7 +64,7 @@ function formatTime(ts) {
   return new Date(ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
 }
 
-/* ── Session End Modal ─────────────────────────────────────────── */
+/* â”€â”€ Session End Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function SessionEndModal({ summary, mode, onSaveNote, onDiscard, onClose, loading }) {
   const meta = AGENT_META[mode] || AGENT_META.materi
   return (
@@ -77,7 +77,7 @@ function SessionEndModal({ summary, mode, onSaveNote, onDiscard, onClose, loadin
         </div>
         <div style={{ padding: 18 }}>
           <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#484F58', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
-            Ringkasan Sesi — AI Generated
+            Ringkasan Sesi â€” AI Generated
           </p>
           <div style={{ backgroundColor: '#0D1117', border: '1px solid #21262D', borderRadius: 6, padding: '12px 14px', fontSize: 12, color: '#8B949E', lineHeight: 1.7, marginBottom: 14, maxHeight: 200, overflowY: 'auto', whiteSpace: 'pre-wrap' }}>
             {loading ? (
@@ -101,7 +101,7 @@ function SessionEndModal({ summary, mode, onSaveNote, onDiscard, onClose, loadin
   )
 }
 
-/* ── Main Chat Page ─────────────────────────────────────────────── */
+/* â”€â”€ Main Chat Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 export default function AiChat() {
   const { mode = 'materi' } = useParams()
   const navigate = useNavigate()
@@ -126,6 +126,9 @@ export default function AiChat() {
   const [sessionCount, setSessionCount] = useState(_isRestore ? (_minimized.sessionCount || 0) : 0)
   const [restored, setRestored]       = useState(_isRestore)
   const [savedSessionId, setSavedSessionId] = useState(_minimized?.savedId || null)
+  const [attachment, setAttachment] = useState(null) // {type:'image'|'audio', base64, mimeType, name, preview}
+
+  const fileInputRef = useRef(null)
 
   const bottomRef  = useRef(null)
   const inputRef   = useRef(null)
@@ -164,6 +167,29 @@ export default function AiChat() {
       clearMinimizedSession()
     }
     navigate('/ai')
+  }
+
+  function handleFileSelect(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const isImage = file.type.startsWith('image/')
+    const isAudio = file.type.startsWith('audio/')
+    if (!isImage && !isAudio) {
+      alert('Hanya file gambar (jpg, png, webp) atau audio (mp3, wav, m4a) yang didukung.')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Ukuran file maksimal 5MB.')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = ev => {
+      const dataUrl = ev.target.result
+      const base64 = dataUrl.split(',')[1]
+      setAttachment({ type: isImage ? 'image' : 'audio', base64, mimeType: file.type, name: file.name, preview: isImage ? dataUrl : null })
+    }
+    reader.readAsDataURL(file)
+    e.target.value = ''
   }
 
   function formatTimer(s) {
@@ -234,7 +260,7 @@ export default function AiChat() {
   async function saveToNotes() {
     if (!summary || !isAdmin) return
     try {
-      const title = `Sesi AI (${meta.name}) — ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`
+      const title = `Sesi AI (${meta.name}) â€” ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`
       await adminApi.createNote({
         title,
         content: summary,
@@ -280,7 +306,7 @@ export default function AiChat() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: 7 }}>
-            <button onClick={handleMinimize} title="Minimize — sesi tersimpan" style={{ padding: '4px 9px', borderRadius: 5, border: '1px solid #30363D', background: 'transparent', color: '#8B949E', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+            <button onClick={handleMinimize} title="Minimize â€” sesi tersimpan" style={{ padding: '4px 9px', borderRadius: 5, border: '1px solid #30363D', background: 'transparent', color: '#8B949E', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
               <FiMinus size={11} /> Minimize
             </button>
             <button onClick={handleSwitch} style={{ padding: '4px 9px', borderRadius: 5, border: '1px solid #30363D', background: 'transparent', color: '#8B949E', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
@@ -298,8 +324,8 @@ export default function AiChat() {
           {/* Banner sesi dilanjutkan */}
           {restored && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 12px', borderRadius: 6, backgroundColor: 'rgba(88,166,255,0.06)', border: '1px solid rgba(88,166,255,0.15)', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', color: '#8B949E' }}>
-              <span>🔄 Sesi dilanjutkan · {sessionCount} pertanyaan · {formatTimer(sessionTime)}</span>
-              <button onClick={() => setRestored(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#484F58', fontSize: 11 }}>✕</button>
+              <span>ðŸ”„ Sesi dilanjutkan Â· {sessionCount} pertanyaan Â· {formatTimer(sessionTime)}</span>
+              <button onClick={() => setRestored(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#484F58', fontSize: 11 }}>âœ•</button>
             </div>
           )}
           {messages.map((msg, i) => (
@@ -310,7 +336,19 @@ export default function AiChat() {
               <div>
                 <div style={{ padding: '10px 12px', borderRadius: msg.role === 'user' ? '8px 8px 2px 8px' : '8px 8px 8px 2px', backgroundColor: msg.role === 'user' ? 'rgba(88,166,255,0.08)' : '#1C2128', border: `1px solid ${msg.role === 'user' ? 'rgba(88,166,255,0.15)' : '#30363D'}`, fontSize: 13, color: '#E6EDF3', lineHeight: 1.6 }}>
                   {msg.role === 'user' ? (
-                    <span style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</span>
+                    <div>
+                      {msg.attachment?.type === 'image' && msg.attachment.preview && (
+                        <img src={msg.attachment.preview} alt={msg.attachment.name}
+                          style={{ display: 'block', maxWidth: 200, maxHeight: 150, borderRadius: 6, marginBottom: msg.content ? 6 : 0, objectFit: 'cover' }} />
+                      )}
+                      {msg.attachment?.type === 'audio' && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: msg.content ? 6 : 0, padding: '4px 8px', borderRadius: 6, backgroundColor: 'rgba(188,140,255,0.1)' }}>
+                          <FiMic size={12} style={{ color: '#BC8CFF' }} />
+                          <span style={{ fontSize: 11, color: '#BC8CFF', fontFamily: 'JetBrains Mono, monospace' }}>{msg.attachment.name}</span>
+                        </div>
+                      )}
+                      {msg.content && <span style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</span>}
+                    </div>
                   ) : (
                     <div className="ai-markdown">
                       <ReactMarkdown
@@ -362,6 +400,37 @@ export default function AiChat() {
             ))}
           </div>
           <div style={{ display: 'flex', gap: 7, alignItems: 'flex-end' }}>
+            {/* Hidden file input */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,audio/*"
+              style={{ display: 'none' }}
+              onChange={handleFileSelect}
+            />
+            {/* Attachment preview */}
+            {attachment && (
+              <div style={{ position: 'relative', flexShrink: 0 }}>
+                {attachment.type === 'image' ? (
+                  <img src={attachment.preview} alt={attachment.name}
+                    style={{ width: 48, height: 48, borderRadius: 6, objectFit: 'cover', border: '1px solid #30363D' }} />
+                ) : (
+                  <div style={{ width: 48, height: 48, borderRadius: 6, backgroundColor: '#1C2128', border: '1px solid #30363D', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                    <FiMic size={16} style={{ color: '#BC8CFF' }} />
+                    <span style={{ fontSize: 9, color: '#484F58', fontFamily: 'JetBrains Mono, monospace' }}>Audio</span>
+                  </div>
+                )}
+                <button onClick={() => setAttachment(null)}
+                  style={{ position: 'absolute', top: -6, right: -6, width: 16, height: 16, borderRadius: '50%', backgroundColor: '#F85149', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+                  <FiX size={9} />
+                </button>
+              </div>
+            )}
+            {/* Attach button */}
+            <button onClick={() => fileInputRef.current?.click()} title="Lampirkan gambar atau audio"
+              style={{ width: 36, height: 36, borderRadius: 6, border: '1px solid #30363D', backgroundColor: '#0D1117', color: attachment ? meta.color : '#484F58', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
+              <FiPaperclip size={14} />
+            </button>
             <textarea
               ref={inputRef}
               value={input}
@@ -373,7 +442,7 @@ export default function AiChat() {
               onFocus={e => e.target.style.borderColor = meta.color}
               onBlur={e => e.target.style.borderColor = '#30363D'}
             />
-            <button onClick={() => sendMessage()} disabled={!input.trim() || loading} style={{ width: 36, height: 36, borderRadius: 6, border: 'none', backgroundColor: !input.trim() || loading ? '#1C2128' : meta.color, color: !input.trim() || loading ? '#484F58' : '#0D1117', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
+            <button onClick={() => sendMessage()} disabled={(!input.trim() && !attachment) || loading} style={{ width: 36, height: 36, borderRadius: 6, border: 'none', backgroundColor: (!input.trim() && !attachment) || loading ? '#1C2128' : meta.color, color: (!input.trim() && !attachment) || loading ? '#484F58' : '#0D1117', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
               <FiSend size={15} />
             </button>
           </div>
