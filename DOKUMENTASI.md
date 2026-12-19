@@ -547,6 +547,66 @@ Konfigurasi AI Agent tanpa perlu ke Railway:
 
 ## Cara Setting & Konfigurasi
 
+### ⚠️ Tambah Semester Manual (Folder Drive tidak otomatis terbuat)
+
+Fitur auto-create folder Drive saat tambah semester via web **belum reliable** karena keterbatasan Vercel serverless. Ikuti langkah manual berikut:
+
+**Langkah 1 — Tambah semester di web**
+1. Login admin → halaman Materi → klik "+ Tambah Semester"
+2. Isi nama semester → Simpan
+3. Semester tersimpan ke Sheets tapi `drive_folder_id` kosong
+
+**Langkah 2 — Buat folder Drive manual**
+1. Buka Google Drive → folder **SALASKULIAH**: `https://drive.google.com/drive/folders/10KoyioBCPNelyv9KKT0gEKkHk0ue45wC`
+2. Buat folder baru dengan nama semester (contoh: `SEMESTER 6`)
+3. Copy **folder ID** dari URL: `https://drive.google.com/drive/folders/**INI_FOLDER_ID**`
+
+**Langkah 3 — Update Sheets dengan folder ID**
+1. Buka Google Sheets: `https://docs.google.com/spreadsheets/d/1vlcOQ-dEU33knQHaWEtUTLF8w3fI7z7Oytq8r0YyBdA`
+2. Sheet tab **semesters** → cari baris semester yang baru ditambahkan
+3. Kolom **D** (`drive_folder_id`) → isi dengan folder ID dari langkah 2
+4. Sheet tab **drive_folders** → tambah baris baru:
+   ```
+   id: df_sem[nomor]
+   drive_folder_id: [folder ID]
+   folder_name: SEMESTER [nomor]
+   parent_folder_id: 10KoyioBCPNelyv9KKT0gEKkHk0ue45wC
+   semester_id: (kosong)
+   course_id: (kosong)
+   folder_type: semester
+   created_at: [tanggal sekarang]
+   ```
+
+**Alternatif — Jalankan script Python**
+Kalau banyak semester yang perlu difix sekaligus, gunakan script yang ada di:
+`C:\Users\LEGION\AppData\Local\Temp\setup_all_semesters.py`
+
+Script ini otomatis:
+- Membuat folder Drive untuk semua semester yang belum punya folder
+- Update kolom `drive_folder_id` di Sheets
+- Tambah baris ke sheet `drive_folders`
+
+**Root folder Drive:** `https://drive.google.com/drive/folders/10KoyioBCPNelyv9KKT0gEKkHk0ue45wC`
+**Root folder ID:** `10KoyioBCPNelyv9KKT0gEKkHk0ue45wC`
+
+---
+
+### Daftar Folder Drive Semester (terkini)
+
+| Semester | Drive Folder ID |
+|----------|----------------|
+| Semester 1 | `16k43uZYf_Os5RTbk0r69uLzaodG8CcvE` |
+| Semester 2 | `17Da1LEOyL8hHLeduSiKH36AmWFwWBLgA` |
+| Semester 3 | `1g1Dzg3HzrxDrKb6KcAIYT8of6nVdNvCb` |
+| Semester 4 | `1Lz4fV60gFurEc46rban-HTmmOoYVzqbo` |
+| Semester 5 | `1UEQCkpPbZB12a__KRcbG4v7sMMVO74ev` |
+| Semester 6 | `1KjPIT5aKtG75Wx1Pr4wkTNL30X8YupEu` |
+| Semester 7 | `1tR4wS-86rCYyHmdfyWDzLBTuLMsUefMw` |
+| Semester 8 | `1XWOnqpi50V8Bp9jI2eNlDA1fR5-aWqww` |
+| Bootcamp AI Agent, RAG, GEN AI | `1uLSBg32GYuaTkT7Awi-3ddzVRCpEn8QY` |
+
+---
+
 ### Ganti Model AI
 **Cara 1 (via Admin UI)** — Rekomendasi:
 1. Buka `salaskuliah.vercel.app/admin/ai-settings`
