@@ -73,8 +73,8 @@ function WeeklyBars({ sessions, goalPages }) {
       const d = new Date(today); d.setDate(d.getDate() - (6 - i))
       const key = d.toISOString().slice(0, 10)
       const daySess = sessions.filter(s => s.date === key)
-      const pages = daySess.reduce((sum, s) => sum + (s.pagesRead || 0), 0)
-      return { key, label: d.toLocaleDateString('id-ID', { weekday: 'short' }), pages, minutes: daySess.reduce((sum, s) => sum + (s.duration || 0), 0), isToday: i === 6, met: pages >= goalPages }
+      const pages = daySess.reduce((sum, s) => sum + (Number(s.pagesRead) || 0), 0)
+      return { key, label: d.toLocaleDateString('id-ID', { weekday: 'short' }), pages, minutes: daySess.reduce((sum, s) => sum + (Number(s.duration) || 0), 0), isToday: i === 6, met: pages >= goalPages }
     })
   }, [sessions, goalPages])
   const maxPages = Math.max(...days.map(d => d.pages), goalPages)
@@ -144,8 +144,8 @@ export default function ReadingActivity() {
   const activeBooks = books.filter(b => b.status === 'Sedang Dibaca' || b.status === 'Belum Dibaca')
   const today = new Date().toISOString().slice(0, 10)
   const todaySess = sessions.filter(s => s.date === today)
-  const todayPages   = todaySess.reduce((s, x) => s + (x.pagesRead||0), 0)
-  const todayMinutes = todaySess.reduce((s, x) => s + (x.duration||0), 0)
+  const todayPages   = todaySess.reduce((s, x) => s + (Number(x.pagesRead)||0), 0)
+  const todayMinutes = todaySess.reduce((s, x) => s + (Number(x.duration)||0), 0)
   const dailyGoal = goals.dailyPages || 52
   const todayPct = Math.min(100, Math.round((todayPages / dailyGoal) * 100))
   const filtered = useMemo(() => { let l = [...sessions]; if (filterDate) l = l.filter(s => s.date===filterDate); if (filterBookId) l = l.filter(s => s.bookId===filterBookId); return l }, [sessions, filterDate, filterBookId])
@@ -267,7 +267,7 @@ export default function ReadingActivity() {
         )}
       </div>
 
-﻿      {/* ── Access Restricted Modal ── */}
+﻿      {/* -- Access Restricted Modal -- */}
       {showAccessModal && (
         <div style={{ position:'fixed',inset:0,zIndex:50,display:'flex',alignItems:'center',justifyContent:'center',padding:16,backgroundColor:'rgba(0,0,0,0.65)' }}
           onClick={() => setShowAccessModal(false)}>
