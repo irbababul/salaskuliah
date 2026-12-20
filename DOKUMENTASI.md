@@ -109,6 +109,7 @@ GOOGLE_SERVICE_ACCOUNT_KEY_B64=[base64 encoded service account JSON]
 GOOGLE_SERVICE_ACCOUNT_KEY=[raw JSON service account]
 CHROMA_PATH=./chroma_db
 VISION_MODEL=gg
+IMAGE_MODEL=ag/gemini-4-neon
 ```
 
 ---
@@ -307,6 +308,7 @@ telegram_media_bot/
 ```
 GET   /ai/status              → status AI: ready, llm, tavily, collection counts
 POST  /ai/chat                → chat non-streaming {question, mode, history, attachment?} (attachment: {mime, data(base64), name})
+POST  /ai/image               → generate gambar {prompt, size?} via image_model (default ag/gemini-4-neon)
 POST  /ai/chat/stream         → chat SSE streaming (REVERTED, tidak aktif)
 POST  /ai/summarize           → ringkasan sesi {history, mode}
 POST  /ai/index               → trigger indexing {mode: "materi"|"literasi"|"both", force: bool}
@@ -345,6 +347,7 @@ User Question
 | `top_k` | `5` | Jumlah dokumen diambil dari ChromaDB |
 | `max_tokens` | `4096` | Panjang maksimal jawaban AI |
 | `vision_model` | `gg` | Model untuk lampiran gambar/PDF/audio (default alias 9router `gg` → gemini-4-hydrogen) |
+| `image_model` | `ag/gemini-4-neon` | Model khusus generate gambar (`/ai/image`, via tombol 🎨 atau `/gambar`) |
 
 Settings disimpan di `/tmp/ai_settings.json` di Railway (reset saat restart). Perubahan melalui Admin UI berlaku langsung tanpa redeploy.
 

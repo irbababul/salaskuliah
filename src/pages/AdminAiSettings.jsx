@@ -228,11 +228,23 @@ export default function AdminAiSettings() {
 
       {/* LLM Config */}
       <Section icon={FiKey} title="LLM & API">
-        <Field label="Model" hint="Nama model dari 9router. Contoh: salas, ag/gemini-3.8-flash, oc/deepseek-v4.1-flash-free">
+        <Field label="Model" hint="Nama model utama untuk chat teks / CRAG. Contoh: salas, gg, oc/deepseek-v4.1-flash-free">
           <input style={inputStyle} value={settings?.model || ''} onChange={e => set('model', e.target.value)}
             onFocus={e => e.target.style.borderColor = '#58A6FF'}
             onBlur={e => e.target.style.borderColor = '#30363D'} />
         </Field>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+          <Field label="Vision Model (Lampiran)" hint="Dipakai otomatis saat user kirim gambar/PDF/audio (default: gg).">
+            <input style={inputStyle} value={settings?.vision_model || ''} placeholder="gg" onChange={e => set('vision_model', e.target.value)}
+              onFocus={e => e.target.style.borderColor = '#58A6FF'}
+              onBlur={e => e.target.style.borderColor = '#30363D'} />
+          </Field>
+          <Field label="Image Gen Model" hint="Dipakai saat user buat gambar via 🎨 / /gambar (default: ag/gemini-4-neon).">
+            <input style={inputStyle} value={settings?.image_model || ''} placeholder="ag/gemini-4-neon" onChange={e => set('image_model', e.target.value)}
+              onFocus={e => e.target.style.borderColor = '#58A6FF'}
+              onBlur={e => e.target.style.borderColor = '#30363D'} />
+          </Field>
+        </div>
         <Field label="Base URL" hint="URL endpoint 9router (atau router lain yang kompatibel OpenAI)">
           <input style={inputStyle} value={settings?.base_url || ''} onChange={e => set('base_url', e.target.value)}
             onFocus={e => e.target.style.borderColor = '#58A6FF'}

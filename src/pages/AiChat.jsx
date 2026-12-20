@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus, FiPaperclip, FiFileText, FiMusic } from 'react-icons/fi'
+import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus, FiPaperclip, FiFileText, FiMusic, FiImage, FiDownload } from 'react-icons/fi'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
@@ -201,6 +201,7 @@ export default function AiChat() {
   const [savedSessionId, setSavedSessionId] = useState(_minimized?.savedId || null)
   const [attachment, setAttachment]   = useState(null)
   const [attachError, setAttachError] = useState('')
+  const [imageMode, setImageMode]     = useState(false)
 
   const bottomRef  = useRef(null)
   const inputRef   = useRef(null)
@@ -219,12 +220,19 @@ export default function AiChat() {
   }, [messages, loading])
 
   // Auto-save sesi ke localStorage (untuk minimize)
-  // Lampiran di-strip (tanpa base64) supaya tidak melebihi quota localStorage.
+  // Lampiran & gambar hasil generate di-strip (tanpa base64) supaya tidak melebihi quota localStorage.
   useEffect(() => {
     if (sessionCount > 0) {
-      const slim = messages.map(m => m.attachment
-        ? { ...m, attachment: { name: m.attachment.name, mime: m.attachment.mime, kind: m.attachment.kind, size: m.attachment.size } }
-        : m)
+      const slim = messages.map(m => {
+        const copy = { ...m }
+        if (copy.attachment) {
+          copy.attachment = { name: copy.attachment.name, mime: copy.attachment.mime, kind: copy.attachment.kind, size: copy.attachment.size }
+        }
+        if (copy.generatedImage) {
+          copy.generatedImage = { prompt: copy.generatedImage.prompt, model: copy.generatedImage.model }
+        }
+        return copy
+      })
       saveMinimizedSession(mode, slim, sessionTime, sessionCount)
       saveActiveSession(mode, slim, sessionTime, sessionCount, savedSessionId)
     }
@@ -276,6 +284,8 @@ export default function AiChat() {
     if (loading) return
     const att = attachment
     const typed = (text || input).trim()
+    const isSlashImg = /^\/gambar\s+/i.test(typed)
+    const wantImage = (imageMode || isSlashImg) && !att
     const q = typed || (att ? 'Tolong jelaskan isi lampiran ini.' : '')
     if (!q) return
     setInput('')
@@ -295,6 +305,30 @@ export default function AiChat() {
     setSessionCount(c => c + 1)
 
     try {
+      if (wantImage) {
+        const imgPrompt = isSlashImg ? typed.replace(/^\/gambar\s+/i, '').trim() : typed
+        const res = await fetch(`${API_BASE}/ai/image`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: imgPrompt }),
+        })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const data = await res.json()
+        const dataUrl = data.image_b64
+          ? `data:${data.mime || 'image/png'};base64,${data.image_b64}`
+          : (data.image_url || '')
+        if (!dataUrl) throw new Error('Model tidak mengembalikan gambar.')
+
+        setMessages(prev => [...prev, {
+          role: 'assistant',
+          content: data.revised_prompt ? `🎨 *${data.revised_prompt}*` : `🎨 Gambar dibuat untuk: "${imgPrompt}"`,
+          generatedImage: { dataUrl, prompt: imgPrompt, model: data.image_model },
+          ts: Date.now(),
+        }])
+        setLoading(false)
+        return
+      }
+
       const res = await fetch(`${API_BASE}/ai/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -442,6 +476,28 @@ export default function AiChat() {
                     </div>
                   ) : (
                     <div className="ai-markdown">
+                      {msg.generatedImage?.dataUrl && (
+                        <div style={{ marginBottom: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          <img src={msg.generatedImage.dataUrl} alt={msg.generatedImage.prompt || 'Gambar AI'}
+                            style={{ maxWidth: 340, width: '100%', borderRadius: 6, border: '1px solid #30363D', backgroundColor: '#0D1117' }} />
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <a href={msg.generatedImage.dataUrl} download={`salaskuliah-${msg.ts}.png`}
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 9px', borderRadius: 5, backgroundColor: '#0D1117', border: '1px solid #30363D', color: '#58A6FF', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', textDecoration: 'none' }}>
+                              <FiDownload size={11} /> Download PNG
+                            </a>
+                            {msg.generatedImage.model && (
+                              <span style={{ fontSize: 10, color: '#484F58', fontFamily: 'JetBrains Mono, monospace' }}>
+                                {msg.generatedImage.model}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                      {msg.generatedImage && !msg.generatedImage.dataUrl && (
+                        <p style={{ fontSize: 11, color: '#8B949E', fontFamily: 'JetBrains Mono, monospace', marginBottom: 6 }}>
+                          🎨 [Gambar dibuat · {msg.generatedImage.model || 'AI'}]
+                        </p>
+                      )}
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm, remarkMath]}
                         rehypePlugins={[rehypeKatex]}
@@ -505,16 +561,20 @@ export default function AiChat() {
           )}
           <div style={{ display: 'flex', gap: 7, alignItems: 'flex-end' }}>
             <input ref={fileInputRef} type="file" accept={ATTACHMENT_ACCEPT} onChange={handleFileChange} style={{ display: 'none' }} />
-            <button onClick={() => fileInputRef.current?.click()} disabled={loading} title="Lampirkan gambar, PDF, atau audio (maks 10MB)"
-              style={{ width: 36, height: 36, borderRadius: 6, border: '1px solid #30363D', backgroundColor: attachment ? 'rgba(88,166,255,0.12)' : 'transparent', color: attachment ? meta.color : '#8B949E', cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
+            <button onClick={() => fileInputRef.current?.click()} disabled={loading || imageMode} title="Lampirkan gambar, PDF, atau audio (maks 10MB)"
+              style={{ width: 36, height: 36, borderRadius: 6, border: '1px solid #30363D', backgroundColor: attachment ? 'rgba(88,166,255,0.12)' : 'transparent', color: attachment ? meta.color : '#8B949E', cursor: loading || imageMode ? 'not-allowed' : 'pointer', opacity: imageMode ? 0.45 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
               <FiPaperclip size={15} />
+            </button>
+            <button onClick={() => { setImageMode(v => !v); setAttachment(null); setAttachError('') }} disabled={loading} title="Mode Buat Gambar (atau ketik /gambar <prompt>)"
+              style={{ width: 36, height: 36, borderRadius: 6, border: `1px solid ${imageMode ? '#BC8CFF' : '#30363D'}`, backgroundColor: imageMode ? 'rgba(188,140,255,0.15)' : 'transparent', color: imageMode ? '#BC8CFF' : '#8B949E', cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
+              <FiImage size={15} />
             </button>
             <textarea
               ref={inputRef}
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() } }}
-              placeholder={`${meta.placeholder} (bisa lampirkan gambar/PDF/audio)`}
+              placeholder={imageMode ? 'Deskripsikan gambar yang ingin dibuat...' : `${meta.placeholder} (atau /gambar <prompt>)`}
               rows={2}
               style={{ flex: 1, padding: '9px 12px', borderRadius: 6, backgroundColor: '#0D1117', border: '1px solid #30363D', color: '#E6EDF3', fontSize: 13, outline: 'none', resize: 'none', fontFamily: 'inherit', lineHeight: 1.5, transition: 'border-color 0.15s' }}
               onFocus={e => e.target.style.borderColor = meta.color}
