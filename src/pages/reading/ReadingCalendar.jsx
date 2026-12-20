@@ -66,7 +66,7 @@ function MonthCalendar({ year, month, sessions, books, onDayClick, selectedDay }
                 backgroundColor: isSel?'var(--accent)':bg||'var(--bg-hover)',
                 outline: isToday?'2px solid var(--accent)':'none', outlineOffset:1 }}>
               <span style={{ fontSize:12, fontWeight: isToday||isSel?700:400, color: isSel?'#fff':bg?'#fff':'var(--text-primary)', lineHeight:1 }}>{day}</span>
-              <span style={{fontSize:9,color:'#58a6ff',marginTop:2}}>{data.pages}p</span>
+              {data?.pages > 0 && <span style={{fontSize:9,color:'#58a6ff',marginTop:2}}>{data.pages}p</span>}
               {events.length>0&&(
                 <div style={{display:'flex',gap:2,marginTop:3,justifyContent:'center'}}>
                   {events.slice(0,3).map((ev,ei)=>(
