@@ -85,12 +85,12 @@ function LitCard({ item, isAdmin, onEdit, onDelete }) {
   const tags = item.tags ? item.tags.split(',').filter(Boolean) : []
   const hasUrl = item.drive_view_url || item.source_url
   const link = item.drive_view_url || item.source_url
-  const typeEmoji = { book: 'ðŸ“—', journal: '📄', article: '📰', thesis: '🎓' }
+  const typeEmoji = { book: '📖', journal: '📄', article: '📰', thesis: '🎓' }
   return (
     <div style={{ padding: '18px 20px', borderRadius: 12, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)', transition: 'all 0.2s' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
         <div style={{ width: 42, height: 42, borderRadius: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 20, backgroundColor: 'var(--bg-hover)' }}>
-          {typeEmoji[item.type] || 'ðŸ“‹'}
+          {typeEmoji[item.type] || '📋'}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>

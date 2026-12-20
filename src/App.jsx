@@ -15,7 +15,7 @@ class ErrorBoundary extends Component {
     if (this.state.error) {
       return (
         <div style={{ padding: 32, textAlign: 'center' }}>
-          <p style={{ fontSize: 32, marginBottom: 12 }}>âš ï¸</p>
+          <p style={{ fontSize: 32, marginBottom: 12 }}>⚠️</p>
           <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8 }}>
             Gagal memuat halaman
           </p>

@@ -198,7 +198,7 @@ export default function Catatan() {
   return (
     <DevHubPage
       repo="catatan-akademik"
-      icon={<span>ðŸ—’ï¸</span>}
+      icon={<span>🗒️</span>}
       iconColor="#3fb950"
       badge={`${filtered.length} items`}
       badgeColor="green"
@@ -220,7 +220,7 @@ export default function Catatan() {
 
       {filtered.length === 0 ? (
         <div style={{ padding: '60px 24px', textAlign: 'center', borderRadius: 14, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-          <p style={{ fontSize: 36, marginBottom: 12 }}>ðŸ—’ï¸</p>
+          <p style={{ fontSize: 36, marginBottom: 12 }}>🗒️</p>
           <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 6 }}>Belum ada catatan</p>
           <p style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>{isAdmin ? 'Klik "Tambah Catatan" untuk mulai.' : 'Catatan akan ditampilkan di sini.'}</p>
         </div>
