@@ -446,11 +446,12 @@ export default function AiChat() {
     }))
   }
 
-  function requestDriveToken() {
+  function requestDriveToken(msgIdx, actionId) {
     if (!window.google?.accounts?.oauth2) {
       alert('Google Identity Services belum termuat. Refresh halaman.')
       return
     }
+    let retried = false
     const client = window.google.accounts.oauth2.initTokenClient({
       client_id: '55856679506-u1606nt9se2pv3itspj6o6uhr6ghcsrn.apps.googleusercontent.com',
       scope: 'https://www.googleapis.com/auth/drive.file',
@@ -459,10 +460,25 @@ export default function AiChat() {
         if (r.access_token) {
           window._cachedDriveToken = r.access_token
           setGisToken(r.access_token)
+          if (msgIdx !== undefined && actionId) updateActionState(msgIdx, actionId, { error: '' })
+          return
+        }
+        if (r.error && !retried) {
+          retried = true
+          client.requestAccessToken({ prompt: 'select_account' })
+          return
+        }
+        if (r.error && msgIdx !== undefined && actionId) {
+          updateActionState(msgIdx, actionId, { error: `Google login gagal: ${r.error}` })
+        }
+      },
+      error_callback: (err) => {
+        if (msgIdx !== undefined && actionId) {
+          updateActionState(msgIdx, actionId, { error: `Popup Google diblokir/gagal (${err?.type || 'unknown'}). Izinkan popup di browser HP.` })
         }
       },
     })
-    client.requestAccessToken({ prompt: 'none', hint: 'iirsalas9@gmail.com' })
+    client.requestAccessToken({ prompt: '' })
   }
 
   function requestConfirmAction(msgIdx, action) {
@@ -724,7 +740,7 @@ export default function AiChat() {
                                       }} />
                                     </label>
                                     {!(gisToken || window._cachedDriveToken) ? (
-                                      <button type="button" onClick={requestDriveToken}
+                                      <button type="button" onClick={() => requestDriveToken(i, act.id)}
                                         style={{ padding: '4px 10px', borderRadius: 5, border: '1px solid #58A6FF', backgroundColor: 'rgba(88,166,255,0.1)', color: '#58A6FF', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
                                         Sign in Google Drive
                                       </button>
