@@ -336,6 +336,7 @@ export default function AiChat() {
           question: typed,
           mode,
           history: getHistory(),
+          is_admin: isAdmin,
           ...(att ? { attachment: { mime: att.mime, data: att.data, name: att.name } } : {}),
         }),
       })
@@ -352,6 +353,7 @@ export default function AiChat() {
         content: data.answer || 'Maaf, tidak ada jawaban.',
         sources: data.sources || [],
         toolsUsed: data.tools_used || [],
+        pendingActions: (data.pending_actions || []).map(a => ({ ...a, status: 'pending' })),
         ...(genUrl ? { generatedImage: { dataUrl: genUrl, prompt: gen.prompt, model: gen.image_model } } : {}),
         ts: Date.now(),
       }
@@ -364,6 +366,40 @@ export default function AiChat() {
       }])
     }
     setLoading(false)
+  }
+
+  function updateActionState(msgIdx, actionId, patch) {
+    setMessages(prev => prev.map((m, idx) => idx !== msgIdx ? m : {
+      ...m,
+      pendingActions: (m.pendingActions || []).map(a => a.id === actionId ? { ...a, ...patch } : a),
+    }))
+  }
+
+  async function executePendingAction(msgIdx, action) {
+    if (!isAdmin) return
+    updateActionState(msgIdx, action.id, { status: 'running', error: '' })
+    try {
+      const url = action.target === 'railway'
+        ? `${API_BASE}${action.endpoint}`
+        : `/api${action.endpoint}`
+      const res = await fetch(url, {
+        method: action.method || 'POST',
+        credentials: action.target === 'railway' ? 'omit' : 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(action.payload || {}),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok || body.error === true) {
+        throw new Error(body.message || body.detail || `HTTP ${res.status}`)
+      }
+      updateActionState(msgIdx, action.id, { status: 'done' })
+    } catch (e) {
+      updateActionState(msgIdx, action.id, { status: 'error', error: e.message })
+    }
+  }
+
+  function cancelPendingAction(msgIdx, actionId) {
+    updateActionState(msgIdx, actionId, { status: 'cancelled' })
   }
 
   async function endSession() {
@@ -509,6 +545,42 @@ export default function AiChat() {
                         remarkPlugins={[remarkGfm, remarkMath]}
                         rehypePlugins={[rehypeKatex]}
                       >{msg.content}</ReactMarkdown>
+                      {msg.pendingActions?.length > 0 && (
+                        <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          {msg.pendingActions.map(act => (
+                            <div key={act.id} style={{ padding: '9px 11px', borderRadius: 6, backgroundColor: '#0D1117', border: `1px solid ${act.status === 'done' ? '#238636' : act.status === 'error' ? '#F85149' : '#30363D'}` }}>
+                              <p style={{ fontSize: 11, color: '#58A6FF', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 }}>
+                                ⚡ {act.tool}
+                              </p>
+                              <p style={{ fontSize: 12.5, color: '#E6EDF3', marginBottom: 8 }}>{act.summary}</p>
+                              {act.status === 'pending' && (
+                                <div style={{ display: 'flex', gap: 6 }}>
+                                  <button onClick={() => executePendingAction(i, act)}
+                                    style={{ padding: '4px 10px', borderRadius: 5, border: 'none', backgroundColor: '#238636', color: '#fff', fontSize: 11, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
+                                    ✓ Konfirmasi & Jalankan
+                                  </button>
+                                  <button onClick={() => cancelPendingAction(i, act.id)}
+                                    style={{ padding: '4px 10px', borderRadius: 5, border: '1px solid #30363D', background: 'transparent', color: '#8B949E', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
+                                    Batal
+                                  </button>
+                                </div>
+                              )}
+                              {act.status === 'running' && (
+                                <span style={{ fontSize: 11, color: '#58A6FF', fontFamily: 'JetBrains Mono, monospace' }}>⏳ Menjalankan...</span>
+                              )}
+                              {act.status === 'done' && (
+                                <span style={{ fontSize: 11, color: '#3FB950', fontFamily: 'JetBrains Mono, monospace' }}>✓ Berhasil dijalankan</span>
+                              )}
+                              {act.status === 'cancelled' && (
+                                <span style={{ fontSize: 11, color: '#484F58', fontFamily: 'JetBrains Mono, monospace' }}>✕ Dibatalkan</span>
+                              )}
+                              {act.status === 'error' && (
+                                <span style={{ fontSize: 11, color: '#F85149', fontFamily: 'JetBrains Mono, monospace' }}>✗ Gagal: {act.error}</span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
