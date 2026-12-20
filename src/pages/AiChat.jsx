@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus } from 'react-icons/fi'
+import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus, FiPaperclip, FiFileText, FiMusic } from 'react-icons/fi'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
@@ -62,6 +62,79 @@ const AGENT_META = {
 
 function formatTime(ts) {
   return new Date(ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+}
+
+/* ── Lampiran (gambar / PDF / audio) ───────────────────────────── */
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
+const ATTACHMENT_ACCEPT = 'image/*,application/pdf,audio/*'
+
+function attachmentKind(mime) {
+  if (!mime) return null
+  if (mime === 'application/pdf') return 'pdf'
+  if (mime.startsWith('image/')) return 'image'
+  if (mime.startsWith('audio/')) return 'audio'
+  return null
+}
+
+function formatBytes(n) {
+  if (!n) return ''
+  if (n < 1024) return `${n} B`
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`
+  return `${(n / 1024 / 1024).toFixed(1)} MB`
+}
+
+function readAttachment(file) {
+  return new Promise((resolve, reject) => {
+    const mime = (file.type || '').toLowerCase()
+    const kind = attachmentKind(mime)
+    if (!kind) return reject(new Error('Hanya gambar, PDF, atau audio yang didukung.'))
+    if (file.size > MAX_ATTACHMENT_BYTES) return reject(new Error('Ukuran file maksimal 10MB.'))
+
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error('Gagal membaca file.'))
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '')
+      const data = dataUrl.split(',')[1] || ''
+      if (!data) return reject(new Error('File kosong atau tidak terbaca.'))
+      resolve({
+        name: file.name,
+        mime,
+        kind,
+        size: file.size,
+        data,
+        dataUrl,
+        preview: kind === 'image' || kind === 'audio' ? dataUrl : null,
+      })
+    }
+    reader.readAsDataURL(file)
+  })
+}
+
+function AttachmentChip({ attachment, onRemove }) {
+  if (!attachment) return null
+  const label = attachment.name || (attachment.kind === 'pdf' ? 'Dokumen PDF' : 'Lampiran')
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 6, backgroundColor: '#0D1117', border: '1px solid #30363D', maxWidth: 320 }}>
+      {attachment.kind === 'image' && attachment.dataUrl ? (
+        <img src={attachment.dataUrl} alt={label} style={{ width: 34, height: 34, objectFit: 'cover', borderRadius: 4, flexShrink: 0 }} />
+      ) : attachment.kind === 'audio' ? (
+        <span style={{ width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#1C2128', borderRadius: 4, color: '#BC8CFF', flexShrink: 0 }}><FiMusic size={16} /></span>
+      ) : (
+        <span style={{ width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#1C2128', borderRadius: 4, color: '#F85149', flexShrink: 0 }}><FiFileText size={16} /></span>
+      )}
+      <div style={{ minWidth: 0 }}>
+        <p style={{ fontSize: 11.5, color: '#E6EDF3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'JetBrains Mono, monospace' }}>{label}</p>
+        <p style={{ fontSize: 10, color: '#484F58', fontFamily: 'JetBrains Mono, monospace' }}>
+          {attachment.kind === 'pdf' ? 'PDF' : attachment.kind === 'audio' ? 'Audio' : 'Gambar'} · {formatBytes(attachment.size)}
+        </p>
+      </div>
+      {onRemove && (
+        <button onClick={onRemove} title="Hapus lampiran" style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#8B949E', display: 'flex', flexShrink: 0 }}>
+          <FiX size={13} />
+        </button>
+      )}
+    </div>
+  )
 }
 
 /* ── Session End Modal ─────────────────────────────────────────── */
@@ -126,10 +199,13 @@ export default function AiChat() {
   const [sessionCount, setSessionCount] = useState(_isRestore ? (_minimized.sessionCount || 0) : 0)
   const [restored, setRestored]       = useState(_isRestore)
   const [savedSessionId, setSavedSessionId] = useState(_minimized?.savedId || null)
+  const [attachment, setAttachment]   = useState(null)
+  const [attachError, setAttachError] = useState('')
 
   const bottomRef  = useRef(null)
   const inputRef   = useRef(null)
   const timerRef   = useRef(null)
+  const fileInputRef = useRef(null)
 
   // Timer sesi
   useEffect(() => {
@@ -143,10 +219,14 @@ export default function AiChat() {
   }, [messages, loading])
 
   // Auto-save sesi ke localStorage (untuk minimize)
+  // Lampiran di-strip (tanpa base64) supaya tidak melebihi quota localStorage.
   useEffect(() => {
     if (sessionCount > 0) {
-      saveMinimizedSession(mode, messages, sessionTime, sessionCount)
-      saveActiveSession(mode, messages, sessionTime, sessionCount, savedSessionId)
+      const slim = messages.map(m => m.attachment
+        ? { ...m, attachment: { name: m.attachment.name, mime: m.attachment.mime, kind: m.attachment.kind, size: m.attachment.size } }
+        : m)
+      saveMinimizedSession(mode, slim, sessionTime, sessionCount)
+      saveActiveSession(mode, slim, sessionTime, sessionCount, savedSessionId)
     }
   }, [messages, sessionTime, sessionCount, mode, savedSessionId])
 
@@ -178,12 +258,38 @@ export default function AiChat() {
       .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content })),
   [messages])
 
-  async function sendMessage(text) {
-    const q = (text || input).trim()
-    if (!q || loading) return
-    setInput('')
+  async function handleFileChange(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      const att = await readAttachment(file)
+      setAttachment(att)
+      setAttachError('')
+    } catch (err) {
+      setAttachment(null)
+      setAttachError(err.message)
+    }
+  }
 
-    const userMsg = { role: 'user', content: q, ts: Date.now() }
+  async function sendMessage(text) {
+    if (loading) return
+    const att = attachment
+    const typed = (text || input).trim()
+    const q = typed || (att ? 'Tolong jelaskan isi lampiran ini.' : '')
+    if (!q) return
+    setInput('')
+    setAttachment(null)
+    setAttachError('')
+
+    const userMsg = {
+      role: 'user',
+      content: q,
+      ts: Date.now(),
+      attachment: att
+        ? { name: att.name, mime: att.mime, kind: att.kind, size: att.size, dataUrl: att.dataUrl }
+        : null,
+    }
     setMessages(prev => [...prev, userMsg])
     setLoading(true)
     setSessionCount(c => c + 1)
@@ -192,7 +298,12 @@ export default function AiChat() {
       const res = await fetch(`${API_BASE}/ai/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q, mode, history: getHistory() }),
+        body: JSON.stringify({
+          question: typed,
+          mode,
+          history: getHistory(),
+          ...(att ? { attachment: { mime: att.mime, data: att.data, name: att.name } } : {}),
+        }),
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data = await res.json()
@@ -310,7 +421,25 @@ export default function AiChat() {
               <div>
                 <div style={{ padding: '10px 12px', borderRadius: msg.role === 'user' ? '8px 8px 2px 8px' : '8px 8px 8px 2px', backgroundColor: msg.role === 'user' ? 'rgba(88,166,255,0.08)' : '#1C2128', border: `1px solid ${msg.role === 'user' ? 'rgba(88,166,255,0.15)' : '#30363D'}`, fontSize: 13, color: '#E6EDF3', lineHeight: 1.6 }}>
                   {msg.role === 'user' ? (
-                    <span style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                      {msg.attachment?.kind === 'image' && msg.attachment.dataUrl && (
+                        <img src={msg.attachment.dataUrl} alt={msg.attachment.name || 'Gambar'} style={{ maxWidth: 240, maxHeight: 200, objectFit: 'contain', borderRadius: 6, border: '1px solid #30363D', alignSelf: 'flex-start' }} />
+                      )}
+                      {msg.attachment?.kind === 'audio' && msg.attachment.dataUrl && (
+                        <audio controls src={msg.attachment.dataUrl} style={{ maxWidth: 240, height: 34 }} />
+                      )}
+                      {msg.attachment && msg.attachment.kind !== 'image' && msg.attachment.kind !== 'audio' && (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 8px', borderRadius: 5, backgroundColor: '#0D1117', border: '1px solid #30363D', fontSize: 11, color: '#8B949E', fontFamily: 'JetBrains Mono, monospace', alignSelf: 'flex-start' }}>
+                          <FiFileText size={12} /> {msg.attachment.name || 'Lampiran'}
+                        </span>
+                      )}
+                      {msg.attachment && !msg.attachment.dataUrl && msg.attachment.kind === 'image' && (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 8px', borderRadius: 5, backgroundColor: '#0D1117', border: '1px solid #30363D', fontSize: 11, color: '#8B949E', fontFamily: 'JetBrains Mono, monospace', alignSelf: 'flex-start' }}>
+                          🖼️ {msg.attachment.name || 'Gambar'}
+                        </span>
+                      )}
+                      <span style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</span>
+                    </div>
                   ) : (
                     <div className="ai-markdown">
                       <ReactMarkdown
@@ -361,25 +490,43 @@ export default function AiChat() {
               </button>
             ))}
           </div>
+          {(attachment || attachError) && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              {attachment && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <AttachmentChip attachment={attachment} onRemove={() => setAttachment(null)} />
+                  <span style={{ fontSize: 10, color: '#484F58', fontFamily: 'JetBrains Mono, monospace' }}>siap dikirim</span>
+                </div>
+              )}
+              {attachError && (
+                <span style={{ fontSize: 11, color: '#F85149', fontFamily: 'JetBrains Mono, monospace' }}>⚠ {attachError}</span>
+              )}
+            </div>
+          )}
           <div style={{ display: 'flex', gap: 7, alignItems: 'flex-end' }}>
+            <input ref={fileInputRef} type="file" accept={ATTACHMENT_ACCEPT} onChange={handleFileChange} style={{ display: 'none' }} />
+            <button onClick={() => fileInputRef.current?.click()} disabled={loading} title="Lampirkan gambar, PDF, atau audio (maks 10MB)"
+              style={{ width: 36, height: 36, borderRadius: 6, border: '1px solid #30363D', backgroundColor: attachment ? 'rgba(88,166,255,0.12)' : 'transparent', color: attachment ? meta.color : '#8B949E', cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
+              <FiPaperclip size={15} />
+            </button>
             <textarea
               ref={inputRef}
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() } }}
-              placeholder={meta.placeholder}
+              placeholder={`${meta.placeholder} (bisa lampirkan gambar/PDF/audio)`}
               rows={2}
               style={{ flex: 1, padding: '9px 12px', borderRadius: 6, backgroundColor: '#0D1117', border: '1px solid #30363D', color: '#E6EDF3', fontSize: 13, outline: 'none', resize: 'none', fontFamily: 'inherit', lineHeight: 1.5, transition: 'border-color 0.15s' }}
               onFocus={e => e.target.style.borderColor = meta.color}
               onBlur={e => e.target.style.borderColor = '#30363D'}
             />
-            <button onClick={() => sendMessage()} disabled={!input.trim() || loading} style={{ width: 36, height: 36, borderRadius: 6, border: 'none', backgroundColor: !input.trim() || loading ? '#1C2128' : meta.color, color: !input.trim() || loading ? '#484F58' : '#0D1117', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
+            <button onClick={() => sendMessage()} disabled={(!input.trim() && !attachment) || loading} style={{ width: 36, height: 36, borderRadius: 6, border: 'none', backgroundColor: (!input.trim() && !attachment) || loading ? '#1C2128' : meta.color, color: (!input.trim() && !attachment) || loading ? '#484F58' : '#0D1117', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
               <FiSend size={15} />
             </button>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#484F58' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#484F58', gap: 8, flexWrap: 'wrap' }}>
             <ApiStatusBar apiBase={API_BASE} />
-            <span>5 pesan terakhir dikirim &middot; Hemat token</span>
+            <span>Gambar/PDF/audio · maks 10MB &middot; 5 pesan terakhir dikirim</span>
           </div>
         </div>
       </div>

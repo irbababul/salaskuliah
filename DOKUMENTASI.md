@@ -108,6 +108,7 @@ GOOGLE_SPREADSHEET_ID=1vlcOQ-dEU33knQHaWEtUTLF8w3fI7z7Oytq8r0YyBdA
 GOOGLE_SERVICE_ACCOUNT_KEY_B64=[base64 encoded service account JSON]
 GOOGLE_SERVICE_ACCOUNT_KEY=[raw JSON service account]
 CHROMA_PATH=./chroma_db
+VISION_MODEL=gg
 ```
 
 ---
@@ -305,7 +306,7 @@ telegram_media_bot/
 
 ```
 GET   /ai/status              → status AI: ready, llm, tavily, collection counts
-POST  /ai/chat                → chat non-streaming {question, mode, history}
+POST  /ai/chat                → chat non-streaming {question, mode, history, attachment?} (attachment: {mime, data(base64), name})
 POST  /ai/chat/stream         → chat SSE streaming (REVERTED, tidak aktif)
 POST  /ai/summarize           → ringkasan sesi {history, mode}
 POST  /ai/index               → trigger indexing {mode: "materi"|"literasi"|"both", force: bool}
@@ -343,6 +344,7 @@ User Question
 | `max_history` | `5` | Jumlah pesan history dikirim ke LLM |
 | `top_k` | `5` | Jumlah dokumen diambil dari ChromaDB |
 | `max_tokens` | `4096` | Panjang maksimal jawaban AI |
+| `vision_model` | `gg` | Model untuk lampiran gambar/PDF/audio (default alias 9router `gg` → gemini-4-hydrogen) |
 
 Settings disimpan di `/tmp/ai_settings.json` di Railway (reset saat restart). Perubahan melalui Admin UI berlaku langsung tanpa redeploy.
 
@@ -514,6 +516,7 @@ Dua mode chat:
 - **Session clear**: saat "Akhiri Sesi" dikonfirmasi → `localStorage` di-clear → robot hilang
 - **Sesi expire**: 24 jam otomatis expire
 - **Sources**: badge sumber ditampilkan di bawah setiap jawaban
+- **Lampiran multimodal** (gambar/PDF/audio, maks 10MB): tombol 📎 di input chat → file dikirim sebagai base64 ke `/ai/chat` (`attachment: {mime, data, name}`) → backend memakai `vision_model` (default `gg`) dengan content parts OpenAI (`image_url` untuk gambar/PDF, `input_audio` untuk WAV/MP3). Bisa kirim lampiran tanpa teks (default pertanyaan "Jelaskan isi lampiran ini"). Lampiran di-strip dari localStorage agar tidak memenuhi quota.
 
 ### 10. Admin Panel
 
