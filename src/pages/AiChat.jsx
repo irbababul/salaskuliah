@@ -13,6 +13,18 @@ import { saveSession, getSavedSession, clearActiveSession, saveActiveSession } f
 
 const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
 
+/* ── Subset tool per mode untuk payload is_admin ── */
+const TOOL_SUBSET = {
+  materi: [
+    'list_assignments', 'get_schedule', 'get_reading_progress', 'list_courses',
+    'search_materials', 'search_notes', 'web_search', 'generate_image', 'get_media_info',
+  ],
+  literasi: [
+    'get_reading_progress', 'list_courses', 'search_literature',
+    'web_search', 'generate_image', 'get_media_info',
+  ],
+}
+
 /* ── API Status Bar ──────────────────────────────────────────────────────── */
 function ApiStatusBar({ apiBase }) {
   const [status, setStatus] = useState(null)
@@ -406,7 +418,7 @@ export default function AiChat() {
           question: typed,
           mode,
           history: getHistory(),
-          is_admin: isAdmin,
+          is_admin: isAdmin && !imageMode && TOOL_SUBSET[mode]?.length > 0,
           ...(att ? { attachment: { mime: att.mime, data: att.data, name: att.name } } : {}),
         }),
       })
