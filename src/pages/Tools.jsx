@@ -1,12 +1,12 @@
 import { useState, useRef } from 'react'
-import { FiDownload, FiLink, FiMusic, FiVideo, FiInfo, FiX, FiCheck, FiAlertCircle, FiClock } from 'react-icons/fi'
+import { FiDownload, FiLink, FiMusic, FiVideo, FiImage, FiInfo, FiX, FiCheck, FiAlertCircle, FiClock } from 'react-icons/fi'
 import DevHubPage from '../components/DevHubPage'
 
-/* ─── Config ─────────────────────────────────────────────────── */
+/* --- Config --------------------------------------------------- */
 // URL API Railway — ganti setelah deploy
 const API_BASE = import.meta.env.VITE_DOWNLOADER_API || 'https://telegrammediabot-production.up.railway.app'
 
-/* ─── Platform detector ──────────────────────────────────────── */
+/* --- Platform detector ---------------------------------------- */
 function detectPlatform(url) {
   const u = url.toLowerCase()
   if (u.includes('tiktok.com') || u.includes('vt.tiktok')) return { name: 'TikTok',    icon: '🎵', color: '#E6EDF3' }
@@ -15,7 +15,8 @@ function detectPlatform(url) {
   if (u.includes('twitter.com') || u.includes('x.com'))   return { name: 'Twitter/X',  icon: '𝕏',  color: '#58A6FF' }
   if (u.includes('facebook.com') || u.includes('fb.com')) return { name: 'Facebook',  icon: '📘', color: '#58A6FF' }
   if (u.includes('vimeo.com'))                             return { name: 'Vimeo',     icon: '🎬', color: '#3FB950' }
-  if (url.startsWith('http'))                              return { name: 'Video',     icon: '🌐', color: '#8B949E' }
+  if (/\.(jpg|jpeg|png|webp|gif)(\?|#|$)/i.test(u))       return { name: 'Gambar',    icon: '🖼️', color: '#3FB950' }
+  if (url.startsWith('http'))                              return { name: 'Media',     icon: '🌐', color: '#8B949E' }
   return null
 }
 
@@ -25,7 +26,7 @@ function formatDuration(s) {
   return h > 0 ? `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}` : `${m}:${String(sec).padStart(2,'0')}`
 }
 
-/* ─── Video Info Card ────────────────────────────────────────── */
+/* --- Video Info Card ------------------------------------------ */
 function VideoInfoCard({ info, onDownload, loading }) {
   return (
     <div style={{ padding: '14px 16px', borderRadius: 6, backgroundColor: '#161B22', border: '1px solid #3FB950', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -48,27 +49,38 @@ function VideoInfoCard({ info, onDownload, loading }) {
           </div>
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button onClick={() => onDownload('mp4')} disabled={loading}
-          style={{ flex: 1, padding: '8px', borderRadius: 5, border: 'none', backgroundColor: '#238636', color: '#fff', fontSize: 12, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, opacity: loading ? 0.6 : 1, transition: 'background-color 0.15s' }}
-          onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = '#2EA043' }}
-          onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = '#238636' }}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {!info.is_image && (
+          <>
+            <button onClick={() => onDownload('mp4')} disabled={loading}
+              style={{ flex: 1, minWidth: 120, padding: '8px', borderRadius: 5, border: 'none', backgroundColor: '#238636', color: '#fff', fontSize: 12, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, opacity: loading ? 0.6 : 1, transition: 'background-color 0.15s' }}
+              onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = '#2EA043' }}
+              onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = '#238636' }}
+            >
+              <FiVideo size={13}/> Download MP4
+            </button>
+            <button onClick={() => onDownload('mp3')} disabled={loading}
+              style={{ flex: 1, minWidth: 120, padding: '8px', borderRadius: 5, border: '1px solid rgba(88,166,255,0.3)', backgroundColor: 'rgba(88,166,255,0.08)', color: '#58A6FF', fontSize: 12, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, opacity: loading ? 0.6 : 1, transition: 'all 0.15s' }}
+              onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = 'rgba(88,166,255,0.15)' }}
+              onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = 'rgba(88,166,255,0.08)' }}
+            >
+              <FiMusic size={13}/> Download MP3
+            </button>
+          </>
+        )}
+        <button onClick={() => onDownload('image')} disabled={loading}
+          style={{ flex: 1, minWidth: 120, padding: '8px', borderRadius: 5, border: '1px solid rgba(188,140,255,0.35)', backgroundColor: 'rgba(188,140,255,0.1)', color: '#BC8CFF', fontSize: 12, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, opacity: loading ? 0.6 : 1, transition: 'all 0.15s' }}
+          onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = 'rgba(188,140,255,0.18)' }}
+          onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = 'rgba(188,140,255,0.1)' }}
         >
-          <FiVideo size={13}/> Download MP4
-        </button>
-        <button onClick={() => onDownload('mp3')} disabled={loading}
-          style={{ flex: 1, padding: '8px', borderRadius: 5, border: '1px solid rgba(88,166,255,0.3)', backgroundColor: 'rgba(88,166,255,0.08)', color: '#58A6FF', fontSize: 12, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, opacity: loading ? 0.6 : 1, transition: 'all 0.15s' }}
-          onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = 'rgba(88,166,255,0.15)' }}
-          onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = 'rgba(88,166,255,0.08)' }}
-        >
-          <FiMusic size={13}/> Download MP3
+          <FiImage size={13}/> {info.images_count > 1 ? `Download ${info.images_count} Gambar (ZIP)` : 'Download Gambar'}
         </button>
       </div>
     </div>
   )
 }
 
-/* ─── History Item ───────────────────────────────────────────── */
+/* --- History Item --------------------------------------------- */
 function HistoryItem({ item, onRedownload }) {
   const plat = detectPlatform(item.url)
   return (
@@ -90,7 +102,7 @@ function HistoryItem({ item, onRedownload }) {
   )
 }
 
-/* ─── Main Page ──────────────────────────────────────────────── */
+/* --- Main Page ------------------------------------------------ */
 export default function Tools() {
   const [url, setUrl]           = useState('')
   const [quality, setQuality]   = useState('720')
@@ -146,7 +158,7 @@ export default function Tools() {
       // Ambil nama file dari header
       const disposition = res.headers.get('Content-Disposition') || ''
       const fnMatch = disposition.match(/filename="?([^";]+)"?/)
-      const filename = fnMatch ? fnMatch[1] : `download.${fmt}`
+      const filename = fnMatch ? fnMatch[1] : `download.${fmt === 'image' ? 'jpg' : fmt}`
       const title = res.headers.get('X-Video-Title') || info?.title || targetUrl
 
       setProgress('Mengunduh file...')
@@ -209,7 +221,7 @@ export default function Tools() {
     >
       <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
-        {/* ── Supported platforms ── */}
+        {/* -- Supported platforms -- */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {[
             { name: 'TikTok', icon: '🎵', color: '#E6EDF3' },
@@ -225,7 +237,7 @@ export default function Tools() {
           ))}
         </div>
 
-        {/* ── Main downloader card ── */}
+        {/* -- Main downloader card -- */}
         <div style={{ padding: '20px', borderRadius: 6, backgroundColor: '#161B22', border: '1px solid #30363D', display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* URL Input */}
@@ -295,7 +307,7 @@ export default function Tools() {
             {phase === 'fetching' ? (
               <><div style={{ width: 14, height: 14, border: '2px solid #8B949E', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} /> Mengambil info...</>
             ) : (
-              <><FiInfo size={14}/> Ambil Info Video</>
+              <><FiInfo size={14}/> Ambil Info Media</>
             )}
           </button>
 
@@ -322,12 +334,12 @@ export default function Tools() {
           )}
         </div>
 
-        {/* ── Video info + download buttons ── */}
+        {/* -- Video info + download buttons -- */}
         {info && phase !== 'idle' && (
           <VideoInfoCard info={info} onDownload={handleDownload} loading={isLoading} />
         )}
 
-        {/* ── API Status ── */}
+        {/* -- API Status -- */}
         <div style={{ padding: '12px 16px', borderRadius: 6, backgroundColor: '#161B22', border: '1px solid #30363D', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8B949E' }}>
             API Backend: <span style={{ color: '#58A6FF' }}>{API_BASE}</span>
@@ -346,7 +358,7 @@ export default function Tools() {
           </button>
         </div>
 
-        {/* ── Riwayat download ── */}
+        {/* -- Riwayat download -- */}
         {history.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -366,7 +378,7 @@ export default function Tools() {
           </div>
         )}
 
-        {/* ── Info ── */}
+        {/* -- Info -- */}
         <div style={{ padding: '12px 16px', borderRadius: 6, backgroundColor: 'rgba(210,153,34,0.06)', border: '1px solid rgba(210,153,34,0.2)' }}>
           <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#D29922', marginBottom: 6 }}>&#9888; Catatan Penggunaan</p>
           <ul style={{ fontSize: 12, color: '#8B949E', lineHeight: 1.7, paddingLeft: 16 }}>

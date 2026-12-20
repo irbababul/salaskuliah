@@ -342,10 +342,17 @@ export default function AiChat() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data = await res.json()
 
+      const gen = data.generated_image
+      const genUrl = gen?.image_b64
+        ? `data:${gen.mime || 'image/png'};base64,${gen.image_b64}`
+        : (gen?.image_url || '')
+
       const aiMsg = {
         role: 'assistant',
         content: data.answer || 'Maaf, tidak ada jawaban.',
         sources: data.sources || [],
+        toolsUsed: data.tools_used || [],
+        ...(genUrl ? { generatedImage: { dataUrl: genUrl, prompt: gen.prompt, model: gen.image_model } } : {}),
         ts: Date.now(),
       }
       setMessages(prev => [...prev, aiMsg])
@@ -505,9 +512,14 @@ export default function AiChat() {
                     </div>
                   )}
                 </div>
-                {msg.sources?.length > 0 && (
+                {(msg.sources?.length > 0 || msg.toolsUsed?.length > 0) && (
                   <div style={{ marginTop: 5, display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                    {msg.sources.map(s => (
+                    {msg.toolsUsed?.map(t => (
+                      <span key={`t-${t}`} style={{ padding: '2px 7px', borderRadius: 4, backgroundColor: '#0D1117', border: '1px solid #30363D', fontSize: 10, color: '#58A6FF', fontFamily: 'JetBrains Mono, monospace' }}>
+                        🔧 {t}
+                      </span>
+                    ))}
+                    {msg.sources?.map(s => (
                       <span key={s} style={{ padding: '2px 7px', borderRadius: 4, backgroundColor: '#0D1117', border: '1px solid #21262D', fontSize: 10, color: '#3FB950', fontFamily: 'JetBrains Mono, monospace' }}>
                         &#128204; {s}
                       </span>
