@@ -506,6 +506,7 @@ export default function AiChat() {
         const driveFile = await upRes.json()
         if (!driveFile.id) throw new Error('Upload Drive gagal: ' + (driveFile.error?.message || JSON.stringify(driveFile)))
 
+        const viewUrl = driveFile.webViewLink || `https://drive.google.com/file/d/${driveFile.id}/view`
         const linkRes = await fetch('/api/admin/upload', {
           method: 'POST',
           credentials: 'include',
@@ -515,7 +516,7 @@ export default function AiChat() {
             file_name: file.name,
             mime_type: file.type || 'application/octet-stream',
             drive_file_id: driveFile.id,
-            drive_view_url: driveFile.webViewLink || '',
+            drive_view_url: viewUrl,
           }),
         })
         const linkBody = await linkRes.json().catch(() => ({}))
