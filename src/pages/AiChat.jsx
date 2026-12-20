@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus, FiPaperclip, FiFileText, FiMusic, FiImage, FiDownload } from 'react-icons/fi'
+import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus, FiPaperclip, FiFileText, FiMusic, FiImage, FiDownload, FiMic, FiSquare } from 'react-icons/fi'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
@@ -202,11 +202,14 @@ export default function AiChat() {
   const [attachment, setAttachment]   = useState(null)
   const [attachError, setAttachError] = useState('')
   const [imageMode, setImageMode]     = useState(false)
+  const [recording, setRecording]    = useState(false)
 
   const bottomRef  = useRef(null)
   const inputRef   = useRef(null)
   const timerRef   = useRef(null)
   const fileInputRef = useRef(null)
+  const mediaRecorderRef = useRef(null)
+  const recordedChunksRef = useRef([])
 
   // Timer sesi
   useEffect(() => {
@@ -662,6 +665,38 @@ export default function AiChat() {
             <button onClick={() => { setImageMode(v => !v); setAttachment(null); setAttachError('') }} disabled={loading} title="Mode Buat Gambar (atau ketik /gambar <prompt>)"
               style={{ width: 36, height: 36, borderRadius: 6, border: `1px solid ${imageMode ? '#BC8CFF' : '#30363D'}`, backgroundColor: imageMode ? 'rgba(188,140,255,0.15)' : 'transparent', color: imageMode ? '#BC8CFF' : '#8B949E', cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
               <FiImage size={15} />
+            </button>
+            <button onClick={async () => {
+              if (recording) {
+                mediaRecorderRef.current?.stop()
+                setRecording(false)
+                return
+              }
+              try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+                recordedChunksRef.current = []
+                const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mpeg'
+                const recorder = new MediaRecorder(stream, { mimeType })
+                mediaRecorderRef.current = recorder
+                recorder.ondataavailable = e => recordedChunksRef.current.push(e.data)
+                recorder.onstop = () => {
+                  const blob = new Blob(recordedChunksRef.current, { type: mimeType })
+                  stream.getTracks().forEach(t => t.stop())
+                  const reader = new FileReader()
+                  reader.onload = () => {
+                    const b64 = String(reader.result || '').split(',')[1] || ''
+                    if (b64) setAttachment({ name: `rekaman-${Date.now()}.${mimeType.includes('mpeg') ? 'mp3' : 'webm'}`, mime: mimeType, kind: 'audio', size: blob.size, data: b64, dataUrl: reader.result })
+                  }
+                  reader.readAsDataURL(blob)
+                }
+                recorder.start()
+                setRecording(true)
+              } catch (err) {
+                setAttachError('Mikrofon tidak diizinkan: ' + err.message)
+              }
+            }} disabled={loading} title="Rekam suara langsung dari mikrofon"
+              style={{ width: 36, height: 36, borderRadius: 6, border: `1px solid ${recording ? '#F85149' : '#30363D'}`, backgroundColor: recording ? 'rgba(248,81,73,0.15)' : 'transparent', color: recording ? '#F85149' : '#8B949E', cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}>
+              {recording ? <FiSquare size={15} /> : <FiMic size={15} />}
             </button>
             <textarea
               ref={inputRef}
