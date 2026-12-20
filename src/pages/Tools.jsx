@@ -105,7 +105,7 @@ function HistoryItem({ item, onRedownload }) {
 /* --- Main Page ------------------------------------------------ */
 export default function Tools() {
   const [url, setUrl]           = useState('')
-  const [quality, setQuality]   = useState('720')
+  const [quality, setQuality]   = useState('best')
   const [phase, setPhase]       = useState('idle') // idle | fetching | ready | downloading | done | error
   const [info, setInfo]         = useState(null)
   const [errMsg, setErrMsg]     = useState('')
@@ -278,11 +278,11 @@ export default function Tools() {
                 Kualitas Video
               </label>
               <select value={quality} onChange={e => setQuality(e.target.value)} style={{ ...inp, padding: '9px 12px' }}>
-                <option value="best">Best (terbaik)</option>
+                <option value="best">Best (default)</option>
                 <option value="1080">1080p</option>
-                <option value="720">720p (default)</option>
+                <option value="720">720p</option>
                 <option value="480">480p</option>
-                <option value="360">360p (kecil)</option>
+                <option value="360">360p</option>
                 <option value="worst">Terendah</option>
               </select>
             </div>
