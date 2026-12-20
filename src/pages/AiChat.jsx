@@ -354,6 +354,7 @@ export default function AiChat() {
         sources: data.sources || [],
         toolsUsed: data.tools_used || [],
         pendingActions: (data.pending_actions || []).map(a => ({ ...a, status: 'pending' })),
+        mediaDownload: data.media_download || null,
         ...(genUrl ? { generatedImage: { dataUrl: genUrl, prompt: gen.prompt, model: gen.image_model } } : {}),
         ts: Date.now(),
       }
@@ -540,6 +541,15 @@ export default function AiChat() {
                         <p style={{ fontSize: 11, color: '#8B949E', fontFamily: 'JetBrains Mono, monospace', marginBottom: 6 }}>
                           🎨 [Gambar dibuat · {msg.generatedImage.model || 'AI'}]
                         </p>
+                      )}
+                      {msg.mediaDownload?.download_link && (
+                        <div style={{ marginBottom: 8, padding: '8px 10px', borderRadius: 6, backgroundColor: '#0D1117', border: '1px solid #30363D', display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span style={{ flex: 1, minWidth: 0, fontSize: 11.5, color: '#E6EDF3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{msg.mediaDownload.title || 'Media'}</span>
+                          <a href={msg.mediaDownload.download_link} download
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 9px', borderRadius: 5, backgroundColor: '#238636', color: '#fff', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', textDecoration: 'none', flexShrink: 0 }}>
+                            <FiDownload size={11} /> Download {(msg.mediaDownload.download_fmt || '').toUpperCase()}
+                          </a>
+                        </div>
                       )}
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm, remarkMath]}
