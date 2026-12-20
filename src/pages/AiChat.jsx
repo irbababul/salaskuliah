@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus, FiPaperclip, FiFileText, FiMusic, FiImage, FiDownload, FiMic, FiSquare } from 'react-icons/fi'
+import { FiSend, FiX, FiStopCircle, FiBookmark, FiChevronDown, FiMinus, FiPaperclip, FiFileText, FiMusic, FiImage, FiDownload, FiMic, FiSquare, FiLock, FiUploadCloud } from 'react-icons/fi'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
@@ -174,6 +174,70 @@ function SessionEndModal({ summary, mode, onSaveNote, onDiscard, onClose, loadin
   )
 }
 
+/* ── Password Confirm Modal ─────────────────────────────────────── */
+function PasswordConfirmModal({ action, onConfirm, onClose }) {
+  const [password, setPassword] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    if (!password) return setError('Masukkan password admin')
+    setChecking(true); setError('')
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || data.success === false) {
+        throw new Error(data.message || 'Password salah')
+      }
+      onConfirm()
+    } catch (err) {
+      setError(err.message || 'Verifikasi gagal')
+      setChecking(false)
+    }
+  }
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 2100, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: 380, backgroundColor: '#161B22', border: '1px solid #30363D', borderRadius: 10, overflow: 'hidden' }}>
+        <div style={{ padding: '12px 16px', backgroundColor: '#1C2128', borderBottom: '1px solid #30363D', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <FiLock size={14} style={{ color: '#58A6FF' }} />
+          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 13, fontWeight: 700, color: '#E6EDF3' }}>Konfirmasi Password Admin</span>
+          <button type="button" onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#8B949E', display: 'flex' }}><FiX size={15} /></button>
+        </div>
+        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ padding: '8px 10px', borderRadius: 6, backgroundColor: '#0D1117', border: '1px solid #21262D', fontSize: 12, color: '#8B949E' }}>
+            <span style={{ color: '#58A6FF', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}>⚡ {action.tool}</span>
+            <p style={{ color: '#E6EDF3', marginTop: 4 }}>{action.summary}</p>
+          </div>
+          <input
+            type="password"
+            autoFocus
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            placeholder="Masukkan password admin..."
+            style={{ width: '100%', padding: '9px 12px', borderRadius: 6, backgroundColor: '#0D1117', border: '1px solid #30363D', color: '#E6EDF3', fontSize: 13, outline: 'none', boxSizing: 'border-box' }}
+          />
+          {error && <span style={{ fontSize: 11.5, color: '#F85149', fontFamily: 'JetBrains Mono, monospace' }}>✗ {error}</span>}
+        </div>
+        <div style={{ padding: '10px 16px', borderTop: '1px solid #21262D', display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <button type="button" onClick={onClose} style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #30363D', background: 'none', color: '#8B949E', fontSize: 12, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
+            Batal
+          </button>
+          <button type="submit" disabled={checking} style={{ padding: '6px 14px', borderRadius: 6, border: 'none', backgroundColor: '#238636', color: '#fff', fontSize: 12, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace', cursor: checking ? 'not-allowed' : 'pointer', opacity: checking ? 0.6 : 1 }}>
+            {checking ? 'Memverifikasi...' : 'Jalankan Aksi'}
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
 /* ── Main Chat Page ─────────────────────────────────────────────── */
 export default function AiChat() {
   const { mode = 'materi' } = useParams()
@@ -203,6 +267,9 @@ export default function AiChat() {
   const [attachError, setAttachError] = useState('')
   const [imageMode, setImageMode]     = useState(false)
   const [recording, setRecording]    = useState(false)
+  const [confirmTarget, setConfirmTarget] = useState(null)
+  const [actionFiles, setActionFiles]     = useState({})
+  const [gisToken, setGisToken]           = useState(() => window._cachedDriveToken || '')
 
   const bottomRef  = useRef(null)
   const inputRef   = useRef(null)
@@ -379,10 +446,86 @@ export default function AiChat() {
     }))
   }
 
+  function requestDriveToken() {
+    if (!window.google?.accounts?.oauth2) {
+      alert('Google Identity Services belum termuat. Refresh halaman.')
+      return
+    }
+    const client = window.google.accounts.oauth2.initTokenClient({
+      client_id: '55856679506-u1606nt9se2pv3itspj6o6uhr6ghcsrn.apps.googleusercontent.com',
+      scope: 'https://www.googleapis.com/auth/drive.file',
+      hint: 'iirsalas9@gmail.com',
+      callback: (r) => {
+        if (r.access_token) {
+          window._cachedDriveToken = r.access_token
+          setGisToken(r.access_token)
+        }
+      },
+    })
+    client.requestAccessToken({ prompt: 'none', hint: 'iirsalas9@gmail.com' })
+  }
+
+  function requestConfirmAction(msgIdx, action) {
+    if (!isAdmin) return
+    if (action.target === 'drive_upload') {
+      if (!actionFiles[action.id]) {
+        updateActionState(msgIdx, action.id, { error: 'Pilih file dari komputer terlebih dahulu.' })
+        return
+      }
+      if (!(gisToken || window._cachedDriveToken)) {
+        updateActionState(msgIdx, action.id, { error: 'Klik "Sign in Google Drive" terlebih dahulu.' })
+        return
+      }
+    }
+    setConfirmTarget({ msgIdx, action })
+  }
+
   async function executePendingAction(msgIdx, action) {
     if (!isAdmin) return
     updateActionState(msgIdx, action.id, { status: 'running', error: '' })
     try {
+      if (action.target === 'drive_upload') {
+        const file = actionFiles[action.id]
+        const token = gisToken || window._cachedDriveToken
+        if (!file) throw new Error('File belum dipilih')
+        if (!token) throw new Error('Token Google Drive belum ada')
+        const folderId = action.payload?.folder_drive_id || ''
+        const metadata = {
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          ...(folderId ? { parents: [folderId] } : {}),
+        }
+        const form = new FormData()
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }))
+        form.append('file', file)
+        const upRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token },
+          body: form,
+        })
+        const driveFile = await upRes.json()
+        if (!driveFile.id) throw new Error('Upload Drive gagal: ' + (driveFile.error?.message || JSON.stringify(driveFile)))
+
+        const linkRes = await fetch('/api/admin/upload', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...action.payload,
+            file_name: file.name,
+            mime_type: file.type || 'application/octet-stream',
+            drive_file_id: driveFile.id,
+            drive_view_url: driveFile.webViewLink || '',
+          }),
+        })
+        const linkBody = await linkRes.json().catch(() => ({}))
+        if (!linkRes.ok || linkBody.error === true) {
+          throw new Error(linkBody.message || `HTTP ${linkRes.status}`)
+        }
+        updateActionState(msgIdx, action.id, { status: 'done' })
+        return
+      }
+
       const url = action.target === 'railway'
         ? `${API_BASE}${action.endpoint}`
         : `/api${action.endpoint}`
@@ -566,9 +709,34 @@ export default function AiChat() {
                                 ⚡ {act.tool}
                               </p>
                               <p style={{ fontSize: 12.5, color: '#E6EDF3', marginBottom: 8 }}>{act.summary}</p>
+                              {act.status === 'pending' && act.target === 'drive_upload' && (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 8 }}>
+                                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                                    <label style={{ padding: '4px 10px', borderRadius: 5, border: '1px solid #30363D', backgroundColor: '#161B22', color: '#E6EDF3', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                                      <FiUploadCloud size={12} /> {actionFiles[act.id]?.name || 'Pilih File...'}
+                                      <input type="file" style={{ display: 'none' }} onChange={e => {
+                                        const f = e.target.files?.[0]
+                                        if (f) {
+                                          setActionFiles(prev => ({ ...prev, [act.id]: f }))
+                                          updateActionState(i, act.id, { error: '' })
+                                        }
+                                      }} />
+                                    </label>
+                                    {!(gisToken || window._cachedDriveToken) ? (
+                                      <button type="button" onClick={requestDriveToken}
+                                        style={{ padding: '4px 10px', borderRadius: 5, border: '1px solid #58A6FF', backgroundColor: 'rgba(88,166,255,0.1)', color: '#58A6FF', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
+                                        Sign in Google Drive
+                                      </button>
+                                    ) : (
+                                      <span style={{ fontSize: 10.5, color: '#3FB950', fontFamily: 'JetBrains Mono, monospace' }}>✓ Drive siap</span>
+                                    )}
+                                  </div>
+                                  {act.error && <span style={{ fontSize: 11, color: '#F85149', fontFamily: 'JetBrains Mono, monospace' }}>⚠ {act.error}</span>}
+                                </div>
+                              )}
                               {act.status === 'pending' && (
                                 <div style={{ display: 'flex', gap: 6 }}>
-                                  <button onClick={() => executePendingAction(i, act)}
+                                  <button onClick={() => requestConfirmAction(i, act)}
                                     style={{ padding: '4px 10px', borderRadius: 5, border: 'none', backgroundColor: '#238636', color: '#fff', fontSize: 11, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer' }}>
                                     ✓ Konfirmasi & Jalankan
                                   </button>
@@ -729,6 +897,19 @@ export default function AiChat() {
           onSaveNote={saveToNotes}
           onDiscard={discardSession}
           onClose={() => setShowEnd(false)}
+        />
+      )}
+
+      {/* Password confirmation modal */}
+      {confirmTarget && (
+        <PasswordConfirmModal
+          action={confirmTarget.action}
+          onClose={() => setConfirmTarget(null)}
+          onConfirm={() => {
+            const target = confirmTarget
+            setConfirmTarget(null)
+            executePendingAction(target.msgIdx, target.action)
+          }}
         />
       )}
 
