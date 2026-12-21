@@ -106,6 +106,7 @@ function HistoryItem({ item, onRedownload }) {
 export default function Tools() {
   const [url, setUrl]           = useState('')
   const [quality, setQuality]   = useState('best')
+  const [fmt, setFmt]           = useState('mp4') // mp4 | mp3 | image
   const [phase, setPhase]       = useState('idle') // idle | fetching | ready | downloading | done | error
   const [info, setInfo]         = useState(null)
   const [errMsg, setErrMsg]     = useState('')
@@ -144,12 +145,13 @@ export default function Tools() {
     }
   }
 
-  async function handleDownload(fmt) {
+  async function handleDownload(fmtOverride) {
     const targetUrl = url.trim()
+    const effectiveFmt = fmtOverride || fmt
     setPhase('downloading')
     setProgress(`Menyiapkan ${fmt.toUpperCase()}...`)
     try {
-      const params = new URLSearchParams({ url: targetUrl, format: fmt, quality })
+      const params = new URLSearchParams({ url: targetUrl, format: effectiveFmt, quality })
       const res = await fetch(`${API_BASE}/download?${params}`)
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
@@ -158,7 +160,7 @@ export default function Tools() {
       // Ambil nama file dari header
       const disposition = res.headers.get('Content-Disposition') || ''
       const fnMatch = disposition.match(/filename="?([^";]+)"?/)
-      const filename = fnMatch ? fnMatch[1] : `download.${fmt === 'image' ? 'jpg' : fmt}`
+      const filename = fnMatch ? fnMatch[1] : `download.${effectiveFmt === 'image' ? 'jpg' : effectiveFmt}`
       const title = res.headers.get('X-Video-Title') || info?.title || targetUrl
 
       setProgress('Mengunduh file...')
@@ -173,7 +175,7 @@ export default function Tools() {
       document.body.removeChild(a)
       URL.revokeObjectURL(a.href)
 
-      saveHistory({ url: targetUrl, title, format: fmt, ts: Date.now() })
+      saveHistory({ url: targetUrl, title, format: effectiveFmt, ts: Date.now() })
       setPhase('done')
       setProgress('')
       setTimeout(() => setPhase('ready'), 3000)
@@ -275,7 +277,17 @@ export default function Tools() {
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 140 }}>
               <label style={{ display: 'block', fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8B949E', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                Kualitas Video
+                Format
+              </label>
+              <select value={fmt} onChange={e => setFmt(e.target.value)} style={{ ...inp, padding: '9px 12px' }}>
+                <option value="mp4">MP4 (video)</option>
+                <option value="mp3">MP3 (audio)</option>
+                <option value="image">Gambar / Thumbnail</option>
+              </select>
+            </div>
+            <div style={{ flex: 1, minWidth: 140 }}>
+              <label style={{ display: 'block', fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8B949E', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                {fmt === 'mp3' ? 'Kualitas Audio' : 'Kualitas Video'}
               </label>
               <select value={quality} onChange={e => setQuality(e.target.value)} style={{ ...inp, padding: '9px 12px' }}>
                 <option value="best">Best (default)</option>
@@ -336,7 +348,7 @@ export default function Tools() {
 
         {/* -- Video info + download buttons -- */}
         {info && phase !== 'idle' && (
-          <VideoInfoCard info={info} onDownload={handleDownload} loading={isLoading} />
+          <VideoInfoCard info={info} onDownload={(f) => handleDownload(f)} loading={isLoading} />
         )}
 
         {/* -- API Status -- */}
