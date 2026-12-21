@@ -418,7 +418,7 @@ export default function AiChat() {
           question: typed,
           mode,
           history: getHistory(),
-          is_admin: isAdmin && !imageMode && TOOL_SUBSET[mode]?.length > 0,
+          is_admin: isAdmin && !imageMode,
           ...(att ? { attachment: { mime: att.mime, data: att.data, name: att.name } } : {}),
         }),
       })
